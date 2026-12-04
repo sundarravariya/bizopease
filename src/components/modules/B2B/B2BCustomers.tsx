@@ -157,7 +157,7 @@ export default function B2BCustomers() {
       onClick={() => setTab(t)}
       className={`px-4 py-2 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 ${
         tab === t
-          ? 'bg-[#7367f0] text-white shadow-lg'
+          ? 'bg-[#e8d47a] text-white shadow-lg'
           : isDark ? 'text-gray-400 hover:text-white hover:bg-white/5' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
       }`}
     >
@@ -208,7 +208,7 @@ export default function B2BCustomers() {
 
       {/* Bulk Action Bar */}
       {selectedIds.size > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 px-4 py-3 rounded-2xl shadow-2xl border border-[#7367f0]/30 bg-[#161b2e]/95 backdrop-blur-sm animate-fade-in">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 px-4 py-3 rounded-2xl shadow-2xl border border-[#e8d47a]/30 bg-[#161b2e]/95 backdrop-blur-sm animate-fade-in">
           <span className="text-xs font-bold text-violet-400 mr-1">{selectedIds.size} selected</span>
           {tab === 'pending' && (
             <>
@@ -285,7 +285,7 @@ export default function B2BCustomers() {
                           className="w-8 h-8 rounded-full object-cover flex-shrink-0 border border-white/10"
                         />
                       ) : (
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black flex-shrink-0 ${isDark ? 'bg-[#7367f0]/20 text-[#7367f0]' : 'bg-violet-100 text-violet-600'}`}>
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black flex-shrink-0 ${isDark ? 'bg-[#e8d47a]/20 text-[#e8d47a]' : 'bg-violet-100 text-violet-600'}`}>
                           {p.name.charAt(0).toUpperCase()}
                         </div>
                       )}

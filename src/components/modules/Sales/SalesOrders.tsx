@@ -468,7 +468,7 @@ export default function SalesOrders() {
       <div className="card overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-40 gap-3">
-            <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+            <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
             <span className={`text-sm ${st}`}>Syncing from Odoo...</span>
           </div>
         ) : (
@@ -485,9 +485,9 @@ export default function SalesOrders() {
                 {filtered.length === 0 ? (
                   <tr><td colSpan={isAdmin ? 8 : 7} className={`text-center py-10 text-xs ${st}`}>No orders match filters.</td></tr>
                 ) : filtered.map(o => (
-                  <tr key={o.id} className={selIds.has(o.id) ? (isDark ? 'bg-[#7367f0]/5' : 'bg-violet-50') : ''}>
+                  <tr key={o.id} className={selIds.has(o.id) ? (isDark ? 'bg-[#e8d47a]/5' : 'bg-violet-50') : ''}>
                     {isAdmin && <td><input type="checkbox" className="rounded" checked={selIds.has(o.id)} onChange={() => setSelIds(prev => { const n = new Set(prev); n.has(o.id) ? n.delete(o.id) : n.add(o.id); return n; })} /></td>}
-                    <td><span className="font-mono text-xs font-semibold text-[#7367f0]">{o.name}</span></td>
+                    <td><span className="font-mono text-xs font-semibold text-[#e8d47a]">{o.name}</span></td>
                     <td className={`font-medium ${pt}`}>{Array.isArray(o.partner_id) ? o.partner_id[1] : '--'}</td>
                     <td className={`text-xs ${st}`}>{o.date_order ? String(o.date_order).split(' ')[0] : '--'}</td>
                     <td className={`text-right font-semibold ${pt}`}>Rs.{fmt(o.amount_total)}</td>
@@ -507,7 +507,7 @@ export default function SalesOrders() {
                         <button onClick={() => openDetail(o)} title="View" className={`p-1.5 rounded-lg ${isDark ? 'hover:bg-white/5 text-[#5a6a8a] hover:text-white' : 'hover:bg-gray-100 text-gray-400 hover:text-gray-700'}`}>
                           <Eye size={13} />
                         </button>
-                        <button onClick={() => downloadOdooReport(REPORTS.saleOrder, o.id, (o.name || 'sale-order').replace(/[\\/]/g, '-')).catch(e => alert(e.message))} title="Download PDF" className="p-1.5 rounded-lg text-[#7367f0] hover:bg-[#7367f0]/10">
+                        <button onClick={() => downloadOdooReport(REPORTS.saleOrder, o.id, (o.name || 'sale-order').replace(/[\\/]/g, '-')).catch(e => alert(e.message))} title="Download PDF" className="p-1.5 rounded-lg text-[#e8d47a] hover:bg-[#e8d47a]/10">
                           <FileDown size={13} />
                         </button>
                         {o.state === 'draft' && (
@@ -587,7 +587,7 @@ export default function SalesOrders() {
                   <tfoot>
                     <tr className={`border-t ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
                       <td colSpan={4} className={`px-3 py-3 text-sm font-bold text-right ${st}`}>Total:</td>
-                      <td className="px-3 py-3 text-right text-base font-black text-[#7367f0]">₹{fmt(detailItem.amount_total)}</td>
+                      <td className="px-3 py-3 text-right text-base font-black text-[#e8d47a]">₹{fmt(detailItem.amount_total)}</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -621,7 +621,7 @@ export default function SalesOrders() {
                   required={!form.partner_id}
                 />
                 {form.partner_id && (
-                  <div className="mt-1 text-xs font-semibold text-[#7367f0]">
+                  <div className="mt-1 text-xs font-semibold text-[#e8d47a]">
                     -- {form.partner_name}
                   </div>
                 )}
@@ -629,7 +629,7 @@ export default function SalesOrders() {
                   <div className={`absolute z-20 w-full rounded-xl border shadow-xl mt-1 max-h-40 overflow-y-auto ${isDark ? 'bg-[#1e2440] border-[#2a3250]' : 'bg-white border-gray-200'}`}>
                     {filteredPartners.map(p => (
                       <button key={p.id} type="button"
-                        className={`w-full text-left px-3 py-2 text-xs hover:bg-[#7367f0]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
+                        className={`w-full text-left px-3 py-2 text-xs hover:bg-[#e8d47a]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
                         onClick={() => { setForm(f => ({ ...f, partner_id: p.id, partner_name: p.name })); setPartnerSearch(p.name); setShowPartnerDrop(false); }}>
                         {p.name}
                       </button>
@@ -699,7 +699,7 @@ export default function SalesOrders() {
                 <button
                   type="button"
                   onClick={() => toggleGstBill(!form.gst_bill)}
-                  className={`relative w-11 h-6 rounded-full transition-colors ${form.gst_bill ? 'bg-[#7367f0]' : isDark ? 'bg-[#2a3250]' : 'bg-gray-300'}`}
+                  className={`relative w-11 h-6 rounded-full transition-colors ${form.gst_bill ? 'bg-[#e8d47a]' : isDark ? 'bg-[#2a3250]' : 'bg-gray-300'}`}
                 >
                   <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform ${form.gst_bill ? 'translate-x-5' : ''}`} />
                 </button>
@@ -709,7 +709,7 @@ export default function SalesOrders() {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <label className={`text-[10px] font-semibold ${st}`}>Order Lines *</label>
-                  <button type="button" onClick={addLine} className="text-xs text-[#7367f0] font-semibold flex items-center gap-1 hover:underline">
+                  <button type="button" onClick={addLine} className="text-xs text-[#e8d47a] font-semibold flex items-center gap-1 hover:underline">
                     <Plus size={11} /> Add Line
                   </button>
                 </div>
@@ -808,7 +808,7 @@ export default function SalesOrders() {
                     )}
                     <div className={`flex justify-between text-sm font-black pt-1.5 border-t ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
                       <span className={pt}>Total</span>
-                      <span className="text-[#7367f0]">Rs.{totals.total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                      <span className="text-[#e8d47a]">Rs.{totals.total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                     </div>
                   </div>
                 </div>
@@ -847,7 +847,7 @@ export default function SalesOrders() {
         >
           {products.map(p => (
             <button key={p.id} type="button"
-              className={`w-full text-left px-3 py-2 text-sm hover:bg-[#7367f0]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
+              className={`w-full text-left px-3 py-2 text-sm hover:bg-[#e8d47a]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
               onClick={() => { selectProduct(activeProdLine!, p); setActiveProdLine(null); setDropPos(null); }}>
               <span className="font-semibold">{p.name}</span>
               {p.default_code && <span className={`ml-1 text-xs ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>[{p.default_code}]</span>}

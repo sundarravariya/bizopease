@@ -302,7 +302,7 @@ export default function VendorPriceList() {
   const mh = `flex items-center justify-between p-5 border-b ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`;
   const mf = `flex justify-end gap-3 p-5 border-t ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`;
   const dropBg = `absolute z-30 w-full rounded-xl border shadow-xl mt-1 max-h-48 overflow-y-auto ${isDark ? 'bg-[#1e2440] border-[#2a3250]' : 'bg-white border-gray-200'}`;
-  const dropItem = `w-full text-left px-3 py-2 text-xs hover:bg-[#7367f0]/10 ${isDark ? 'text-white' : 'text-gray-800'}`;
+  const dropItem = `w-full text-left px-3 py-2 text-xs hover:bg-[#e8d47a]/10 ${isDark ? 'text-white' : 'text-gray-800'}`;
 
   // filtered vendor list for create dropdown
   const filteredVendors = vendors.filter(v =>
@@ -344,7 +344,7 @@ export default function VendorPriceList() {
       {/* ---- Stats ---- */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: 'Price Entries', val: String(items.length), icon: Tag, color: 'text-[#7367f0]', bg: 'bg-[#7367f0]/10' },
+          { label: 'Price Entries', val: String(items.length), icon: Tag, color: 'text-[#e8d47a]', bg: 'bg-[#e8d47a]/10' },
           { label: 'Distinct Vendors', val: String(distinctVendors), icon: Users, color: 'text-blue-400', bg: 'bg-blue-500/10' },
           { label: 'Distinct Products', val: String(distinctProducts), icon: Package, color: 'text-green-400', bg: 'bg-green-500/10' },
           { label: 'With INR Price', val: String(withPriceInr), icon: CheckCircle2, color: 'text-amber-400', bg: 'bg-amber-500/10' },
@@ -385,7 +385,7 @@ export default function VendorPriceList() {
       {/* ---- Table ---- */}
       {loading ? (
         <div className="card h-48 flex items-center justify-center gap-3">
-          <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+          <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
           <span className={`text-sm ${st}`}>Syncing from Odoo...</span>
         </div>
       ) : (
@@ -424,7 +424,7 @@ export default function VendorPriceList() {
                     <tr key={item.id}>
                       <td className={`font-semibold text-xs ${pt}`}>{vendorName}</td>
                       <td className={`text-xs ${st} max-w-[200px] truncate`}>{prodName}</td>
-                      <td className="font-mono text-xs text-[#7367f0]">{code}</td>
+                      <td className="font-mono text-xs text-[#e8d47a]">{code}</td>
                       <td className={`text-right text-xs ${st}`}>{fmtNum(item.min_qty || 1, 0)}</td>
                       <td className={`text-right font-semibold text-xs ${pt}`}>
                         {currCode ? currCode + ' ' : ''}{fmtNum(item.price || 0)}
@@ -440,7 +440,7 @@ export default function VendorPriceList() {
                         <div className="flex items-center justify-center gap-1">
                           <button
                             onClick={() => openEdit(item)}
-                            className={`p-1.5 rounded-lg ${isDark ? 'hover:bg-white/5 text-[#5a6a8a] hover:text-[#7367f0]' : 'hover:bg-gray-100 text-gray-400 hover:text-violet-600'}`}
+                            className={`p-1.5 rounded-lg ${isDark ? 'hover:bg-white/5 text-[#5a6a8a] hover:text-[#e8d47a]' : 'hover:bg-gray-100 text-gray-400 hover:text-violet-600'}`}
                             title="Edit"
                           >
                             <Edit2 size={13} />
@@ -501,7 +501,7 @@ export default function VendorPriceList() {
                   className={`${inp} w-full`}
                 />
                 {Number(cf.vendorId) > 0 && (
-                  <p className="mt-1 text-xs font-semibold text-[#7367f0]">-- {cf.vendorSearch}</p>
+                  <p className="mt-1 text-xs font-semibold text-[#e8d47a]">-- {cf.vendorSearch}</p>
                 )}
                 {cf.showVendorDrop && !cf.vendorId && filteredVendors.length > 0 && (
                   <div className={dropBg}>
@@ -534,7 +534,7 @@ export default function VendorPriceList() {
                   className={`${inp} w-full`}
                 />
                 {cf.productTmplId !== '' && (
-                  <p className="mt-1 text-xs font-semibold text-[#7367f0]">-- {cf.productSearch}</p>
+                  <p className="mt-1 text-xs font-semibold text-[#e8d47a]">-- {cf.productSearch}</p>
                 )}
                 {cf.showProductDrop && !cf.productTmplId && cf.productResults.length > 0 && (
                   <div className={dropBg}>

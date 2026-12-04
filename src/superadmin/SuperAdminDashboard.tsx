@@ -46,18 +46,18 @@ export default function SuperAdminDashboard({ onLogout }: { onLogout: () => void
       {/* Sidebar */}
       <aside className="w-60 flex-shrink-0 border-r border-[#161d33] flex flex-col p-3 bg-[#0a0e1c]">
         <div className="flex items-center gap-2.5 px-2 py-3 mb-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7367f0] to-[#3d5af1] flex items-center justify-center shadow-lg shadow-[#7367f0]/30">
+          <div className="w-9 h-9 rounded-xl bg-[#e8d47a] flex items-center justify-center shadow-lg shadow-[#e8d47a]/30">
             <ShieldCheck size={18} className="text-white" />
           </div>
           <div>
             <p className="font-black text-sm leading-none">Control Plane</p>
-            <p className="text-[10px] text-[#7367f0] font-bold uppercase tracking-[0.15em] mt-1">BizOpease</p>
+            <p className="text-[10px] text-[#e8d47a] font-bold uppercase tracking-[0.15em] mt-1">BizOpease</p>
           </div>
         </div>
         <nav className="space-y-1 flex-1">
           {NAV.map(n => (
             <button key={n.id} onClick={() => setTab(n.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${tab === n.id ? 'bg-gradient-to-r from-[#7367f0]/20 to-transparent text-[#a79ff7] border border-[#7367f0]/30' : 'text-[#7d8cae] hover:bg-white/5 border border-transparent'}`}>
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${tab === n.id ? 'bg-gradient-to-r from-[#e8d47a]/20 to-transparent text-[#a79ff7] border border-[#e8d47a]/30' : 'text-[#7d8cae] hover:bg-white/5 border border-transparent'}`}>
               <n.icon size={17} /> {n.label}
             </button>
           ))}
@@ -81,7 +81,7 @@ export default function SuperAdminDashboard({ onLogout }: { onLogout: () => void
 
 // ── Shared pieces ─────────────────────────────────────────────────────────────
 function Loader() {
-  return <div className="py-16 flex justify-center"><RefreshCw size={22} className="animate-spin text-[#7367f0]" /></div>;
+  return <div className="py-16 flex justify-center"><RefreshCw size={22} className="animate-spin text-[#e8d47a]" /></div>;
 }
 
 function PageHead({ title, sub, children }: { title: string; sub?: string; children?: any }) {
@@ -152,7 +152,7 @@ function Overview({ go }: { go: (t: Tab) => void }) {
       {/* System health */}
       <div className={`${card} p-5 mb-5`}>
         <div className="flex items-center gap-2 mb-4">
-          <Activity size={16} className="text-[#7367f0]" />
+          <Activity size={16} className="text-[#e8d47a]" />
           <h3 className="font-bold text-sm">System Health</h3>
           <span className="text-[11px] text-[#5a6a8a] ml-auto">Control-plane up {fmtUptime(health?.controlPlaneUptimeSec || 0)}</span>
         </div>
@@ -184,7 +184,7 @@ function Overview({ go }: { go: (t: Tab) => void }) {
                       <div key={d.name} className="flex items-center gap-3">
                         <span className="font-mono text-xs w-36 truncate text-[#9fb0d0]">{d.name}</span>
                         <div className="flex-1 h-1.5 rounded-full bg-[#1a2238] overflow-hidden">
-                          <div className="h-full bg-gradient-to-r from-[#7367f0] to-[#3d5af1]" style={{ width: `${Math.max(3, (d.size / max) * 100)}%` }} />
+                          <div className="h-full bg-[#e8d47a]" style={{ width: `${Math.max(3, (d.size / max) * 100)}%` }} />
                         </div>
                         <span className="text-xs text-[#8897b5] w-20 text-right">{fmtSize(d.size)}</span>
                       </div>
@@ -237,7 +237,7 @@ function Overview({ go }: { go: (t: Tab) => void }) {
         <div className={`${card} p-5`}>
           <div className="flex items-center gap-2 mb-3">
             <AlertTriangle size={15} className="text-amber-400" /><h3 className="font-bold text-sm">Expiring Soon</h3>
-            <button onClick={() => go('workspaces')} className="ml-auto text-[11px] text-[#7367f0] flex items-center gap-0.5">View <ArrowUpRight size={11} /></button>
+            <button onClick={() => go('workspaces')} className="ml-auto text-[11px] text-[#e8d47a] flex items-center gap-0.5">View <ArrowUpRight size={11} /></button>
           </div>
           {expiring.length === 0 ? <p className="text-xs text-[#6a7a9a] py-6 text-center">No workspaces expiring this week.</p> : (
             <div className="space-y-2">
@@ -254,7 +254,7 @@ function Overview({ go }: { go: (t: Tab) => void }) {
 
       {/* Recently registered */}
       <div className={`${card} p-5`}>
-        <div className="flex items-center gap-2 mb-3"><Clock size={15} className="text-[#7367f0]" /><h3 className="font-bold text-sm">Recently Registered</h3></div>
+        <div className="flex items-center gap-2 mb-3"><Clock size={15} className="text-[#e8d47a]" /><h3 className="font-bold text-sm">Recently Registered</h3></div>
         {recent.length === 0 ? <p className="text-xs text-[#6a7a9a] py-4">No workspaces yet.</p> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -337,19 +337,19 @@ function Workspaces({ notify }: { notify: (ok: boolean, m: string) => void }) {
     <>
       <PageHead title="Workspaces" sub={`${filtered.length} of ${rows.length} tenants`}>
         <button onClick={load} className="px-3 py-2 rounded-xl bg-[#161d33] text-sm flex items-center gap-1.5 hover:bg-[#1d2540]"><RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh</button>
-        <button onClick={() => setShowCreate(true)} className="px-3 py-2 rounded-xl bg-[#7367f0] hover:bg-[#5e54d4] text-sm font-bold flex items-center gap-1.5"><Plus size={15} /> New Workspace</button>
+        <button onClick={() => setShowCreate(true)} className="px-3 py-2 rounded-xl bg-[#e8d47a] hover:bg-[#cdb54f] text-sm font-bold flex items-center gap-1.5"><Plus size={15} /> New Workspace</button>
       </PageHead>
 
       <div className="flex flex-col sm:flex-row gap-2 mb-4">
         <div className="flex-1 relative">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5a6a8a]" />
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search name, email or slug..."
-            className="w-full rounded-xl pl-9 pr-3 py-2 text-sm bg-[#0f1525] border border-[#1e2740] text-white outline-none focus:border-[#7367f0]" />
+            className="w-full rounded-xl pl-9 pr-3 py-2 text-sm bg-[#0f1525] border border-[#1e2740] text-white outline-none focus:border-[#e8d47a]" />
         </div>
         <div className="flex p-1 rounded-xl bg-[#0f1525] border border-[#1e2740]">
           {(['all', 'active', 'expired', 'unpaid'] as const).map(f => (
             <button key={f} onClick={() => setFilter(f)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize ${filter === f ? 'bg-[#7367f0] text-white' : 'text-[#8897b5]'}`}>{f}</button>
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize ${filter === f ? 'bg-[#e8d47a] text-white' : 'text-[#8897b5]'}`}>{f}</button>
           ))}
         </div>
       </div>
@@ -449,7 +449,7 @@ function TenantDetail({ w, onClose, onChanged, notify }: { w: any; onClose: () =
         </div>
 
         <div className="grid grid-cols-2 gap-2 mb-5">
-          <a href={wsUrl} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-xl bg-[#7367f0]/15 text-[#9d95f5] text-xs font-bold text-center">Open Workspace</a>
+          <a href={wsUrl} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-xl bg-[#e8d47a]/15 text-[#9d95f5] text-xs font-bold text-center">Open Workspace</a>
           <a href={odooUrl} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-xl bg-[#161d33] text-xs font-bold text-center">Odoo Backend</a>
         </div>
 
@@ -481,13 +481,13 @@ function TenantDetail({ w, onClose, onChanged, notify }: { w: any; onClose: () =
             <div className="flex gap-2">
               <input type="text" value={newPw} onChange={e => setNewPw(e.target.value)} placeholder="New admin password"
                 className="flex-1 rounded-lg px-2 py-2 text-sm bg-[#161d33] border border-[#2a3250] text-white outline-none" />
-              <button onClick={resetPw} disabled={busy === 'pw'} className="px-3 py-2 rounded-xl bg-[#7367f0]/15 text-[#9d95f5] text-sm font-bold disabled:opacity-60">
+              <button onClick={resetPw} disabled={busy === 'pw'} className="px-3 py-2 rounded-xl bg-[#e8d47a]/15 text-[#9d95f5] text-sm font-bold disabled:opacity-60">
                 {busy === 'pw' ? <RefreshCw size={14} className="animate-spin" /> : 'Reset'}
               </button>
             </div>
           ) : <p className="text-[11px] text-[#6a7a9a]">Password reset is available for provisioned (ws_*) workspaces only.</p>}
           <button onClick={backup} disabled={busy === 'backup'} className="w-full px-3 py-2 rounded-xl bg-[#161d33] hover:bg-[#1d2540] text-sm font-bold flex items-center justify-center gap-1.5 disabled:opacity-60">
-            {busy === 'backup' ? <RefreshCw size={14} className="animate-spin" /> : <Database size={14} className="text-[#7367f0]" />} Backup this DB now
+            {busy === 'backup' ? <RefreshCw size={14} className="animate-spin" /> : <Database size={14} className="text-[#e8d47a]" />} Backup this DB now
           </button>
         </div>
 
@@ -509,7 +509,7 @@ function CreateWorkspace({ onClose, onDone, notify }: { onClose: () => void; onD
     try { await sa.createWorkspace(f); notify(true, 'Workspace provisioned'); onDone(); }
     catch (err: any) { notify(false, err.message); setBusy(false); }
   };
-  const inp = 'w-full rounded-xl px-3 py-2.5 text-sm bg-[#161d33] border border-[#2a3250] text-white outline-none focus:border-[#7367f0]';
+  const inp = 'w-full rounded-xl px-3 py-2.5 text-sm bg-[#161d33] border border-[#2a3250] text-white outline-none focus:border-[#e8d47a]';
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => !busy && onClose()}>
       <div className="w-full max-w-md rounded-3xl p-6 bg-[#0f1525] border border-[#2a3250]" onClick={e => e.stopPropagation()}>
@@ -528,7 +528,7 @@ function CreateWorkspace({ onClose, onDone, notify }: { onClose: () => void; onD
             </select>
           </div>
           <p className="text-[11px] text-[#6a7a9a]">Provisioning creates a private Odoo database and installs modules -- this can take up to a minute.</p>
-          <button type="submit" disabled={busy} className="w-full py-2.5 rounded-xl bg-[#7367f0] hover:bg-[#5e54d4] font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-60">
+          <button type="submit" disabled={busy} className="w-full py-2.5 rounded-xl bg-[#e8d47a] hover:bg-[#cdb54f] font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-60">
             {busy ? <><RefreshCw size={15} className="animate-spin" /> Provisioning...</> : <><Plus size={15} /> Create Workspace</>}
           </button>
         </form>
@@ -588,7 +588,7 @@ function Backups({ notify }: { notify: (ok: boolean, m: string) => void }) {
     <>
       <PageHead title="Backups" sub="Daily 2 AM job + on-demand. Restore overwrites the live DB.">
         <button onClick={load} className="px-3 py-2 rounded-xl bg-[#161d33] text-sm flex items-center gap-1.5 hover:bg-[#1d2540]"><RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh</button>
-        <button onClick={run} disabled={running} className="px-3 py-2 rounded-xl bg-[#7367f0] hover:bg-[#5e54d4] text-sm font-bold flex items-center gap-1.5 disabled:opacity-60"><Play size={14} /> Run Backup Now</button>
+        <button onClick={run} disabled={running} className="px-3 py-2 rounded-xl bg-[#e8d47a] hover:bg-[#cdb54f] text-sm font-bold flex items-center gap-1.5 disabled:opacity-60"><Play size={14} /> Run Backup Now</button>
       </PageHead>
       {loading ? <Loader /> : rows.length === 0 ? <p className="text-[#6a7a9a]">No backups yet. Run one or wait for the daily 2 AM job.</p> : (
         <div className="space-y-3">
@@ -617,7 +617,7 @@ function Backups({ notify }: { notify: (ok: boolean, m: string) => void }) {
                       <div key={f.name} className="flex items-center gap-2 flex-wrap">
                         <button onClick={() => download(b.date, f.name)} disabled={downloading === dlKey}
                           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#161d33] text-xs hover:bg-[#1d2540] disabled:opacity-60">
-                          {downloading === dlKey ? <RefreshCw size={12} className="animate-spin" /> : <Download size={12} className="text-[#7367f0]" />}
+                          {downloading === dlKey ? <RefreshCw size={12} className="animate-spin" /> : <Download size={12} className="text-[#e8d47a]" />}
                           {f.name} <span className="text-[#5a6a8a]">{fmtSize(f.size)}</span>
                         </button>
                         <button onClick={() => restore(b.date, db)} disabled={restoring === restKey}
@@ -633,7 +633,7 @@ function Backups({ notify }: { notify: (ok: boolean, m: string) => void }) {
                     {others.map((f: any) => (
                       <button key={f.name} onClick={() => download(b.date, f.name)} disabled={downloading === `${b.date}/${f.name}`}
                         className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#161d33] text-xs hover:bg-[#1d2540] disabled:opacity-60">
-                        {downloading === `${b.date}/${f.name}` ? <RefreshCw size={12} className="animate-spin" /> : <Download size={12} className="text-[#7367f0]" />}
+                        {downloading === `${b.date}/${f.name}` ? <RefreshCw size={12} className="animate-spin" /> : <Download size={12} className="text-[#e8d47a]" />}
                         {f.name} <span className="text-[#5a6a8a]">{fmtSize(f.size)}</span>
                       </button>
                     ))}
@@ -676,7 +676,7 @@ function AuditLog() {
       <div className="relative mb-4">
         <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5a6a8a]" />
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="Filter by action, tenant or detail..."
-          className="w-full rounded-xl pl-9 pr-3 py-2 text-sm bg-[#0f1525] border border-[#1e2740] text-white outline-none focus:border-[#7367f0]" />
+          className="w-full rounded-xl pl-9 pr-3 py-2 text-sm bg-[#0f1525] border border-[#1e2740] text-white outline-none focus:border-[#e8d47a]" />
       </div>
       {loading ? <Loader /> : filtered.length === 0 ? <p className="text-[#6a7a9a]">No audit entries{q ? ' match' : ' yet'}.</p> : (
         <div className={`${card} overflow-hidden`}>
@@ -745,12 +745,12 @@ function SettingsTab({ notify }: { notify: (ok: boolean, m: string) => void }) {
     try { const r = await sa.testQueen(); notify(true, `Queenfinger OK — ${r.partnerCount} partners in ${r.db}`); } catch (e: any) { notify(false, e.message); } finally { setTesting(null); }
   };
 
-  const inp = 'w-full rounded-lg px-3 py-2 text-sm bg-[#161d33] border border-[#2a3250] text-white outline-none focus:border-[#7367f0]';
+  const inp = 'w-full rounded-lg px-3 py-2 text-sm bg-[#161d33] border border-[#2a3250] text-white outline-none focus:border-[#e8d47a]';
   if (loading) return <Loader />;
   return (
     <>
       <PageHead title="Settings" sub="API keys, credentials & integrations">
-        <button onClick={save} disabled={saving} className="px-4 py-2 rounded-xl bg-[#7367f0] hover:bg-[#5e54d4] text-sm font-bold flex items-center gap-1.5 disabled:opacity-60">
+        <button onClick={save} disabled={saving} className="px-4 py-2 rounded-xl bg-[#e8d47a] hover:bg-[#cdb54f] text-sm font-bold flex items-center gap-1.5 disabled:opacity-60">
           {saving ? <RefreshCw size={14} className="animate-spin" /> : <Check size={15} />} Save Settings
         </button>
       </PageHead>
@@ -762,12 +762,12 @@ function SettingsTab({ notify }: { notify: (ok: boolean, m: string) => void }) {
               <h3 className="font-bold text-sm text-[#9d95f5]">{g.title}</h3>
               {g.title.startsWith('Email') && (
                 <button onClick={testSmtp} disabled={testing === 'smtp'} className="text-xs px-2.5 py-1 rounded-lg bg-[#161d33] hover:bg-[#1d2540] flex items-center gap-1.5 disabled:opacity-60">
-                  {testing === 'smtp' ? <RefreshCw size={12} className="animate-spin" /> : <Mail size={12} className="text-[#7367f0]" />} Test SMTP
+                  {testing === 'smtp' ? <RefreshCw size={12} className="animate-spin" /> : <Mail size={12} className="text-[#e8d47a]" />} Test SMTP
                 </button>
               )}
               {g.title.startsWith('Queenfinger') && (
                 <button onClick={testQueen} disabled={testing === 'queen'} className="text-xs px-2.5 py-1 rounded-lg bg-[#161d33] hover:bg-[#1d2540] flex items-center gap-1.5 disabled:opacity-60">
-                  {testing === 'queen' ? <RefreshCw size={12} className="animate-spin" /> : <Wifi size={12} className="text-[#7367f0]" />} Test connection
+                  {testing === 'queen' ? <RefreshCw size={12} className="animate-spin" /> : <Wifi size={12} className="text-[#e8d47a]" />} Test connection
                 </button>
               )}
             </div>
@@ -818,12 +818,12 @@ function TwoFactor({ notify }: { notify: (ok: boolean, m: string) => void }) {
             <div className="flex gap-2">
               <input value={code} onChange={e => setCode(e.target.value)} placeholder="6-digit code" maxLength={6}
                 className="rounded-lg px-3 py-2 text-sm bg-[#161d33] border border-[#2a3250] text-white outline-none tracking-widest w-32" />
-              <button onClick={verify} className="px-3 py-2 rounded-xl bg-[#7367f0] text-sm font-bold">Verify & Enable</button>
+              <button onClick={verify} className="px-3 py-2 rounded-xl bg-[#e8d47a] text-sm font-bold">Verify & Enable</button>
             </div>
           </div>
         </div>
       ) : (
-        <button onClick={begin} className="px-3 py-2 rounded-xl bg-[#7367f0]/15 text-[#9d95f5] text-sm font-bold">Set up 2FA</button>
+        <button onClick={begin} className="px-3 py-2 rounded-xl bg-[#e8d47a]/15 text-[#9d95f5] text-sm font-bold">Set up 2FA</button>
       )}
     </div>
   );

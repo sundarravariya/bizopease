@@ -619,7 +619,7 @@ export default function PurchaseOrders() {
       <div className="card overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-40 gap-3">
-            <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+            <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
             <span className={`text-sm ${st}`}>Syncing from Odoo...</span>
           </div>
         ) : (
@@ -636,9 +636,9 @@ export default function PurchaseOrders() {
                 {filtered.length === 0 ? (
                   <tr><td colSpan={isAdmin ? 9 : 8} className={`text-center py-10 text-xs ${st}`}>No purchase orders match filters.</td></tr>
                 ) : filtered.map(o => (
-                  <tr key={o.id} className={selIds.has(o.id) ? (isDark ? 'bg-[#7367f0]/5' : 'bg-violet-50') : ''}>
+                  <tr key={o.id} className={selIds.has(o.id) ? (isDark ? 'bg-[#e8d47a]/5' : 'bg-violet-50') : ''}>
                     {isAdmin && <td><input type="checkbox" className="rounded" checked={selIds.has(o.id)} onChange={() => setSelIds(prev => { const n = new Set(prev); n.has(o.id) ? n.delete(o.id) : n.add(o.id); return n; })} /></td>}
-                    <td><span className="font-mono text-xs font-semibold text-[#7367f0]">{o.name}</span></td>
+                    <td><span className="font-mono text-xs font-semibold text-[#e8d47a]">{o.name}</span></td>
                     <td className={`font-medium ${pt}`}>{m2o(o.partner_id)}</td>
                     <td className={`text-xs ${st}`}>{m2o(o.carrying_agent_id)}</td>
                     <td className={`text-xs ${st}`}>{o.date_order ? String(o.date_order).split(' ')[0] : '--'}</td>
@@ -655,7 +655,7 @@ export default function PurchaseOrders() {
                           className={`p-1.5 rounded-lg ${isDark ? 'hover:bg-white/5 text-[#5a6a8a] hover:text-white' : 'hover:bg-gray-100 text-gray-400 hover:text-gray-700'}`}>
                           <Eye size={13} />
                         </button>
-                        <button onClick={() => downloadOdooReport(['draft', 'sent'].includes(o.state) ? REPORTS.rfq : REPORTS.purchaseOrder, o.id, (o.name || 'purchase-order').replace(/[\\/]/g, '-')).catch(e => alert(e.message))} title="Download PDF" className="p-1.5 rounded-lg text-[#7367f0] hover:bg-[#7367f0]/10">
+                        <button onClick={() => downloadOdooReport(['draft', 'sent'].includes(o.state) ? REPORTS.rfq : REPORTS.purchaseOrder, o.id, (o.name || 'purchase-order').replace(/[\\/]/g, '-')).catch(e => alert(e.message))} title="Download PDF" className="p-1.5 rounded-lg text-[#e8d47a] hover:bg-[#e8d47a]/10">
                           <FileDown size={13} />
                         </button>
                         {['draft', 'sent'].includes(o.state) && (
@@ -683,7 +683,7 @@ export default function PurchaseOrders() {
         >
           {products.map(p => (
             <button key={p.id} type="button"
-              className={`w-full text-left px-3 py-2 text-sm hover:bg-[#7367f0]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
+              className={`w-full text-left px-3 py-2 text-sm hover:bg-[#e8d47a]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
               onClick={() => selectProduct(activeProdLine!, p)}>
               <span className="font-semibold">{p.name}</span>
               {p.default_code && <span className={`ml-1 text-xs ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>[{p.default_code}]</span>}
@@ -791,13 +791,13 @@ export default function PurchaseOrders() {
                   required={!form.partner_id}
                 />
                 {form.partner_id && (
-                  <div className="mt-1 text-xs font-semibold text-[#7367f0]">-- {form.partner_name}</div>
+                  <div className="mt-1 text-xs font-semibold text-[#e8d47a]">-- {form.partner_name}</div>
                 )}
                 {showVendorDrop && filteredVendors.length > 0 && !form.partner_id && (
                   <div className={`absolute z-20 w-full rounded-xl border shadow-xl mt-1 max-h-40 overflow-y-auto ${isDark ? 'bg-[#1e2440] border-[#2a3250]' : 'bg-white border-gray-200'}`}>
                     {filteredVendors.map(p => (
                       <button key={p.id} type="button"
-                        className={`w-full text-left px-3 py-2 text-xs hover:bg-[#7367f0]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
+                        className={`w-full text-left px-3 py-2 text-xs hover:bg-[#e8d47a]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
                         onClick={() => { setForm(f => ({ ...f, partner_id: p.id, partner_name: p.name })); setVendorSearch(p.name); setShowVendorDrop(false); }}>
                         {p.name}
                       </button>
@@ -851,7 +851,7 @@ export default function PurchaseOrders() {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <label className={`text-[10px] font-semibold ${st}`}>Order Lines *</label>
-                  <button type="button" onClick={addLine} className="text-xs text-[#7367f0] font-semibold flex items-center gap-1 hover:underline">
+                  <button type="button" onClick={addLine} className="text-xs text-[#e8d47a] font-semibold flex items-center gap-1 hover:underline">
                     <Plus size={11} /> Add Line
                   </button>
                 </div>
@@ -914,7 +914,7 @@ export default function PurchaseOrders() {
                     <tfoot>
                       <tr className={`${isDark ? 'border-t border-[#2a3250]' : 'border-t border-gray-200'}`}>
                         <td colSpan={3} className={`px-3 py-3 text-sm font-bold text-right ${st}`}>Total ({currSymbol}):</td>
-                        <td className="px-3 py-3 text-right text-base font-black text-[#7367f0]">
+                        <td className="px-3 py-3 text-right text-base font-black text-[#e8d47a]">
                           {currSymbol}{fmtCurr(lineTotal)}
                         </td>
                         <td></td>
@@ -925,7 +925,7 @@ export default function PurchaseOrders() {
 
                 {/* Agent Financials (INR) */}
                 <div className={`mt-3 p-4 rounded-xl border ${isDark ? 'bg-[#12172a] border-[#2a3250]' : 'bg-gray-50 border-gray-200'}`}>
-                  <p className={`text-[10px] font-bold uppercase tracking-wider mb-3 ${isDark ? 'text-[#7367f0]' : 'text-violet-600'}`}>Agent Financials (INR)</p>
+                  <p className={`text-[10px] font-bold uppercase tracking-wider mb-3 ${isDark ? 'text-[#e8d47a]' : 'text-violet-600'}`}>Agent Financials (INR)</p>
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-xs">
                       <span className={st}>Total {currSymbol}{fmtCurr(lineTotal)} + Shipping {currSymbol}{fmtCurr(form.shipping_cost || 0)} × {er}</span>
@@ -939,7 +939,7 @@ export default function PurchaseOrders() {
                     )}
                     <div className={`flex justify-between text-sm font-black pt-2 border-t ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
                       <span className={pt}>Net Due to Agent (INR)</span>
-                      <span className="text-[#7367f0]">₹{fmtInr(netDueInr)}</span>
+                      <span className="text-[#e8d47a]">₹{fmtInr(netDueInr)}</span>
                     </div>
                   </div>
                 </div>

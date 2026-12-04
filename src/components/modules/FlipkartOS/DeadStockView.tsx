@@ -100,7 +100,7 @@ export default function DeadStockView() {
   const glassClass = isDark ? 'glass' : 'glass-light bg-white/80';
 
   const stateFilterBtns: { key: StateFilter; label: string; activeClass: string }[] = [
-    { key: 'all', label: 'All', activeClass: 'bg-[#8b5cf6]/20 text-[#a78bfa] border-[#8b5cf6]/30' },
+    { key: 'all', label: 'All', activeClass: 'bg-[#e8d47a]/20 text-[#e8d47a] border-[#e8d47a]/30' },
     { key: 'dead', label: 'Dead Stock', activeClass: 'bg-red-500/15 text-red-400 border-red-500/25' },
     { key: 'potential', label: 'Potential Dead', activeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/25' },
     { key: 'healthy', label: 'Healthy', activeClass: 'bg-green-500/15 text-green-400 border-green-500/25' },
@@ -205,7 +205,7 @@ export default function DeadStockView() {
 
       {loading ? (
         <div className="h-64 flex items-center justify-center">
-          <RefreshCw className="w-8 h-8 animate-spin text-[#8b5cf6]" />
+          <RefreshCw className="w-8 h-8 animate-spin text-[#e8d47a]" />
         </div>
       ) : items.length === 0 ? (
         <div className={`card p-12 text-center rounded-2xl flex flex-col items-center gap-3 ${glassClass}`}>

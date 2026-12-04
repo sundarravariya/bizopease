@@ -40,8 +40,8 @@ function KpiCard({ title, value, sub, icon: Icon, gradient, isDark }: KpiProps) 
         <p className={`text-2xl font-black mt-1.5 ${isDark ? 'text-white' : 'text-gray-900'}`}>{value}</p>
         <p className={`text-xs mt-0.5 ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>{sub}</p>
       </div>
-      <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${gradient}`}>
-        <Icon size={20} className="text-white" />
+      <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-[var(--glass-soft)] border border-[var(--glass-line)] opacity-80" data-tone={gradient ? 'quiet' : ''}>
+        <Icon size={18} strokeWidth={1.6} />
       </div>
     </div>
   );
@@ -49,7 +49,7 @@ function KpiCard({ title, value, sub, icon: Icon, gradient, isDark }: KpiProps) 
 
 const MONTH_LABELS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-const PIE_COLORS = ['#7367f0','#3d5af1','#06b6d4','#10b981','#f59e0b'];
+const PIE_COLORS = ['#e8d47a','#3d5af1','#06b6d4','#10b981','#f59e0b'];
 
 const STATE_MAP: Record<string, { label: string; cls: string }> = {
   draft:      { label: 'Draft',     cls: 'badge-gray' },
@@ -232,17 +232,17 @@ export default function Dashboard() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className={`text-2xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>
-            {greeting}, {user?.name?.split(' ')[0] || 'Admin'} 👋
+            {new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
           </h1>
           <p className={`text-sm mt-1 ${isDark ? 'text-[#5a6a8a]' : 'text-gray-500'}`}>
-            Here's what's happening with your business today
+            Sales, orders and stock across your accounts
           </p>
         </div>
         <div className="flex items-center gap-2">
           <div className={`flex rounded-xl border p-1 ${isDark ? 'border-[#2a3250] bg-[#1e2440]' : 'border-gray-200 bg-gray-50'}`}>
             {(['week', 'month', 'year'] as const).map(p => (
               <button key={p} onClick={() => setPeriod(p)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all ${period === p ? 'bg-[#7367f0] text-white shadow-md' : isDark ? 'text-[#6a7a9a] hover:text-white' : 'text-gray-500 hover:text-gray-900'}`}>
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all ${period === p ? 'bg-[#e8d47a] text-white shadow-md' : isDark ? 'text-[#6a7a9a] hover:text-white' : 'text-gray-500 hover:text-gray-900'}`}>
                 {p}
               </button>
             ))}
@@ -258,10 +258,10 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
         <KpiCard title={`Revenue This ${period === 'week' ? 'Week' : period === 'year' ? 'Year' : 'Month'}`} value={loading ? '...' : fmt(kpis.revenue)}
           sub="Confirmed sales" icon={IndianRupee}
-          gradient="bg-gradient-to-br from-[#7367f0] to-[#5a52e0]" isDark={isDark} />
+          gradient="bg-[#e8d47a]" isDark={isDark} />
         <KpiCard title="Sales Orders" value={loading ? '...' : kpis.sales.toString()}
           sub="Confirmed & done" icon={ShoppingCart}
-          gradient="bg-gradient-to-br from-[#3d5af1] to-[#06b6d4]" isDark={isDark} />
+          gradient="bg-[#24968c]" isDark={isDark} />
         <KpiCard title="Products" value={loading ? '...' : kpis.products.toString()}
           sub="Active in catalog" icon={Package}
           gradient="bg-gradient-to-br from-[#10b981] to-[#059669]" isDark={isDark} />
@@ -292,7 +292,7 @@ export default function Dashboard() {
               <p className={`text-xs mt-0.5 ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>{period === 'week' ? 'Daily sales revenue — last 7 days' : period === 'year' ? 'Monthly sales revenue — current year' : 'Daily sales revenue — current month'}</p>
             </div>
             <div className="flex gap-4 text-xs">
-              <span className="flex items-center gap-1.5"><span className="w-3 h-1 rounded-full bg-[#7367f0]" /><span className={isDark ? 'text-[#6a7a9a]' : 'text-gray-400'}>Revenue</span></span>
+              <span className="flex items-center gap-1.5"><span className="w-3 h-1 rounded-full bg-[#e8d47a]" /><span className={isDark ? 'text-[#6a7a9a]' : 'text-gray-400'}>Revenue</span></span>
               <span className="flex items-center gap-1.5"><span className="w-3 h-1 rounded-full bg-[#06b6d4]" /><span className={isDark ? 'text-[#6a7a9a]' : 'text-gray-400'}>Orders</span></span>
             </div>
           </div>
@@ -306,8 +306,8 @@ export default function Dashboard() {
               <AreaChart data={monthlyData}>
                 <defs>
                   <linearGradient id="colRev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#7367f0" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#7367f0" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#e8d47a" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#e8d47a" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="colOrd" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.3} />
@@ -318,7 +318,7 @@ export default function Dashboard() {
                 <XAxis dataKey="month" tick={{ fontSize: 11, fill: textColor }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: textColor }} axisLine={false} tickLine={false} tickFormatter={v => fmt(v)} />
                 <Tooltip content={<CustomTooltip />} />
-                <Area type="monotone" dataKey="revenue" name="Revenue" stroke="#7367f0" strokeWidth={2.5} fill="url(#colRev)" dot={false} />
+                <Area type="monotone" dataKey="revenue" name="Revenue" stroke="#e8d47a" strokeWidth={2.5} fill="url(#colRev)" dot={false} />
                 <Area type="monotone" dataKey="orders" name="Orders" stroke="#06b6d4" strokeWidth={2.5} fill="url(#colOrd)" dot={false} />
               </AreaChart>
             </ResponsiveContainer>
@@ -393,7 +393,7 @@ export default function Dashboard() {
                 <tbody>
                   {recentOrders.map(order => (
                     <tr key={order.id}>
-                      <td className="font-semibold text-[#7367f0] font-mono text-xs">{order.name}</td>
+                      <td className="font-semibold text-[#e8d47a] font-mono text-xs">{order.name}</td>
                       <td className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
                         {Array.isArray(order.partner_id) ? order.partner_id[1] : order.partner_id || '—'}
                       </td>
@@ -422,7 +422,7 @@ export default function Dashboard() {
             <h3 className={`font-bold text-sm mb-3 ${isDark ? 'text-white' : 'text-gray-900'}`}>Quick Stats</h3>
             <div className="space-y-3">
               {[
-                { label: 'Open Purchases', value: loading ? '...' : kpis.purchase.toString(), icon: Package, color: 'text-[#7367f0]' },
+                { label: 'Open Purchases', value: loading ? '...' : kpis.purchase.toString(), icon: Package, color: 'text-[#e8d47a]' },
                 { label: 'Posted Invoices', value: loading ? '...' : kpis.invoices.toString(), icon: FileText, color: 'text-green-400' },
                 { label: 'Total Products', value: loading ? '...' : kpis.products.toString(), icon: Package, color: 'text-blue-400' },
               ].map(s => (
@@ -441,13 +441,13 @@ export default function Dashboard() {
             <h3 className={`font-bold text-sm mb-3 ${isDark ? 'text-white' : 'text-gray-900'}`}>Quick Actions</h3>
             <div className="grid grid-cols-2 gap-2">
               {[
-                { label: 'New Order', icon: ShoppingCart, color: '#7367f0', path: '/sales/orders' },
+                { label: 'New Order', icon: ShoppingCart, color: '#e8d47a', path: '/sales/orders' },
                 { label: 'FBF Report', icon: Zap, color: '#06b6d4', path: '/flipkart/fbf' },
                 { label: 'New Invoice', icon: FileText, color: '#f59e0b', path: '/accounting/invoices' },
                 { label: 'Dead Stock', icon: TrendingUp, color: '#10b981', path: '/flipkart/deadstock' },
               ].map(a => (
                 <Link key={a.label} to={`/${ws}${a.path}`}
-                  className={`flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border text-xs font-medium transition-all hover:scale-[1.02] ${isDark ? 'border-[#2a3250] hover:border-[#7367f0]/50 hover:bg-[#7367f0]/5 text-gray-300' : 'border-gray-200 hover:border-violet-300 hover:bg-violet-50 text-gray-600'}`}>
+                  className={`flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border text-xs font-medium transition-all hover:scale-[1.02] ${isDark ? 'border-[#2a3250] hover:border-[#e8d47a]/50 hover:bg-[#e8d47a]/5 text-gray-300' : 'border-gray-200 hover:border-violet-300 hover:bg-violet-50 text-gray-600'}`}>
                   <a.icon size={18} style={{ color: a.color }} />
                   {a.label}
                 </Link>

@@ -112,7 +112,7 @@ export default function Signup() {
             name: BRAND,
             description: `${plan === 'pro' ? 'Pro' : 'Starter'} plan`,
             prefill: { email: email.trim() },
-            theme: { color: '#7367f0' },
+            theme: { color: '#e8d47a' },
             handler: async (resp: any) => {
               try {
                 await finalize({
@@ -134,7 +134,7 @@ export default function Signup() {
     } finally { setBusy(false); }
   };
 
-  const inputCls = `input pl-10 ${dark ? 'bg-[#1e2440] border-[#2a3250] text-white focus:border-[#7367f0]' : 'border-gray-200 focus:border-[#7367f0]'}`;
+  const inputCls = `input pl-10 ${dark ? 'bg-[#1e2440] border-[#2a3250] text-white focus:border-[#e8d47a]' : 'border-gray-200 focus:border-[#e8d47a]'}`;
   const labelCls = `label ${dark ? 'text-[#4a5580]' : 'text-gray-500'}`;
 
   // ---- Provisioning screen ----
@@ -142,7 +142,7 @@ export default function Signup() {
     return (
       <Shell dark={dark}>
         <div className="text-center">
-          <Loader2 size={44} className="mx-auto text-[#7367f0] animate-spin" />
+          <Loader2 size={44} className="mx-auto text-[#e8d47a] animate-spin" />
           <h2 className={`text-xl font-black mt-5 ${dark ? 'text-white' : 'text-gray-900'}`}>Creating your workspace</h2>
           <p className={`text-sm mt-2 ${dark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>
             Setting up your private database and installing modules. This can take up to a minute -- please keep this tab open.
@@ -166,7 +166,7 @@ export default function Signup() {
           </p>
           <button onClick={() => navigate('/login')}
             className="btn-primary w-full justify-center py-3 text-sm font-bold mt-6"
-            style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+            style={{ background: '#e8d47a' }}>
             Go to Sign In <ArrowRight size={16} />
           </button>
         </div>
@@ -179,7 +179,7 @@ export default function Signup() {
     <div className={`min-h-screen flex ${dark ? 'bg-[#0f1422]' : 'bg-[#f8f9fc]'}`}>
       {/* Left brand panel */}
       <div className="hidden lg:flex flex-col justify-center flex-1 p-12 text-white relative overflow-hidden"
-        style={{ background: 'linear-gradient(135deg, #7367f0 0%, #4f46e5 55%, #3d5af1 100%)' }}>
+        style={{ background: '#e8d47a' }}>
         <div className="absolute -right-16 -top-20 w-80 h-80 rounded-full bg-white/10" />
         <div className="relative max-w-md mx-auto text-center">
           <div className="w-16 h-16 rounded-2xl bg-white/15 flex items-center justify-center mx-auto mb-6">
@@ -200,7 +200,7 @@ export default function Signup() {
         </button>
 
         <div className="w-full max-w-sm">
-          <Link to="/login" className={`flex items-center gap-1.5 text-xs font-semibold mb-6 transition-colors ${dark ? 'text-[#5a6a8a] hover:text-[#7367f0]' : 'text-gray-400 hover:text-violet-600'}`}>
+          <Link to="/login" className={`flex items-center gap-1.5 text-xs font-semibold mb-6 transition-colors ${dark ? 'text-[#5a6a8a] hover:text-[#e8d47a]' : 'text-gray-400 hover:text-violet-600'}`}>
             <ArrowLeft size={14} /> Back to sign in
           </Link>
 
@@ -224,7 +224,7 @@ export default function Signup() {
               {slug && (
                 <div className="mt-1.5 flex items-center gap-1.5 text-[11px]">
                   <span className={dark ? 'text-[#5a6a8a]' : 'text-gray-400'}>Workspace:</span>
-                  <span className="font-mono font-semibold text-[#7367f0]">{slug || '...'}</span>
+                  <span className="font-mono font-semibold text-[#e8d47a]">{slug || '...'}</span>
                   {avail === 'checking' && <RefreshCw size={11} className="animate-spin text-[#5a6a8a]" />}
                   {avail === 'ok' && <span className="text-emerald-500 flex items-center gap-0.5"><CheckCircle size={11} /> available</span>}
                   {avail === 'taken' && <span className="text-red-400 flex items-center gap-0.5"><AlertCircle size={11} /> taken</span>}
@@ -259,8 +259,8 @@ export default function Signup() {
               <div className="grid grid-cols-2 gap-3">
                 {([['starter', 'Starter', 'For small teams'], ['pro', 'Pro', 'Growing businesses']] as const).map(([val, title, desc]) => (
                   <button key={val} type="button" onClick={() => setPlan(val)}
-                    className={`text-left px-3 py-2.5 rounded-xl border transition-all ${plan === val ? 'border-[#7367f0] bg-[#7367f0]/10' : dark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
-                    <p className={`text-sm font-bold ${plan === val ? 'text-[#7367f0]' : dark ? 'text-white' : 'text-gray-900'}`}>{title}</p>
+                    className={`text-left px-3 py-2.5 rounded-xl border transition-all ${plan === val ? 'border-[#e8d47a] bg-[#e8d47a]/10' : dark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
+                    <p className={`text-sm font-bold ${plan === val ? 'text-[#e8d47a]' : dark ? 'text-white' : 'text-gray-900'}`}>{title}</p>
                     <p className={`text-[11px] ${dark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>{desc}</p>
                   </button>
                 ))}
@@ -269,14 +269,14 @@ export default function Signup() {
 
             <button type="submit" disabled={!canSubmit}
               className="btn-primary w-full justify-center py-3 text-sm font-bold mt-2 disabled:opacity-50"
-              style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+              style={{ background: '#e8d47a' }}>
               {busy ? <RefreshCw size={16} className="animate-spin" /> : <User size={16} />}
               {busy ? 'Setting up...' : 'Create Workspace'}
             </button>
           </form>
 
           <p className={`text-center text-xs mt-6 ${dark ? 'text-[#3a4a6a]' : 'text-gray-400'}`}>
-            Already have a workspace? <Link to="/login" className="text-[#7367f0] font-semibold">Sign in</Link>
+            Already have a workspace? <Link to="/login" className="text-[#e8d47a] font-semibold">Sign in</Link>
           </p>
         </div>
       </div>

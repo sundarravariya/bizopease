@@ -183,7 +183,7 @@ export default function SalesReports() {
   const Th = ({ k, label, align = 'left' }: { k: SortKey; label: string; align?: 'left' | 'right' }) => (
     <th className={align === 'right' ? 'text-right' : ''}>
       <button onClick={() => toggleSort(k)}
-        className={`inline-flex items-center gap-0.5 select-none hover:text-[#7367f0] ${align === 'right' ? 'flex-row-reverse' : ''} ${sortKey === k ? 'text-[#7367f0]' : ''}`}>
+        className={`inline-flex items-center gap-0.5 select-none hover:text-[#e8d47a] ${align === 'right' ? 'flex-row-reverse' : ''} ${sortKey === k ? 'text-[#e8d47a]' : ''}`}>
         {label}
         {sortKey === k
           ? (sortDir === 'asc' ? <ArrowUp size={10} /> : <ArrowDown size={10} />)
@@ -216,8 +216,8 @@ export default function SalesReports() {
           <tbody>
             {data.map(r => (
               <tr key={r.fsn}>
-                <td className="text-right font-bold text-[#7367f0]">{r.impact.toFixed(0)}</td>
-                <td className={`font-mono text-[11px] font-medium max-w-[150px] truncate ${isDark ? 'text-[#7367f0]' : 'text-violet-600'}`} title={r.fsn}>{r.fsn}</td>
+                <td className="text-right font-bold text-[#e8d47a]">{r.impact.toFixed(0)}</td>
+                <td className={`font-mono text-[11px] font-medium max-w-[150px] truncate ${isDark ? 'text-[#e8d47a]' : 'text-violet-600'}`} title={r.fsn}>{r.fsn}</td>
                 <td className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`} title={r.sku}>{r.sku || <span className={isDark ? 'text-[#3d4f7c]' : 'text-gray-300'}>—</span>}</td>
                 <td className={`text-right ${isDark ? 'text-[#8897b5]' : 'text-gray-500'}`}>{r.prev.toLocaleString('en-IN')}</td>
                 <td className={`text-right font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>{r.cur.toLocaleString('en-IN')}</td>
@@ -264,7 +264,7 @@ export default function SalesReports() {
           <div className={`flex rounded-xl p-0.5 ${isDark ? 'bg-[#1e2440]' : 'bg-gray-100'}`}>
             {(['week', 'month'] as const).map(p => (
               <button key={p} onClick={() => setPeriod(p)}
-                className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-colors ${period === p ? 'bg-[#7367f0] text-white' : isDark ? 'text-[#8897b5]' : 'text-gray-500'}`}>
+                className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-colors ${period === p ? 'bg-[#e8d47a] text-white' : isDark ? 'text-[#8897b5]' : 'text-gray-500'}`}>
                 {p === 'week' ? 'Weekly' : 'Monthly'}
               </button>
             ))}
@@ -285,12 +285,12 @@ export default function SalesReports() {
         <Stat label="Needs Attention" value={needsAttention.length} color="#ef4444" icon={TrendingDown} />
         <Stat label="Stopped Selling" value={stoppedCount} color="#f97316" icon={Ban} />
         <Stat label="Performing Well" value={performing.length} color="#10b981" icon={TrendingUp} />
-        <Stat label="New Sellers" value={newCount} color="#7367f0" icon={Sparkles} />
+        <Stat label="New Sellers" value={newCount} color="#e8d47a" icon={Sparkles} />
       </div>
 
       {loading ? (
         <div className="card h-48 flex items-center justify-center gap-3">
-          <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+          <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
           <span className={`text-sm ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Comparing periods…</span>
         </div>
       ) : (

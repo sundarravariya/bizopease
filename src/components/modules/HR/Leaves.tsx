@@ -241,9 +241,9 @@ export default function Leaves() {
               const active = approvedLeaves.filter(l => dateInRange(d, l.date_from, l.date_to));
               const isToday = d.toDateString() === new Date().toDateString();
               return (
-                <div key={i} className={`flex flex-col items-center w-12 rounded-xl p-2 ${isToday ? 'bg-[#7367f0]/20 border border-[#7367f0]/40' : isDark ? 'bg-[#1e2440]' : 'bg-gray-50'}`}>
+                <div key={i} className={`flex flex-col items-center w-12 rounded-xl p-2 ${isToday ? 'bg-[#e8d47a]/20 border border-[#e8d47a]/40' : isDark ? 'bg-[#1e2440]' : 'bg-gray-50'}`}>
                   <span className={`text-[9px] font-semibold ${ts}`}>{DAYS_OF_WEEK[d.getDay()]}</span>
-                  <span className={`text-xs font-bold mt-0.5 ${isToday ? 'text-[#7367f0]' : th}`}>{d.getDate()}</span>
+                  <span className={`text-xs font-bold mt-0.5 ${isToday ? 'text-[#e8d47a]' : th}`}>{d.getDate()}</span>
                   <div className='flex flex-wrap gap-0.5 mt-1 justify-center'>
                     {active.slice(0, 3).map((l, j) => (
                       <span key={j} className={`w-1.5 h-1.5 rounded-full ${l.leave_type === 'Sick Leave' ? 'bg-red-400' : l.leave_type === 'Annual Leave' ? 'bg-green-400' : 'bg-amber-400'}`} title={`${l.employee_name}: ${l.leave_type}`} />
@@ -288,7 +288,7 @@ export default function Leaves() {
       <div className='card overflow-hidden'>
         {loading ? (
           <div className='h-40 flex items-center justify-center gap-3'>
-            <RefreshCw size={18} className='animate-spin text-[#7367f0]' />
+            <RefreshCw size={18} className='animate-spin text-[#e8d47a]' />
             <span className={`text-sm ${ts}`}>Loading leave requests...</span>
           </div>
         ) : (
@@ -311,7 +311,7 @@ export default function Leaves() {
                   <tr key={leave.id}>
                     <td>
                       <div className='flex items-center gap-2'>
-                        <div className='w-6 h-6 rounded-full bg-gradient-to-br from-[#7367f0] to-[#3b82f6] flex items-center justify-center text-white text-[9px] font-bold flex-shrink-0'>
+                        <div className='w-6 h-6 rounded-full bg-[#e8d47a] flex items-center justify-center text-white text-[9px] font-bold flex-shrink-0'>
                           {leave.employee_name.charAt(0)}
                         </div>
                         <span className={`text-xs font-semibold ${th}`}>{leave.employee_name}</span>
@@ -357,7 +357,7 @@ export default function Leaves() {
               <button onClick={() => setDrawerLeave(null)} className={`p-1.5 rounded-lg ${isDark ? 'hover:bg-white/5 text-[#5a6a8a] hover:text-white' : 'hover:bg-gray-100 text-gray-400'}`}><X size={16} /></button>
             </div>
             <div className='flex items-center gap-3'>
-              <div className='w-12 h-12 rounded-xl bg-gradient-to-br from-[#7367f0] to-[#3b82f6] flex items-center justify-center text-white font-black text-lg'>
+              <div className='w-12 h-12 rounded-xl bg-[#e8d47a] flex items-center justify-center text-white font-black text-lg'>
                 {drawerLeave.employee_name.charAt(0)}
               </div>
               <div>

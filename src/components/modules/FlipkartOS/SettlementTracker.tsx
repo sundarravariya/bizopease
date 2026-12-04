@@ -120,8 +120,8 @@ export default function SettlementTracker() {
   const pageBtnClass = (active: boolean) =>
     `h-7 min-w-[28px] px-2 rounded-lg text-xs font-semibold border transition-all ${
       active
-        ? 'bg-[#7367f0] text-white border-[#7367f0]'
-        : isDark ? 'border-[#2a3250] text-[#5a6a8a] hover:text-white hover:border-[#7367f0]/50' : 'border-gray-200 text-gray-500 hover:border-violet-400 hover:text-violet-600'
+        ? 'bg-[#e8d47a] text-white border-[#e8d47a]'
+        : isDark ? 'border-[#2a3250] text-[#5a6a8a] hover:text-white hover:border-[#e8d47a]/50' : 'border-gray-200 text-gray-500 hover:border-violet-400 hover:text-violet-600'
     }`;
 
   const pageNums = useMemo(() => {
@@ -163,7 +163,7 @@ export default function SettlementTracker() {
           <p className={`text-[10px] uppercase tracking-wider font-semibold mt-1 ${textMuted}`}>Not Urgent (&lt;1%)</p>
         </div>
         <div className={`border rounded-2xl p-4 ${cardBg} hidden md:block`}>
-          <p className={`text-2xl font-black text-[#7367f0]`}>{rows.length}</p>
+          <p className={`text-2xl font-black text-[#e8d47a]`}>{rows.length}</p>
           <p className={`text-[10px] uppercase tracking-wider font-semibold mt-1 ${textMuted}`}>Total Changes</p>
         </div>
       </div>
@@ -177,7 +177,7 @@ export default function SettlementTracker() {
                 urgencyFilter === val
                   ? val === 'urgent' ? 'bg-red-500 text-white border-red-500'
                     : val === 'not_urgent' ? 'bg-emerald-600 text-white border-emerald-600'
-                    : 'bg-[#7367f0] text-white border-[#7367f0]'
+                    : 'bg-[#e8d47a] text-white border-[#e8d47a]'
                   : isDark ? 'border-[#2a3250] text-[#5a6a8a]' : 'border-gray-200 text-gray-500'
               }`}>
               {label}
@@ -198,12 +198,12 @@ export default function SettlementTracker() {
 
       {/* Bulk action bar — appears when anything is selected */}
       {selected.size > 0 && (
-        <div className={`border rounded-2xl p-3 flex items-center gap-3 flex-wrap ${isDark ? 'bg-[#7367f0]/10 border-[#7367f0]/30' : 'bg-violet-50 border-violet-200'}`}>
-          <CheckCircle2 size={15} className='text-[#7367f0] flex-shrink-0' />
+        <div className={`border rounded-2xl p-3 flex items-center gap-3 flex-wrap ${isDark ? 'bg-[#e8d47a]/10 border-[#e8d47a]/30' : 'bg-violet-50 border-violet-200'}`}>
+          <CheckCircle2 size={15} className='text-[#e8d47a] flex-shrink-0' />
           <span className={`text-xs font-semibold flex-1 ${isDark ? 'text-white' : 'text-gray-800'}`}>
             {selected.size} row{selected.size !== 1 ? 's' : ''} selected
           </span>
-          <button onClick={selectAll} className={`text-xs font-semibold ${isDark ? 'text-[#7367f0] hover:text-violet-300' : 'text-violet-600 hover:text-violet-800'}`}>
+          <button onClick={selectAll} className={`text-xs font-semibold ${isDark ? 'text-[#e8d47a] hover:text-violet-300' : 'text-violet-600 hover:text-violet-800'}`}>
             Select all {filtered.length}
           </button>
           <button onClick={clearSelection} className={`text-xs ${textMuted} hover:text-white`}>
@@ -224,7 +224,7 @@ export default function SettlementTracker() {
 
       {loading && (
         <div className='flex flex-col items-center justify-center py-20 gap-3'>
-          <RefreshCw size={32} className='animate-spin text-[#7367f0]' />
+          <RefreshCw size={32} className='animate-spin text-[#e8d47a]' />
           <p className={`text-sm ${textMuted}`}>Loading settlement history…</p>
         </div>
       )}
@@ -288,7 +288,7 @@ export default function SettlementTracker() {
                       onClick={() => toggleRow(r.id)}
                       className={`transition-colors cursor-pointer ${rowHover} ${
                         isSelected
-                          ? isDark ? 'bg-[#7367f0]/10' : 'bg-violet-50'
+                          ? isDark ? 'bg-[#e8d47a]/10' : 'bg-violet-50'
                           : isUrgent ? (isDark ? 'bg-red-500/[0.03]' : 'bg-red-50/50') : ''
                       }`}
                     >
@@ -301,7 +301,7 @@ export default function SettlementTracker() {
                         />
                       </td>
                       <td className={`py-2.5 px-4 text-xs ${textMuted} whitespace-nowrap`}>{r.upload_date}</td>
-                      <td className='py-2.5 px-4 text-xs font-mono text-[#7367f0]'>{r.fsn}</td>
+                      <td className='py-2.5 px-4 text-xs font-mono text-[#e8d47a]'>{r.fsn}</td>
                       <td className={`py-2.5 px-4 text-xs font-mono ${textMuted}`}>{r.sku || '—'}</td>
                       <td className={`py-2.5 px-4 text-xs ${textMain} max-w-[180px] truncate`} title={r.product_name}>{r.product_name || '—'}</td>
                       <td className={`py-2.5 px-4 text-right text-xs ${textMuted}`}>{fmt(r.old_settlement)}</td>

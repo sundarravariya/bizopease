@@ -490,7 +490,7 @@ export default function Rfq() {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: 'Total RFQs', value: rfqs.length.toString(), icon: FileText, color: 'text-[#7367f0]', bg: 'bg-[#7367f0]/10' },
+          { label: 'Total RFQs', value: rfqs.length.toString(), icon: FileText, color: 'text-[#e8d47a]', bg: 'bg-[#e8d47a]/10' },
           { label: 'Draft', value: draftCount.toString(), icon: AlertTriangle, color: 'text-amber-400', bg: 'bg-amber-500/10' },
           { label: 'Sent', value: sentCount.toString(), icon: Send, color: 'text-blue-400', bg: 'bg-blue-500/10' },
           { label: 'Total Value', value: `Rs.${(totalVal / 100000).toFixed(1)}L`, icon: BarChart2, color: 'text-green-400', bg: 'bg-green-500/10' },
@@ -519,7 +519,7 @@ export default function Rfq() {
 
       <div className="card overflow-hidden">
         {loading ? (
-          <div className="flex items-center justify-center h-40"><RefreshCw size={18} className="animate-spin text-[#7367f0]" /></div>
+          <div className="flex items-center justify-center h-40"><RefreshCw size={18} className="animate-spin text-[#e8d47a]" /></div>
         ) : (
           <div className="overflow-x-auto">
             <table className="data-table w-full">
@@ -536,9 +536,9 @@ export default function Rfq() {
               </thead>
               <tbody>
                 {filtered.map(r => (
-                  <tr key={r.id} className={selIds.has(r.id) ? (isDark ? 'bg-[#7367f0]/5' : 'bg-violet-50') : ''}>
+                  <tr key={r.id} className={selIds.has(r.id) ? (isDark ? 'bg-[#e8d47a]/5' : 'bg-violet-50') : ''}>
                     {isAdmin && <td><input type="checkbox" className="rounded" checked={selIds.has(r.id)} onChange={() => setSelIds(prev => { const n = new Set(prev); n.has(r.id) ? n.delete(r.id) : n.add(r.id); return n; })} /></td>}
-                    <td className="font-mono text-xs font-semibold text-[#7367f0]">{r.name}</td>
+                    <td className="font-mono text-xs font-semibold text-[#e8d47a]">{r.name}</td>
                     <td className={`font-medium text-xs ${pt}`}>{Array.isArray(r.partner_id) ? r.partner_id[1] : '--'}</td>
                     <td className={`text-xs ${st}`}>{r.date_order?.split(' ')[0] || '--'}</td>
                     {stateFilter === 'po' && <td className={`text-xs ${st}`}>{Array.isArray(r.carrying_agent_id) ? r.carrying_agent_id[1] : '--'}</td>}
@@ -550,7 +550,7 @@ export default function Rfq() {
                     <td className="text-center">
                       <div className="flex items-center justify-center gap-1">
                         <button onClick={() => setDetail(r)} className={`p-1.5 rounded-lg ${isDark ? 'hover:bg-white/5 text-[#5a6a8a]' : 'hover:bg-gray-100 text-gray-400'}`} title="View"><Eye size={13} /></button>
-                        <button onClick={() => downloadOdooReport(REPORTS.rfq, r.id, (r.name || 'rfq').replace(/[\\/]/g, '-')).catch(e => alert(e.message))} className="p-1.5 rounded-lg text-[#7367f0] hover:bg-[#7367f0]/10" title="Download PDF"><FileDown size={13} /></button>
+                        <button onClick={() => downloadOdooReport(REPORTS.rfq, r.id, (r.name || 'rfq').replace(/[\\/]/g, '-')).catch(e => alert(e.message))} className="p-1.5 rounded-lg text-[#e8d47a] hover:bg-[#e8d47a]/10" title="Download PDF"><FileDown size={13} /></button>
                         {(r.state === 'draft' || r.state === 'sent') && (
                           <button onClick={() => openEdit(r)} className="p-1.5 rounded-lg text-amber-400 hover:bg-amber-500/10" title="Edit"><Edit2 size={13} /></button>
                         )}
@@ -558,7 +558,7 @@ export default function Rfq() {
                           <button onClick={() => handleSend(r.id)} className="p-1.5 rounded-lg text-blue-400 hover:bg-blue-500/10" title="Send to Vendor"><Send size={13} /></button>
                         )}
                         {(r.state === 'draft' || r.state === 'sent') && (
-                          <button onClick={() => handleConfirm(r.id)} className="px-2 py-1 rounded-lg text-xs font-bold text-[#7367f0] bg-[#7367f0]/10 hover:bg-[#7367f0]/20 flex items-center gap-1" title="Confirm Order">
+                          <button onClick={() => handleConfirm(r.id)} className="px-2 py-1 rounded-lg text-xs font-bold text-[#e8d47a] bg-[#e8d47a]/10 hover:bg-[#e8d47a]/20 flex items-center gap-1" title="Confirm Order">
                             <ShoppingCart size={11} /> Confirm
                           </button>
                         )}
@@ -648,11 +648,11 @@ export default function Rfq() {
                 <label className={`text-[10px] font-semibold block mb-1 ${st}`}>Vendor *</label>
                 <input value={partnerSearch} onChange={e => { setPartnerSearch(e.target.value); setShowPartDrop(true); setForm(f => ({ ...f, partner_id: '', partner_name: '' })); }}
                   onFocus={() => setShowPartDrop(true)} placeholder="Search vendor..." className={`${inp} w-full`} />
-                {form.partner_id && <div className="mt-1 text-xs font-semibold text-[#7367f0]">-- {form.partner_name}</div>}
+                {form.partner_id && <div className="mt-1 text-xs font-semibold text-[#e8d47a]">-- {form.partner_name}</div>}
                 {showPartDrop && filteredPartners.length > 0 && !form.partner_id && (
                   <div className={`absolute z-20 w-full rounded-xl border shadow-xl mt-1 max-h-40 overflow-y-auto ${isDark ? 'bg-[#1e2440] border-[#2a3250]' : 'bg-white border-gray-200'}`}>
                     {filteredPartners.map(p => (
-                      <button key={p.id} type="button" className={`w-full text-left px-3 py-2 text-xs hover:bg-[#7367f0]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
+                      <button key={p.id} type="button" className={`w-full text-left px-3 py-2 text-xs hover:bg-[#e8d47a]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
                         onClick={() => { setForm(f => ({ ...f, partner_id: p.id, partner_name: p.name })); setPartnerSearch(p.name); setShowPartDrop(false); }}>
                         {p.name}
                       </button>
@@ -707,8 +707,8 @@ export default function Rfq() {
               </div>
 
               {/* Flipkart OS Fields */}
-              <div className={`p-3 rounded-xl border space-y-3 ${isDark ? 'border-[#7367f0]/30 bg-[#7367f0]/5' : 'border-violet-200 bg-violet-50'}`}>
-                <p className="text-xs font-bold text-[#7367f0]">Flipkart OS -- Purchase Details</p>
+              <div className={`p-3 rounded-xl border space-y-3 ${isDark ? 'border-[#e8d47a]/30 bg-[#e8d47a]/5' : 'border-violet-200 bg-violet-50'}`}>
+                <p className="text-xs font-bold text-[#e8d47a]">Flipkart OS -- Purchase Details</p>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className={`text-[10px] font-semibold block mb-1 ${st}`}>Carrying Agent</label>
@@ -739,7 +739,7 @@ export default function Rfq() {
                 <div className="flex items-center justify-between mb-2">
                   <label className={`text-[10px] font-semibold ${st}`}>Order Lines *</label>
                   <button type="button" onClick={() => setLines(p => [...p, { product_id: '', product_name: '', quantity: 1, price_unit: 0, name: '' }])}
-                    className="text-xs text-[#7367f0] font-semibold flex items-center gap-1 hover:underline"><Plus size={11} /> Add Line</button>
+                    className="text-xs text-[#e8d47a] font-semibold flex items-center gap-1 hover:underline"><Plus size={11} /> Add Line</button>
                 </div>
                 <div className={`rounded-xl border overflow-x-auto ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
                   <table className="w-full min-w-[560px]">
@@ -787,7 +787,7 @@ export default function Rfq() {
                     <tfoot>
                       <tr className={`${isDark ? 'border-t border-[#2a3250]' : 'border-t border-gray-200'}`}>
                         <td colSpan={3} className={`px-3 py-3 text-sm font-bold text-right ${st}`}>Total ({selectedCurrName}):</td>
-                        <td className="px-3 py-3 text-right text-base font-black text-[#7367f0]">{currSymbol}{fmtCurr(lineTotal)}</td>
+                        <td className="px-3 py-3 text-right text-base font-black text-[#e8d47a]">{currSymbol}{fmtCurr(lineTotal)}</td>
                         <td></td>
                       </tr>
                     </tfoot>
@@ -796,7 +796,7 @@ export default function Rfq() {
 
                 {/* Agent Financials (INR) — mirrors Odoo calculation */}
                 <div className={`mt-3 p-4 rounded-xl border ${isDark ? 'bg-[#12172a] border-[#2a3250]' : 'bg-gray-50 border-gray-200'}`}>
-                  <p className={`text-[10px] font-bold uppercase tracking-wider mb-3 ${isDark ? 'text-[#7367f0]' : 'text-violet-600'}`}>Agent Financials (INR)</p>
+                  <p className={`text-[10px] font-bold uppercase tracking-wider mb-3 ${isDark ? 'text-[#e8d47a]' : 'text-violet-600'}`}>Agent Financials (INR)</p>
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-xs">
                       <span className={st}>Total {selectedCurrName}: {currSymbol}{fmtCurr(lineTotal)} + Shipping {currSymbol}{fmtCurr(form.shipping_cost || 0)} × {form.exchange_rate || 15}</span>
@@ -810,7 +810,7 @@ export default function Rfq() {
                     )}
                     <div className={`flex justify-between text-sm font-black pt-2 border-t ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
                       <span className={pt}>Net Due to Agent (INR)</span>
-                      <span className="text-[#7367f0]">₹{fmtInr(netDueInr)}</span>
+                      <span className="text-[#e8d47a]">₹{fmtInr(netDueInr)}</span>
                     </div>
                   </div>
                 </div>
@@ -846,7 +846,7 @@ export default function Rfq() {
             </div>
             <div className="p-5 space-y-5">
               {compareLoading ? (
-                <div className="flex items-center justify-center h-32"><RefreshCw size={18} className="animate-spin text-[#7367f0]" /></div>
+                <div className="flex items-center justify-center h-32"><RefreshCw size={18} className="animate-spin text-[#e8d47a]" /></div>
               ) : compareLines.length === 0 ? (
                 <div className="text-center py-10">
                   <BarChart2 size={32} className={`mx-auto mb-2 ${isDark ? 'text-[#2a3250]' : 'text-gray-200'}`} />
@@ -910,7 +910,7 @@ export default function Rfq() {
         >
           {products.map(p => (
             <button key={p.id} type="button"
-              className={`w-full text-left px-3 py-2 text-sm hover:bg-[#7367f0]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
+              className={`w-full text-left px-3 py-2 text-sm hover:bg-[#e8d47a]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
               onClick={() => selectProductInLine(activeProdLine!, p)}>
               <span className="font-semibold">{p.name}</span>
               {p.default_code && <span className={`ml-1 text-xs ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>[{p.default_code}]</span>}

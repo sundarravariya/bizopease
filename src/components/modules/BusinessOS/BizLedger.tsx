@@ -333,7 +333,7 @@ export default function BizLedger() {
           <button key={t.key} onClick={() => setTab(t.key)}
             className={`flex-shrink-0 flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-all whitespace-nowrap ${
               tab === t.key
-                ? 'border-[#7367f0] text-[#7367f0]'
+                ? 'border-[#e8d47a] text-[#e8d47a]'
                 : `border-transparent ${isDark ? 'text-[#6a7a9a] hover:text-white' : 'text-gray-500 hover:text-gray-900'}`
             }`}>
             <t.icon size={14} /> {t.label}
@@ -353,7 +353,7 @@ export default function BizLedger() {
           </div>
           {loading ? (
             <div className={`${cardBg} rounded-2xl h-32 flex items-center justify-center`}>
-              <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+              <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
             </div>
           ) : grouped.length === 0 ? (
             <div className={`${cardBg} rounded-2xl py-12 text-center text-sm ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>
@@ -383,7 +383,7 @@ export default function BizLedger() {
                           <td className={`${tdCls} text-right text-green-400`}>{fmt(r.credit)}</td>
                           <td className={`${tdCls} text-right font-bold`}>{fmtBalance(r.balance, isDark)}</td>
                           <td className={`${tdCls} text-center`}>
-                            <button onClick={() => viewLedger(r)} className="text-[11px] font-semibold text-[#7367f0] hover:underline inline-flex items-center gap-1">
+                            <button onClick={() => viewLedger(r)} className="text-[11px] font-semibold text-[#e8d47a] hover:underline inline-flex items-center gap-1">
                               <BookOpen size={11} /> View Ledger
                             </button>
                           </td>
@@ -415,9 +415,9 @@ export default function BizLedger() {
                 <button key={t.key} type="button"
                   onClick={() => { setEntryType(t.key); setEntryForm({ date: new Date().toISOString().slice(0, 10) }); setVendorTxns([]); }}
                   className={`p-3 rounded-xl border text-left transition-all ${entryType === t.key
-                    ? 'border-[#7367f0] bg-[#7367f0]/10'
-                    : isDark ? 'border-[#2a3250] hover:border-[#7367f0]/50' : 'border-gray-200 hover:border-violet-300'}`}>
-                  <p className={`text-xs font-bold ${entryType === t.key ? 'text-[#7367f0]' : isDark ? 'text-white' : 'text-gray-800'}`}>{t.label}</p>
+                    ? 'border-[#e8d47a] bg-[#e8d47a]/10'
+                    : isDark ? 'border-[#2a3250] hover:border-[#e8d47a]/50' : 'border-gray-200 hover:border-violet-300'}`}>
+                  <p className={`text-xs font-bold ${entryType === t.key ? 'text-[#e8d47a]' : isDark ? 'text-white' : 'text-gray-800'}`}>{t.label}</p>
                   <p className={`text-[10px] mt-0.5 ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>{t.desc}</p>
                 </button>
               ))}
@@ -453,7 +453,7 @@ export default function BizLedger() {
               {entryForm.transfer_amount && entryForm.deduction_percent && (
                 <div className={`p-3 rounded-xl text-xs ${isDark ? 'bg-[#1e2440]' : 'bg-gray-50'}`}>
                   <span className={isDark ? 'text-[#5a6a8a]' : 'text-gray-500'}>Expected Cash: </span>
-                  <span className="font-bold text-[#7367f0]">
+                  <span className="font-bold text-[#e8d47a]">
                     Rs.{(parseFloat(entryForm.transfer_amount) * (1 - parseFloat(entryForm.deduction_percent) / 100)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
@@ -696,7 +696,7 @@ export default function BizLedger() {
               </div>,
             ])}
             totals={['Totals', '', '', '',
-              <span className="font-bold text-[#7367f0]">{fmt(agentLines.reduce((s, r) => s + (r.amount_inr || 0), 0))}</span>,
+              <span className="font-bold text-[#e8d47a]">{fmt(agentLines.reduce((s, r) => s + (r.amount_inr || 0), 0))}</span>,
               '', '',
             ]}
           />
@@ -719,7 +719,7 @@ export default function BizLedger() {
             columns={['Date', 'Reference', 'Vendor', 'Bank Transfer', 'Deducted', 'Expected Cash', 'Actual Cash', 'Received By', 'Status', '']}
             rows={vendorLines.map(r => [
               r.date,
-              <span className="font-mono text-[#7367f0]">{r.name || '--'}</span>,
+              <span className="font-mono text-[#e8d47a]">{r.name || '--'}</span>,
               Array.isArray(r.vendor_id) ? r.vendor_id[1] : '--',
               <span className="text-blue-400">{fmt(r.transfer_amount)}</span>,
               <span className="text-red-400">{fmt(r.deduction_amount)}</span>,
@@ -770,7 +770,7 @@ export default function BizLedger() {
               </div>,
             ])}
             totals={['Totals', '', '',
-              <span className="font-bold text-[#7367f0]">{fmt(associateLines.reduce((s, r) => s + (r.amount || 0), 0))}</span>,
+              <span className="font-bold text-[#e8d47a]">{fmt(associateLines.reduce((s, r) => s + (r.amount || 0), 0))}</span>,
               '', '', '',
             ]}
           />
@@ -819,7 +819,7 @@ function LedgerFilters({ isDark, inp, selectLabel, selectValue, selectOptions, o
       <button onClick={onApply} disabled={loading} className="btn-secondary text-xs px-3 py-2 flex items-center gap-1.5">
         <Filter size={13} className={loading ? 'animate-spin' : ''} /> Apply
       </button>
-      <button onClick={onExport} className={`text-xs px-3 py-2 rounded-xl border font-semibold flex items-center gap-1.5 ${isDark ? 'border-[#2a3250] text-[#5a6a8a] hover:text-white hover:border-[#7367f0]' : 'border-gray-200 text-gray-500 hover:text-gray-900'}`}>
+      <button onClick={onExport} className={`text-xs px-3 py-2 rounded-xl border font-semibold flex items-center gap-1.5 ${isDark ? 'border-[#2a3250] text-[#5a6a8a] hover:text-white hover:border-[#e8d47a]' : 'border-gray-200 text-gray-500 hover:text-gray-900'}`}>
         Export CSV
       </button>
     </div>
@@ -834,7 +834,7 @@ function LedgerTable({ loading, isDark, cardBg, thCls, tdCls, columns, rows, tot
   if (loading) {
     return (
       <div className={`${cardBg} rounded-2xl h-32 flex items-center justify-center`}>
-        <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+        <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
       </div>
     );
   }
@@ -905,7 +905,7 @@ function EditAgentLineModal({ isDark, entry, onClose, onSaved, onError }: { isDa
         <div><label className={lbl}>Amount (Rs.)</label><input type="number" step="0.01" value={f.amount_inr} onChange={e => setF(p => ({ ...p, amount_inr: Number(e.target.value) }))} className={cls} /></div>
         <div><label className={lbl}>Reference</label><input value={f.reference} onChange={e => setF(p => ({ ...p, reference: e.target.value }))} className={cls} /></div>
         <div><label className={lbl}>Notes</label><input value={f.notes} onChange={e => setF(p => ({ ...p, notes: e.target.value }))} className={cls} /></div>
-        <button onClick={save} disabled={saving} className="w-full mt-2 py-2.5 rounded-xl text-white font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2" style={{ background: 'linear-gradient(135deg,#7367f0,#3d5af1)' }}>{saving ? <RefreshCw size={14} className="animate-spin" /> : null} Save</button>
+        <button onClick={save} disabled={saving} className="w-full mt-2 py-2.5 rounded-xl text-white font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2" style={{ background: '#e8d47a' }}>{saving ? <RefreshCw size={14} className="animate-spin" /> : null} Save</button>
       </div>
     </EditModal>
   );
@@ -922,7 +922,7 @@ function EditVendorLineModal({ isDark, entry, onClose, onSaved, onError }: { isD
       <div className="space-y-3">
         <div><label className={lbl}>Date</label><input type="date" value={f.date} onChange={e => setF(p => ({ ...p, date: e.target.value }))} className={cls} /></div>
         <div><label className={lbl}>Transfer Amount (Rs.)</label><input type="number" step="0.01" value={f.transfer_amount} onChange={e => setF(p => ({ ...p, transfer_amount: Number(e.target.value) }))} className={cls} /></div>
-        <button onClick={save} disabled={saving} className="w-full mt-2 py-2.5 rounded-xl text-white font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2" style={{ background: 'linear-gradient(135deg,#7367f0,#3d5af1)' }}>{saving ? <RefreshCw size={14} className="animate-spin" /> : null} Save</button>
+        <button onClick={save} disabled={saving} className="w-full mt-2 py-2.5 rounded-xl text-white font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2" style={{ background: '#e8d47a' }}>{saving ? <RefreshCw size={14} className="animate-spin" /> : null} Save</button>
       </div>
     </EditModal>
   );
@@ -941,7 +941,7 @@ function EditAssocLineModal({ isDark, entry, onClose, onSaved, onError }: { isDa
         <div><label className={lbl}>Amount (Rs.)</label><input type="number" step="0.01" value={f.amount} onChange={e => setF(p => ({ ...p, amount: Number(e.target.value) }))} className={cls} /></div>
         <div><label className={lbl}>Reference</label><input value={f.reference} onChange={e => setF(p => ({ ...p, reference: e.target.value }))} className={cls} /></div>
         <div><label className={lbl}>Note</label><input value={f.note} onChange={e => setF(p => ({ ...p, note: e.target.value }))} className={cls} /></div>
-        <button onClick={save} disabled={saving} className="w-full mt-2 py-2.5 rounded-xl text-white font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2" style={{ background: 'linear-gradient(135deg,#7367f0,#3d5af1)' }}>{saving ? <RefreshCw size={14} className="animate-spin" /> : null} Save</button>
+        <button onClick={save} disabled={saving} className="w-full mt-2 py-2.5 rounded-xl text-white font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2" style={{ background: '#e8d47a' }}>{saving ? <RefreshCw size={14} className="animate-spin" /> : null} Save</button>
       </div>
     </EditModal>
   );

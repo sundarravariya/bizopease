@@ -108,7 +108,7 @@ export default function Kiosk({ onAdminExit }: KioskProps = {}) {
   if (modeLoading) {
     return (
       <div className="flex items-center justify-center min-h-[300px]">
-        <RefreshCw size={20} className="animate-spin text-[#7367f0]" />
+        <RefreshCw size={20} className="animate-spin text-[#e8d47a]" />
       </div>
     );
   }
@@ -123,10 +123,10 @@ export default function Kiosk({ onAdminExit }: KioskProps = {}) {
 
         <div className={`rounded-3xl border p-8 flex flex-col items-center gap-5 ${isDark ? 'bg-[#161b2e] border-[#2a3250]' : 'bg-white border-gray-200'}`}>
           <div className={`p-2.5 rounded-2xl ${isDark ? 'bg-white/10' : 'bg-gray-100'}`}>
-            <QrCode size={28} className="text-[#7367f0]" />
+            <QrCode size={28} className="text-[#e8d47a]" />
           </div>
           {qrLoading ? (
-            <div className="py-8"><RefreshCw size={20} className="animate-spin text-[#7367f0]" /></div>
+            <div className="py-8"><RefreshCw size={20} className="animate-spin text-[#e8d47a]" /></div>
           ) : qrData ? (
             <>
               <div className="rounded-2xl bg-white p-4 shadow">
@@ -134,7 +134,7 @@ export default function Kiosk({ onAdminExit }: KioskProps = {}) {
               </div>
               <p className={`text-xs text-center ${sub}`}>{qrFixed ? 'Fixed QR — does not rotate' : <>Valid: <span className="font-bold">{qrData.date}</span></>}</p>
               <button onClick={loadQr} disabled={qrLoading}
-                className="text-xs text-[#7367f0] flex items-center gap-1.5 hover:underline">
+                className="text-xs text-[#e8d47a] flex items-center gap-1.5 hover:underline">
                 <RefreshCw size={12} className={qrLoading ? 'animate-spin' : ''} /> Refresh QR
               </button>
             </>
@@ -197,13 +197,13 @@ export default function Kiosk({ onAdminExit }: KioskProps = {}) {
             </>
           ) : running ? (
             <>
-              <div className="w-24 h-24 rounded-full bg-[#7367f0]/15 flex items-center justify-center mb-4 animate-pulse"><Nfc size={48} className="text-[#7367f0]" /></div>
+              <div className="w-24 h-24 rounded-full bg-[#e8d47a]/15 flex items-center justify-center mb-4 animate-pulse"><Nfc size={48} className="text-[#e8d47a]" /></div>
               <p className={`text-lg font-black ${txt}`}>Tap badge to phone</p>
               <p className={`text-xs mt-2 ${sub}`}>Hold the employee's NFC card to the back of the phone</p>
             </>
           ) : (
             <>
-              <div className="w-24 h-24 rounded-full bg-[#7367f0]/10 flex items-center justify-center mb-4"><Nfc size={48} className="text-[#7367f0]" /></div>
+              <div className="w-24 h-24 rounded-full bg-[#e8d47a]/10 flex items-center justify-center mb-4"><Nfc size={48} className="text-[#e8d47a]" /></div>
               <p className={`text-base font-bold ${txt}`}>Kiosk is idle</p>
               <p className={`text-xs mt-2 ${sub}`}>Press Start, then tap each employee badge</p>
             </>
@@ -217,7 +217,7 @@ export default function Kiosk({ onAdminExit }: KioskProps = {}) {
           {running ? (
             <button onClick={stop} className="w-full py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold flex items-center justify-center gap-2"><Square size={16} /> Stop Kiosk</button>
           ) : (
-            <button onClick={loop} disabled={!nfc.available || !nfc.enabled} className="w-full py-3.5 rounded-2xl bg-[#7367f0] hover:bg-[#5e54d4] text-white font-bold flex items-center justify-center gap-2 disabled:opacity-50"><Play size={16} /> Start Kiosk</button>
+            <button onClick={loop} disabled={!nfc.available || !nfc.enabled} className="w-full py-3.5 rounded-2xl bg-[#e8d47a] hover:bg-[#cdb54f] text-white font-bold flex items-center justify-center gap-2 disabled:opacity-50"><Play size={16} /> Start Kiosk</button>
           )}
         </div>
       </div>

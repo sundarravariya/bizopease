@@ -203,7 +203,7 @@ export default function Pipeline() {
                 {/* Column Header */}
                 <div className={`px-4 py-3 border-b ${colBorder} flex items-center justify-between`}>
                   <div className='flex items-center gap-2'>
-                    <span className={`w-2 h-2 rounded-full ${isWon ? 'bg-green-400' : 'bg-[#7367f0]'}`} />
+                    <span className={`w-2 h-2 rounded-full ${isWon ? 'bg-green-400' : 'bg-[#e8d47a]'}`} />
                     <span className={`text-xs font-bold ${col.color}`}>{col.label}</span>
                     <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${isDark ? 'bg-white/10 text-gray-400' : 'bg-gray-200 text-gray-600'}`}>{colOpps.length}</span>
                   </div>
@@ -218,7 +218,7 @@ export default function Pipeline() {
                       className={`rounded-xl p-3 space-y-2.5 border transition-all ${
                         isWon
                           ? `border-green-500/40 ${isDark ? 'bg-green-500/10' : 'bg-green-50'} shadow-md shadow-green-500/10`
-                          : `${isDark ? 'bg-[#161b2e] border-[#2a3250] hover:border-[#7367f0]/40' : 'bg-white border-gray-200 hover:border-violet-300'}`
+                          : `${isDark ? 'bg-[#161b2e] border-[#2a3250] hover:border-[#e8d47a]/40' : 'bg-white border-gray-200 hover:border-violet-300'}`
                       }`}
                     >
                       <div className='flex items-start justify-between gap-1'>
@@ -247,7 +247,7 @@ export default function Pipeline() {
 
                       {/* Avatar row */}
                       <div className='flex items-center gap-1.5'>
-                        <div className='w-5 h-5 rounded-full bg-gradient-to-br from-[#7367f0] to-[#3b82f6] flex items-center justify-center text-white text-[8px] font-bold'>
+                        <div className='w-5 h-5 rounded-full bg-[#e8d47a] flex items-center justify-center text-white text-[8px] font-bold'>
                           {opp.assigned_to.charAt(0)}
                         </div>
                         <span className={`text-[9px] ${ts}`}>{opp.assigned_to}</span>

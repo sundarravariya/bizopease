@@ -254,7 +254,7 @@ export default function FbfReplenishment() {
       healthy: 'bg-emerald-500 text-white border-emerald-500',
     };
     return active
-      ? colorMap[f] || 'bg-[#7367f0] text-white border-[#7367f0]'
+      ? colorMap[f] || 'bg-[#e8d47a] text-white border-[#e8d47a]'
       : isDark ? 'border-[#2a3250] text-[#5a6a8a]' : 'border-gray-200 text-gray-500';
   };
 
@@ -294,7 +294,7 @@ export default function FbfReplenishment() {
         {[
           { label: 'Critical', value: totalCritical, color: 'text-red-400' },
           { label: 'Moderate', value: totalModerate, color: 'text-amber-400' },
-          { label: 'Units to Send', value: totalUnits.toLocaleString('en-IN'), color: 'text-[#7367f0]' },
+          { label: 'Units to Send', value: totalUnits.toLocaleString('en-IN'), color: 'text-[#e8d47a]' },
         ].map(s => (
           <div key={s.label} className={`card p-4 border rounded-2xl ${cardBg}`}>
             <p className={`text-2xl font-black ${s.color}`}>{s.value}</p>
@@ -310,12 +310,12 @@ export default function FbfReplenishment() {
           <span className={`text-[11px] font-semibold uppercase tracking-wider shrink-0 w-20 pt-1 ${textMuted}`}>Account</span>
           <div className='flex gap-1 flex-wrap'>
             <button onClick={() => setAccountFilter('all')}
-              className={`text-xs px-3 py-1 rounded-lg font-semibold border transition-all ${accountFilter === 'all' ? 'bg-[#7367f0] text-white border-[#7367f0]' : isDark ? 'border-[#2a3250] text-[#5a6a8a]' : 'border-gray-200 text-gray-500'}`}>
+              className={`text-xs px-3 py-1 rounded-lg font-semibold border transition-all ${accountFilter === 'all' ? 'bg-[#e8d47a] text-white border-[#e8d47a]' : isDark ? 'border-[#2a3250] text-[#5a6a8a]' : 'border-gray-200 text-gray-500'}`}>
               All
             </button>
             {accounts.map(acc => (
               <button key={acc.id} onClick={() => setAccountFilter(acc.id)}
-                className={`text-xs px-3 py-1 rounded-lg font-semibold border transition-all ${accountFilter === acc.id ? 'bg-[#7367f0] text-white border-[#7367f0]' : isDark ? 'border-[#2a3250] text-[#5a6a8a]' : 'border-gray-200 text-gray-500'}`}>
+                className={`text-xs px-3 py-1 rounded-lg font-semibold border transition-all ${accountFilter === acc.id ? 'bg-[#e8d47a] text-white border-[#e8d47a]' : isDark ? 'border-[#2a3250] text-[#5a6a8a]' : 'border-gray-200 text-gray-500'}`}>
                 {acc.name}
               </button>
             ))}
@@ -356,7 +356,7 @@ export default function FbfReplenishment() {
       {/* Loading / empty */}
       {(loading || generating) && (
         <div className='flex flex-col items-center justify-center py-20 gap-3'>
-          <RefreshCw size={32} className='animate-spin text-[#7367f0]' />
+          <RefreshCw size={32} className='animate-spin text-[#e8d47a]' />
           <p className={`text-sm ${textMuted}`}>{generating ? 'Generating recommendations…' : 'Loading…'}</p>
         </div>
       )}
@@ -387,7 +387,7 @@ export default function FbfReplenishment() {
             >
               {/* Row 1: name + collapse */}
               <div className='flex items-center gap-2'>
-                <Warehouse size={15} className='text-[#7367f0] flex-shrink-0' />
+                <Warehouse size={15} className='text-[#e8d47a] flex-shrink-0' />
                 <span className={`font-bold text-sm flex-1 ${textMain}`}>{wh}</span>
                 {isCollapsed ? <ChevronDown size={15} className={textMuted} /> : <ChevronUp size={15} className={textMuted} />}
               </div>
@@ -397,7 +397,7 @@ export default function FbfReplenishment() {
                   {whCritical > 0 && <span className='text-red-400'>{whCritical} critical</span>}
                   {whModerate > 0 && <span className='text-amber-400'>{whModerate} moderate</span>}
                   <span className={textMuted}>{whItems.length} SKUs</span>
-                  <span className='text-[#7367f0]'>{whUnits.toLocaleString('en-IN')} units</span>
+                  <span className='text-[#e8d47a]'>{whUnits.toLocaleString('en-IN')} units</span>
                 </div>
                 <div className='flex items-center gap-2 shrink-0'>
                   {csvCount > 0 && (
@@ -432,7 +432,7 @@ export default function FbfReplenishment() {
                     <span className={`text-[11px] font-semibold ${textMuted}`}>Select all ({whItems.length})</span>
                   </div>
                   {whItems.map(item => (
-                    <div key={item.id} className={`flex gap-3 px-4 py-3 ${item.selected ? 'bg-[#7367f0]/5' : ''}`}>
+                    <div key={item.id} className={`flex gap-3 px-4 py-3 ${item.selected ? 'bg-[#e8d47a]/5' : ''}`}>
                       <input type='checkbox' className='rounded mt-1 shrink-0' checked={item.selected} onChange={() => toggleItem(item.id)} />
                       <div className='flex-1 min-w-0'>
                         <div className='flex items-start justify-between gap-2'>
@@ -455,7 +455,7 @@ export default function FbfReplenishment() {
                           <span className={textMuted}>Cover: {item.days_cover_after}d</span>
                         </div>
                         <div className='mt-1.5'>
-                          <span className='text-sm font-black text-[#7367f0]'>{item.qty_to_send} to send</span>
+                          <span className='text-sm font-black text-[#e8d47a]'>{item.qty_to_send} to send</span>
                         </div>
                       </div>
                     </div>
@@ -484,7 +484,7 @@ export default function FbfReplenishment() {
                     </thead>
                     <tbody className={`divide-y ${tableDivide}`}>
                       {whItems.map(item => (
-                        <tr key={item.id} className={`transition-colors ${rowHover} ${item.selected ? 'bg-[#7367f0]/5' : ''}`}>
+                        <tr key={item.id} className={`transition-colors ${rowHover} ${item.selected ? 'bg-[#e8d47a]/5' : ''}`}>
                           <td className='py-2.5 px-4'>
                             <input type='checkbox' className='rounded' checked={item.selected} onChange={() => toggleItem(item.id)} />
                           </td>
@@ -497,7 +497,7 @@ export default function FbfReplenishment() {
                           <td className={`py-2.5 px-4 text-right text-xs ${textMuted}`}>{item.sales_7d}</td>
                           <td className={`py-2.5 px-4 text-right text-xs ${textMuted}`}>{item.sales_14d}</td>
                           <td className={`py-2.5 px-4 text-right text-xs ${textMuted}`}>{(Number(item.daily_sales) || 0).toFixed(1)}</td>
-                          <td className='py-2.5 px-4 text-right font-black text-[#7367f0] text-xs'>{item.qty_to_send}</td>
+                          <td className='py-2.5 px-4 text-right font-black text-[#e8d47a] text-xs'>{item.qty_to_send}</td>
                           <td className={`py-2.5 px-4 text-right text-xs ${textMuted}`}>{item.days_cover_after}d</td>
                           <td className='py-2.5 px-4 text-center'>
                             {item.urgency === 'critical' && <span className='badge badge-red'>Critical</span>}

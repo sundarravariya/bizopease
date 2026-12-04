@@ -13,7 +13,7 @@ type Tab = 'fbf' | 'sales' | 'orders' | 'returns_csv' | 'scan_returns' | 'listin
 interface LogEntry { ok: boolean; msg: string; ts: string; }
 
 const TABS: { key: Tab; label: string; icon: any; color: string }[] = [
-  { key: 'fbf',         label: 'FBF Inventory',   icon: BarChart2,    color: '#7367f0' },
+  { key: 'fbf',         label: 'FBF Inventory',   icon: BarChart2,    color: '#e8d47a' },
   { key: 'sales',       label: 'Sales Data',       icon: FileText,     color: '#10b981' },
   { key: 'orders',      label: 'Daily Orders',     icon: ShoppingCart, color: '#3d5af1' },
   { key: 'returns_csv', label: 'Returns CSV',      icon: RotateCcw,    color: '#f59e0b' },
@@ -72,6 +72,13 @@ export default function UploadCenter() {
       }).catch(() => {});
   }, []);
 
+  // Odoo's upload wizard answers with a notification: show its counts and warnings
+  // (unmapped FSNs, new FBF warehouses) instead of a blanket "success".
+  const wizardNote = (res: any): { ok: boolean; text: string } => {
+    const p = res?.params || {};
+    return { ok: p.type !== 'warning' && p.type !== 'danger', text: String(p.message || '').replace(/\n/g, ' · ') };
+  };
+
   const addLog = (ok: boolean, msg: string) =>
     setLog(prev => [{ ok, msg, ts: new Date().toLocaleTimeString() }, ...prev.slice(0, 49)]);
 
@@ -84,8 +91,9 @@ export default function UploadCenter() {
       const wId = await odooCall<number>('flipkart.upload.wizard', 'create', [{
         upload_type: 'fbf_inventory', account_id: accountId, file_data: b64, file_name: file.name,
       }], {});
-      await odooCall('flipkart.upload.wizard', 'action_upload', [[wId]], {});
-      addLog(true, `FBF Inventory: "${file.name}" uploaded successfully.`);
+      const res = await odooCall<any>('flipkart.upload.wizard', 'action_upload', [[wId]], {});
+      const note = wizardNote(res);
+      addLog(note.ok, `FBF Inventory: "${file.name}" — ${note.text || 'uploaded.'}`);
     } catch (e: any) { addLog(false, 'FBF upload failed: ' + e.message); }
     finally { setUploadingFbf(false); }
   };
@@ -101,8 +109,9 @@ export default function UploadCenter() {
         upload_type: 'sales_data', account_id: accountId, file_data: b64, file_name: file.name,
         sales_start_date: salesStart, sales_end_date: salesEnd,
       }], {});
-      await odooCall('flipkart.upload.wizard', 'action_upload', [[wId]], {});
-      addLog(true, `Sales Data: "${file.name}" uploaded for ${salesStart} → ${salesEnd}.`);
+      const res = await odooCall<any>('flipkart.upload.wizard', 'action_upload', [[wId]], {});
+      const note = wizardNote(res);
+      addLog(note.ok, `Sales Data: "${file.name}" (${salesStart} → ${salesEnd}) — ${note.text || 'uploaded.'}`);
     } catch (e: any) { addLog(false, 'Sales upload failed: ' + e.message); }
     finally { setUploadingSales(false); }
   };
@@ -218,7 +227,7 @@ export default function UploadCenter() {
         {TABS.map(t => (
           <button key={t.key} onClick={() => setActiveTab(t.key)}
             className={`flex-shrink-0 flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-all whitespace-nowrap ${
-              activeTab === t.key ? 'border-[#7367f0] text-[#7367f0]'
+              activeTab === t.key ? 'border-[#e8d47a] text-[#e8d47a]'
               : `border-transparent ${isDark ? 'text-[#6a7a9a] hover:text-white' : 'text-gray-500 hover:text-gray-900'}`
             }`}>
             <t.icon size={14} />
@@ -234,10 +243,10 @@ export default function UploadCenter() {
         {activeTab === 'fbf' && (
           <>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#7367f0]/10 flex items-center justify-center"><BarChart2 size={18} className="text-[#7367f0]" /></div>
+              <div className="w-10 h-10 rounded-xl bg-[#e8d47a]/10 flex items-center justify-center"><BarChart2 size={18} className="text-[#e8d47a]" /></div>
               <div>
                 <h3 className={`font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>FBF Current Inventory</h3>
-                <p className={`text-xs ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Live stock per FSN per warehouse · Maps to <code className="text-[#7367f0]">flipkart.fbf.stock</code></p>
+                <p className={`text-xs ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Live stock per FSN per warehouse · Maps to <code className="text-[#e8d47a]">flipkart.fbf.stock</code></p>
               </div>
             </div>
             <p className={`text-xs ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>
@@ -259,7 +268,7 @@ export default function UploadCenter() {
               <div className="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center"><FileText size={18} className="text-green-400" /></div>
               <div>
                 <h3 className={`font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>Overall Sales Data</h3>
-                <p className={`text-xs ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Flipkart sales report by SKU/date · Maps to <code className="text-[#7367f0]">flipkart.sales.dashboard</code></p>
+                <p className={`text-xs ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Flipkart sales report by SKU/date · Maps to <code className="text-[#e8d47a]">flipkart.sales.dashboard</code></p>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -288,7 +297,7 @@ export default function UploadCenter() {
               <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center"><ShoppingCart size={18} className="text-blue-400" /></div>
               <div>
                 <h3 className={`font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>Upload Daily Orders</h3>
-                <p className={`text-xs ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Flipkart daily order CSV · Maps to <code className="text-[#7367f0]">flipkart.daily.order</code></p>
+                <p className={`text-xs ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Flipkart daily order CSV · Maps to <code className="text-[#e8d47a]">flipkart.daily.order</code></p>
               </div>
             </div>
             <p className={`text-xs ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>
@@ -310,7 +319,7 @@ export default function UploadCenter() {
               <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center"><RotateCcw size={18} className="text-amber-400" /></div>
               <div>
                 <h3 className={`font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>Upload Returns CSV</h3>
-                <p className={`text-xs ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Batch import return records · Maps to <code className="text-[#7367f0]">flipkart.return.management</code></p>
+                <p className={`text-xs ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Batch import return records · Maps to <code className="text-[#e8d47a]">flipkart.return.management</code></p>
               </div>
             </div>
             <p className={`text-xs ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>
@@ -389,7 +398,7 @@ export default function UploadCenter() {
               <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center"><BookOpen size={18} className="text-red-400" /></div>
               <div>
                 <h3 className={`font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>Upload Master Listings</h3>
-                <p className={`text-xs ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Flipkart Master Listings XLS · Maps to <code className="text-[#7367f0]">flipkart.listing</code></p>
+                <p className={`text-xs ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Flipkart Master Listings XLS · Maps to <code className="text-[#e8d47a]">flipkart.listing</code></p>
               </div>
             </div>
             <p className={`text-xs ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>

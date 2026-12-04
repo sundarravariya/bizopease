@@ -237,7 +237,7 @@ export default function BizMoneyManager() {
       {/* Hero net balance */}
       <div className="px-3 pt-3">
         <div className="rounded-3xl p-4 text-white shadow-xl relative overflow-hidden"
-          style={{ background: 'linear-gradient(135deg, #7367f0 0%, #4f46e5 55%, #3d5af1 100%)' }}>
+          style={{ background: '#e8d47a' }}>
           <div className="absolute -right-8 -top-10 w-40 h-40 rounded-full bg-white/10" />
           <div className="absolute -right-2 top-16 w-24 h-24 rounded-full bg-white/10" />
           <div className="relative">
@@ -276,7 +276,7 @@ export default function BizMoneyManager() {
             return (
               <button key={t.key} onClick={() => { setTab(t.key); setSearch(''); }}
                 className={`flex-1 flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-all
-                  ${active ? 'bg-[#7367f0] text-white shadow-md' : sub}`}>
+                  ${active ? 'bg-[#e8d47a] text-white shadow-md' : sub}`}>
                 <t.icon size={12} />
                 <span className="truncate">{t.label}</span>
                 <span className={`text-[9px] px-1 rounded-full flex-shrink-0 ${active ? 'bg-white/25' : isDark ? 'bg-[#2a3250]' : 'bg-gray-200'}`}>{parties[t.key].length}</span>
@@ -299,12 +299,12 @@ export default function BizMoneyManager() {
       {/* Party list */}
       <div className="px-3 mt-2.5 space-y-2">
         {loading ? (
-          <div className="py-16 flex justify-center"><RefreshCw size={22} className="animate-spin text-[#7367f0]" /></div>
+          <div className="py-16 flex justify-center"><RefreshCw size={22} className="animate-spin text-[#e8d47a]" /></div>
         ) : filtered.length === 0 ? (
           <div className={`py-16 text-center text-sm ${sub}`}>No {TABS.find(t => t.key === tab)?.label.toLowerCase()} yet. Tap + to add one.</div>
         ) : filtered.map((p, i) => (
           <div key={p.id} onClick={() => openLedger(tab, p)}
-            className={`group w-full flex items-center gap-3 p-3.5 rounded-2xl border ${border} ${bgSoft} hover:border-[#7367f0]/50 transition-all text-left active:scale-[0.99] cursor-pointer`}>
+            className={`group w-full flex items-center gap-3 p-3.5 rounded-2xl border ${border} ${bgSoft} hover:border-[#e8d47a]/50 transition-all text-left active:scale-[0.99] cursor-pointer`}>
             <div className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${AVATAR_GRADIENTS[i % AVATAR_GRADIENTS.length]} flex items-center justify-center flex-shrink-0`}>
               <span className="text-white font-black text-sm">{initials(p.name)}</span>
             </div>
@@ -341,7 +341,7 @@ export default function BizMoneyManager() {
             </button>
             <button onClick={() => setEntryOpen(true)}
               className="flex-1 min-w-0 h-12 lg:h-14 rounded-2xl shadow-xl flex items-center justify-center gap-2 text-white font-bold text-[11px] lg:text-sm"
-              style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+              style={{ background: '#e8d47a' }}>
               <Plus size={15} className="flex-shrink-0" />
               <span className="truncate">New Entry</span>
             </button>
@@ -480,7 +480,7 @@ function LedgerSheet({ isDark, party, type, ledger, loading, onClose, onNewEntry
 
         <div className="flex-1 overflow-y-auto px-5 pb-2 space-y-2.5">
           {loading ? (
-            <div className="py-12 flex justify-center"><RefreshCw size={20} className="animate-spin text-[#7367f0]" /></div>
+            <div className="py-12 flex justify-center"><RefreshCw size={20} className="animate-spin text-[#e8d47a]" /></div>
           ) : ledger.length === 0 ? (
             <div className={`py-12 text-center text-sm ${sub}`}>No transactions yet for this {type}.</div>
           ) : ledger.map(l => (
@@ -529,7 +529,7 @@ function LedgerSheet({ isDark, party, type, ledger, loading, onClose, onNewEntry
 
         <div className={`p-4 border-t ${border}`}>
           <button onClick={onNewEntry} className="w-full py-3 rounded-2xl text-white font-bold text-sm flex items-center justify-center gap-2"
-            style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+            style={{ background: '#e8d47a' }}>
             <Plus size={16} /> Record New Entry
           </button>
         </div>
@@ -583,7 +583,7 @@ function EditPartySheet({ isDark, type, party, onClose, onSaved, onError }: {
           : <div><label className={lbl}>Notes</label><textarea rows={2} value={f.notes || ''} onChange={e => setF(p => ({ ...p, notes: e.target.value }))} className={`${field} resize-none`} /></div>}
       </div>
       <button onClick={save} disabled={saving || !f.name?.trim()} className="w-full mt-4 py-3 rounded-2xl text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50"
-        style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+        style={{ background: '#e8d47a' }}>
         {saving ? <RefreshCw size={16} className="animate-spin" /> : null} Save Changes
       </button>
     </Sheet>
@@ -623,7 +623,7 @@ function EditEntrySheet({ isDark, item, type, onClose, onSaved, onError }: {
         <div><label className={lbl}>Note</label><input value={f.note || f.notes || ''} onChange={e => setF(p => ({ ...p, note: e.target.value, notes: e.target.value }))} className={field} /></div>
       </div>
       <button onClick={save} disabled={saving} className="w-full mt-4 py-3 rounded-2xl text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50"
-        style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+        style={{ background: '#e8d47a' }}>
         {saving ? <RefreshCw size={16} className="animate-spin" /> : null} Save Changes
       </button>
     </Sheet>
@@ -666,7 +666,7 @@ function AddPartySheet({ isDark, type, onClose, onSaved, onError }: {
           : <div><label className={lbl}>Notes</label><textarea rows={2} value={f.notes || ''} onChange={e => setF(p => ({ ...p, notes: e.target.value }))} className={`${field} resize-none`} /></div>}
       </div>
       <button onClick={save} disabled={saving || !f.name?.trim()} className="w-full mt-4 py-3 rounded-2xl text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50"
-        style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+        style={{ background: '#e8d47a' }}>
         {saving ? <RefreshCw size={16} className="animate-spin" /> : <Plus size={16} />} Save {label}
       </button>
     </Sheet>
@@ -766,7 +766,7 @@ function CreateEntrySheet({ isDark, activeTab, vendors, associates, agents, onCl
   );
 
   const tabBtnCls = (key: string) =>
-    `flex-1 py-2 rounded-xl text-xs font-bold border transition-all ${entryType === key ? 'border-[#7367f0] bg-[#7367f0]/10 text-[#7367f0]' : isDark ? 'border-[#2a3250] text-[#6a7a9a]' : 'border-gray-200 text-gray-500'}`;
+    `flex-1 py-2 rounded-xl text-xs font-bold border transition-all ${entryType === key ? 'border-[#e8d47a] bg-[#e8d47a]/10 text-[#e8d47a]' : isDark ? 'border-[#2a3250] text-[#6a7a9a]' : 'border-gray-200 text-gray-500'}`;
 
   return (
     <Sheet isDark={isDark} title={`New Entry — ${TABS.find(t => t.key === activeTab)?.label}`} onClose={onClose}>
@@ -789,7 +789,7 @@ function CreateEntrySheet({ isDark, activeTab, vendors, associates, agents, onCl
           />
         </div>
         {entryType === 'bank_transfer' && expectedCash && (
-          <p className={`text-xs mt-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-400'}`}>Expected cash: <span className="font-black text-[#7367f0]">{inr(parseFloat(expectedCash))}</span></p>
+          <p className={`text-xs mt-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-400'}`}>Expected cash: <span className="font-black text-[#e8d47a]">{inr(parseFloat(expectedCash))}</span></p>
         )}
       </div>
 
@@ -810,7 +810,7 @@ function CreateEntrySheet({ isDark, activeTab, vendors, associates, agents, onCl
               <div className="space-y-1.5 max-h-40 overflow-y-auto">
                 {vendorTxns.map(txn => (
                   <button key={txn.id} onClick={() => { setF('transaction_id', txn.id); if (!form.payment_received) setF('payment_received', String(txn.remaining)); }}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left text-xs transition-all ${form.transaction_id === txn.id ? 'border-[#7367f0] bg-[#7367f0]/10' : isDark ? 'border-[#2a3250] bg-[#12172a]' : 'border-gray-200 bg-gray-50'}`}>
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left text-xs transition-all ${form.transaction_id === txn.id ? 'border-[#e8d47a] bg-[#e8d47a]/10' : isDark ? 'border-[#2a3250] bg-[#12172a]' : 'border-gray-200 bg-gray-50'}`}>
                     <span className={isDark ? 'text-white' : 'text-gray-900'}>{txn.name}</span>
                     <span className="flex flex-col items-end ml-2 flex-shrink-0 text-right">
                       <span className="font-black text-emerald-500">{inr(txn.remaining)} left</span>
@@ -833,7 +833,7 @@ function CreateEntrySheet({ isDark, activeTab, vendors, associates, agents, onCl
               <div className="space-y-1.5 max-h-36 overflow-y-auto">
                 {vendorTxns.map(txn => (
                   <button key={txn.id} onClick={() => setF('transaction_id', txn.id)}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left text-xs transition-all ${form.transaction_id === txn.id ? 'border-[#7367f0] bg-[#7367f0]/10' : isDark ? 'border-[#2a3250] bg-[#12172a]' : 'border-gray-200 bg-gray-50'}`}>
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left text-xs transition-all ${form.transaction_id === txn.id ? 'border-[#e8d47a] bg-[#e8d47a]/10' : isDark ? 'border-[#2a3250] bg-[#12172a]' : 'border-gray-200 bg-gray-50'}`}>
                     <span className={isDark ? 'text-white' : 'text-gray-900'}>{txn.name}</span>
                     <span className="flex flex-col items-end ml-2 flex-shrink-0 text-right">
                       <span className="font-black text-emerald-500">{inr(txn.remaining)} left</span>
@@ -873,7 +873,7 @@ function CreateEntrySheet({ isDark, activeTab, vendors, associates, agents, onCl
       </div>
 
       <button onClick={submit} disabled={saving} className="w-full mt-4 py-3 rounded-2xl text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50"
-        style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+        style={{ background: '#e8d47a' }}>
         {saving ? <RefreshCw size={16} className="animate-spin" /> : <Plus size={16} />} Apply Entry
       </button>
     </Sheet>

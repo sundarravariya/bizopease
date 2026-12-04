@@ -199,7 +199,7 @@ export default function GeneralSettings() {
   const sidebarTabClass = (tabId: string) => `
     w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold text-left transition-all
     ${activeTab === tabId 
-      ? 'bg-[#7367f0] text-white shadow-md shadow-[#7367f0]/25' 
+      ? 'bg-[#e8d47a] text-white shadow-md shadow-[#e8d47a]/25' 
       : isDark ? 'text-gray-400 hover:bg-white/5 hover:text-white' : 'text-gray-600 hover:bg-gray-50'
     }
   `;
@@ -305,7 +305,7 @@ export default function GeneralSettings() {
 
               {loading ? (
                 <div className="h-48 flex items-center justify-center">
-                  <RefreshCw className="w-6 h-6 animate-spin text-[#8b5cf6]" />
+                  <RefreshCw className="w-6 h-6 animate-spin text-[#e8d47a]" />
                 </div>
               ) : (
                 <table className="w-full text-left">
@@ -354,14 +354,14 @@ export default function GeneralSettings() {
                   <option value="installed">Installed</option>
                   <option value="uninstalled">Not Installed</option>
                 </select>
-                <button onClick={fetchModules} className="text-[#7367f0] hover:text-[#8b7cf8]">
+                <button onClick={fetchModules} className="text-[#e8d47a] hover:text-[#8b7cf8]">
                   <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
                 </button>
               </div>
 
               {loading && modules.length === 0 ? (
                 <div className="h-48 flex items-center justify-center">
-                  <RefreshCw className="w-5 h-5 animate-spin text-[#7367f0]" />
+                  <RefreshCw className="w-5 h-5 animate-spin text-[#e8d47a]" />
                 </div>
               ) : (
                 <div className="overflow-y-auto max-h-[60vh]">
@@ -418,7 +418,7 @@ export default function GeneralSettings() {
                                 <button
                                   onClick={() => handleInstall(mod)}
                                   disabled={moduleAction === mod.id}
-                                  className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#7367f0]/10 text-[#7367f0] border border-[#7367f0]/20 hover:bg-[#7367f0]/20 flex items-center gap-1 mx-auto"
+                                  className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#e8d47a]/10 text-[#e8d47a] border border-[#e8d47a]/20 hover:bg-[#e8d47a]/20 flex items-center gap-1 mx-auto"
                                 >
                                   {moduleAction === mod.id ? <RefreshCw size={10} className="animate-spin" /> : <PackagePlus size={10} />}
                                   Install

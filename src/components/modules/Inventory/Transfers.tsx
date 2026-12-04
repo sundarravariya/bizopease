@@ -299,7 +299,7 @@ export default function Transfers() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: 'Total Transfers', value: items.length, icon: Package, color: 'text-[#7367f0]', bg: 'bg-[#7367f0]/10' },
+          { label: 'Total Transfers', value: items.length, icon: Package, color: 'text-[#e8d47a]', bg: 'bg-[#e8d47a]/10' },
           { label: 'Ready', value: readyCount, icon: CheckCircle, color: 'text-violet-400', bg: 'bg-violet-500/10' },
           { label: 'In Transit', value: inTransitCount, icon: Truck, color: 'text-blue-400', bg: 'bg-blue-500/10' },
           { label: 'Done Today', value: doneToday, icon: PackageCheck, color: 'text-green-400', bg: 'bg-green-500/10' },
@@ -344,7 +344,7 @@ export default function Transfers() {
       <div className="card overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-40 gap-3">
-            <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+            <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
             <span className={`text-sm ${st}`}>Loading transfers...</span>
           </div>
         ) : (
@@ -361,14 +361,14 @@ export default function Transfers() {
                 {filtered.map(t => {
                   const busy = busyId === t.id;
                   return (
-                    <tr key={t.id} className={selIds.has(t.id) ? isDark ? 'bg-[#7367f0]/5' : 'bg-violet-50' : ''}>
+                    <tr key={t.id} className={selIds.has(t.id) ? isDark ? 'bg-[#e8d47a]/5' : 'bg-violet-50' : ''}>
                       {isAdmin && <td><input type="checkbox" className="rounded" checked={selIds.has(t.id)} onChange={() => setSelIds(prev => { const n = new Set(prev); n.has(t.id) ? n.delete(t.id) : n.add(t.id); return n; })} /></td>}
-                      <td className="font-mono text-xs font-semibold text-[#7367f0]">{t.name}</td>
+                      <td className="font-mono text-xs font-semibold text-[#e8d47a]">{t.name}</td>
                       <td className={`text-xs ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>{t.origin || '--'}</td>
                       <td>
                         <div className="flex items-center gap-1.5 text-xs flex-wrap">
                           <span className={isDark ? 'text-gray-300' : 'text-gray-700'}>{m2o(t.location_id)}</span>
-                          <ArrowRight size={11} className="text-[#7367f0] shrink-0" />
+                          <ArrowRight size={11} className="text-[#e8d47a] shrink-0" />
                           <span className={isDark ? 'text-gray-300' : 'text-gray-700'}>{m2o(t.location_dest_id)}</span>
                         </div>
                       </td>
@@ -543,7 +543,7 @@ export default function Transfers() {
                 <div className="flex items-center justify-between mb-2">
                   <label className="label">Products *</label>
                   <button type="button" onClick={() => setLines(p => [...p, { product_id: '', product_name: '', uom_id: '', qty: 1 }])}
-                    className="text-xs text-[#7367f0] font-semibold flex items-center gap-1 hover:underline"><Plus size={11} /> Add Line</button>
+                    className="text-xs text-[#e8d47a] font-semibold flex items-center gap-1 hover:underline"><Plus size={11} /> Add Line</button>
                 </div>
                 <div className={`rounded-xl border overflow-hidden ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
                   <table className="w-full">
@@ -567,7 +567,7 @@ export default function Transfers() {
                               {activeProdLine === idx && products.length > 0 && !line.product_id && (
                                 <div className={`absolute z-30 w-full rounded-xl border shadow-xl mt-1 max-h-36 overflow-y-auto ${isDark ? 'bg-[#1e2440] border-[#2a3250]' : 'bg-white border-gray-200'}`}>
                                   {products.map(p => (
-                                    <button key={p.id} type="button" className={`w-full text-left px-3 py-1.5 text-xs hover:bg-[#7367f0]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
+                                    <button key={p.id} type="button" className={`w-full text-left px-3 py-1.5 text-xs hover:bg-[#e8d47a]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
                                       onClick={() => { updateLine(idx, { product_id: p.id, product_name: p.name, uom_id: Array.isArray(p.uom_id) ? p.uom_id[0] : '' }); setActiveProdLine(null); setProducts([]); }}>
                                       <span className="font-semibold">{p.name}</span>
                                       {p.default_code && <span className={`ml-1 text-[10px] ${st}`}>[{p.default_code}]</span>}

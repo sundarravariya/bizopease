@@ -61,9 +61,8 @@ export default function Header({ onMenuToggle }: HeaderProps) {
     blue: 'bg-blue-500/20 text-blue-400',
   };
 
-  const headerBg = isDark
-    ? 'bg-[#0f1422]/95 border-[#2a3250]'
-    : 'bg-white/95 border-gray-200';
+  // Frosted bar: content scrolls underneath it (glass theme)
+  const headerBg = 'glass border-x-0 border-t-0 shadow-none';
 
   const dropdownBg = isDark
     ? 'bg-[#1e2440] border-[#2a3250]'
@@ -82,7 +81,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center gap-3 p-4 border-b" style={{ borderColor: isDark ? '#2a3250' : '#e5e7eb' }}>
-              <Search size={18} className="text-[#7367f0]" />
+              <Search size={18} className="text-[#e8d47a]" />
               <input
                 ref={searchRef}
                 value={searchQuery}
@@ -135,7 +134,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
           {/* Search trigger */}
           <button
             onClick={() => setSearchOpen(true)}
-            className={`hidden md:flex items-center gap-2 px-3 py-2 rounded-xl border text-sm transition-all ${isDark ? 'border-[#2a3250] text-[#6a7a9a] bg-[#1e2440]/50 hover:border-[#7367f0]/50' : 'border-gray-200 text-gray-400 bg-gray-50 hover:border-violet-300'}`}
+            className={`hidden md:flex items-center gap-2 px-3 py-2 rounded-xl border text-sm transition-all ${isDark ? 'border-[#2a3250] text-[#6a7a9a] bg-[#1e2440]/50 hover:border-[#e8d47a]/50' : 'border-gray-200 text-gray-400 bg-gray-50 hover:border-violet-300'}`}
           >
             <Search size={15} />
             <span className="text-xs">Quick search...</span>
@@ -148,7 +147,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
         {/* Right: actions */}
         <div className="flex items-center gap-1 md:gap-2">
           {/* DB indicator */}
-          <div className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium ${isDark ? 'bg-[#1e2440] text-[#7367f0] border border-[#2a3250]' : 'bg-violet-50 text-violet-600 border border-violet-100'}`}>
+          <div className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium ${isDark ? 'bg-[#1e2440] text-[#e8d47a] border border-[#2a3250]' : 'bg-violet-50 text-violet-600 border border-violet-100'}`}>
             <Database size={12} />
             <span>{user?.db || 'robifel'}</span>
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
@@ -171,7 +170,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
             >
               <Bell size={18} />
               {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 w-4 h-4 bg-[#7367f0] rounded-full text-[9px] font-bold text-white flex items-center justify-center">
+                <span className="absolute top-1 right-1 w-4 h-4 bg-[#e8d47a] rounded-full text-[9px] font-bold text-white flex items-center justify-center">
                   {unreadCount}
                 </span>
               )}
@@ -182,7 +181,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
                 <div className={`px-4 py-3 border-b flex items-center justify-between ${isDark ? 'border-[#2a3250]' : 'border-gray-100'}`}>
                   <p className={`font-bold text-sm ${isDark ? 'text-white' : 'text-gray-900'}`}>Notifications</p>
                   {notifications.some(n => !n.read) && (
-                    <button onClick={markAllRead} className="text-[11px] text-[#7367f0] font-semibold hover:underline">
+                    <button onClick={markAllRead} className="text-[11px] text-[#e8d47a] font-semibold hover:underline">
                       Mark all read
                     </button>
                   )}
@@ -194,7 +193,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
                       <p className="text-xs font-medium">No notifications</p>
                     </div>
                   ) : notifications.map(n => (
-                    <div key={n.id} className={`px-4 py-3 flex gap-3 transition-colors cursor-pointer ${n.read ? '' : isDark ? 'bg-[#7367f0]/5' : 'bg-violet-50/50'} ${isDark ? 'hover:bg-white/5' : 'hover:bg-gray-50'}`}>
+                    <div key={n.id} className={`px-4 py-3 flex gap-3 transition-colors cursor-pointer ${n.read ? '' : isDark ? 'bg-[#e8d47a]/5' : 'bg-violet-50/50'} ${isDark ? 'hover:bg-white/5' : 'hover:bg-gray-50'}`}>
                       <div className={`w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-xs ${colorMap[n.color]}`}>
                         <Bell size={14} />
                       </div>
@@ -202,7 +201,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
                         <p className={`text-xs leading-snug ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>{n.message}</p>
                         <p className={`text-[10px] mt-1 ${isDark ? 'text-[#4a5580]' : 'text-gray-400'}`}>{n.time}</p>
                       </div>
-                      {!n.read && <span className="w-2 h-2 rounded-full bg-[#7367f0] flex-shrink-0 mt-1" />}
+                      {!n.read && <span className="w-2 h-2 rounded-full bg-[#e8d47a] flex-shrink-0 mt-1" />}
                     </div>
                   ))}
                 </div>
@@ -216,7 +215,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
               onClick={() => { setUserOpen(p => !p); setNotifOpen(false); }}
               className={`flex items-center gap-2 px-2 py-1.5 rounded-xl transition-all ${isDark ? 'hover:bg-white/5' : 'hover:bg-gray-100'}`}
             >
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#7367f0] to-[#3d5af1] flex items-center justify-center text-white text-sm font-bold">
+              <div className="w-8 h-8 rounded-full bg-[#e8d47a] flex items-center justify-center text-white text-sm font-bold">
                 {user?.name?.[0]?.toUpperCase() || 'A'}
               </div>
               <div className="hidden md:block text-left">

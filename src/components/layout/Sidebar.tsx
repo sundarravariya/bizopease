@@ -9,7 +9,7 @@ import { BRAND, companyName, brandInitial } from '../../config/brand';
 // A string[] means "show if ANY of these modules is installed" — used for
 // features that exist in both flipkart_os and the native biz_* modules.
 const MODULE_BY_ID: Record<string, string | string[]> = {
-  'money-manager': 'flipkart_os', 'tasks': ['flipkart_os', 'biz_tasks'], 'consignments': 'flipkart_os',
+  'money-manager': 'flipkart_os', 'tasks': ['flipkart_os', 'biz_tasks'], 'consignments': 'flipkart_os', 'scan': 'flipkart_os', 'spf': 'flipkart_os',
   'scanner': 'flipkart_os', 'daily-orders': 'flipkart_os', 'returns': 'flipkart_os', 'create-entry': 'flipkart_os',
   'flipkart-os': 'flipkart_os', 'settlements': 'flipkart_os',
   'sales': 'sale_management', 'purchase': 'purchase', 'inventory': 'stock',
@@ -29,7 +29,7 @@ import {
   Building2, Receipt, ClipboardList, Contact2,
   CalendarDays, Briefcase, GitPullRequest, Layers,
   BookOpen, Wrench, ShieldCheck, Bell, X,
-  Upload, Settings2, Activity, PlusCircle, ListChecks, Trophy, LogOut
+  Upload, Settings2, Activity, PlusCircle, ListChecks, Trophy, LogOut, Printer
 } from 'lucide-react';
 
 interface NavItem {
@@ -86,6 +86,24 @@ const NAV_ITEMS: NavItem[] = [
     label: 'Returns',
     icon: RefreshCcw,
     path: '/flipkart/returns',
+  },
+  {
+    id: 'scan',
+    label: 'Scan & See',
+    icon: ScanLine,
+    path: '/flipkart/scan',
+  },
+  {
+    id: 'spf',
+    label: 'SPF Claims',
+    icon: ShieldCheck,
+    path: '/flipkart/claims',
+  },
+  {
+    id: 'labels',
+    label: 'Shipping Labels',
+    icon: Printer,
+    path: '/flipkart/labels',
   },
   // ─── OPERATIONS — Flipkart Business OS ───────
   {
@@ -289,9 +307,11 @@ interface SidebarProps {
 const EMPLOYEE_NAV: NavItem[] = [
   { id: 'tasks', label: 'My Tasks', icon: ListChecks, path: '/tasks', groupLabel: 'WORKSPACE' },
   { id: 'attendance', label: 'My Attendance', icon: CalendarDays, path: '/hr/attendance', groupLabel: 'HR' },
+  { id: 'scan', label: 'Scan & See', icon: ScanLine, path: '/flipkart/scan' },
   { id: 'consignments', label: 'Consignments', icon: PackageSearch, path: '/flipkart/consignments' },
   { id: 'daily-orders', label: 'Daily Orders', icon: ScanLine, path: '/flipkart/scanner' },
   { id: 'returns', label: 'Returns', icon: RefreshCcw, path: '/flipkart/returns' },
+  { id: 'spf', label: 'SPF Claims', icon: ShieldCheck, path: '/flipkart/claims' },
   { id: 'profile', label: 'My Profile', icon: UserCheck, path: '/settings/profile', groupLabel: 'ACCOUNT' },
 ];
 
@@ -399,21 +419,18 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           transition-transform duration-300 ease-in-out
           lg:static lg:translate-x-0 lg:z-auto
           ${isOpen ? 'translate-x-0' : '-translate-x-full'}
-          ${isDark
-            ? 'bg-[#12172a] border-r border-[#2a3250]'
-            : 'bg-white border-r border-gray-200 shadow-sidebar'
-          }
+          glass-strong border-y-0 border-l-0
         `}
       >
         {/* Logo */}
         <div className={`h-[64px] flex items-center justify-between px-5 border-b ${isDark ? 'border-[#2a3250]' : 'border-gray-100'}`}>
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7367f0] to-[#3d5af1] flex items-center justify-center shadow-glow-violet">
+            <div className="w-9 h-9 rounded-xl bg-[#e8d47a] flex items-center justify-center shadow-glow-violet">
               <span className="text-white font-black text-base">{brandInitial(user?.company_name)}</span>
             </div>
             <div className="min-w-0">
               <p className={`font-bold text-sm leading-none truncate max-w-[140px] ${isDark ? 'text-white' : 'text-gray-900'}`}>{companyName(user?.company_name)}</p>
-              <p className="text-[10px] font-semibold text-[#7367f0] uppercase tracking-wider mt-0.5">{BRAND}</p>
+              <p className="text-[10px] font-semibold text-[#e8d47a] uppercase tracking-wider mt-0.5">{BRAND}</p>
             </div>
           </div>
           <button
@@ -447,8 +464,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                       flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 group
                       ${isActive
                         ? isDark
-                          ? 'bg-[#7367f0]/15 text-[#9d95f5] font-semibold'
-                          : 'bg-[#7367f0]/10 text-[#7367f0] font-semibold'
+                          ? 'bg-[#e8d47a]/15 text-[#9d95f5] font-semibold'
+                          : 'bg-[#e8d47a]/10 text-[#e8d47a] font-semibold'
                         : isDark
                           ? 'text-[#8897b5] hover:bg-white/5 hover:text-white'
                           : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'
@@ -460,7 +477,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                         {item.icon && (
                           <item.icon
                             size={18}
-                            className={`flex-shrink-0 ${isActive ? 'text-[#7367f0]' : isDark ? 'text-[#5a6a8a]' : 'text-gray-400'} group-hover:text-[#7367f0] transition-colors`}
+                            className={`flex-shrink-0 ${isActive ? 'text-[#e8d47a]' : isDark ? 'text-[#5a6a8a]' : 'text-gray-400'} group-hover:text-[#e8d47a] transition-colors`}
                           />
                         )}
                         <span className="flex-1 truncate">{item.label}</span>
@@ -488,7 +505,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                       {item.icon && (
                         <item.icon
                           size={18}
-                          className={`flex-shrink-0 transition-colors ${isChildActive(item) ? 'text-[#7367f0]' : isDark ? 'text-[#5a6a8a]' : 'text-gray-400'} group-hover:text-[#7367f0]`}
+                          className={`flex-shrink-0 transition-colors ${isChildActive(item) ? 'text-[#e8d47a]' : isDark ? 'text-[#5a6a8a]' : 'text-gray-400'} group-hover:text-[#e8d47a]`}
                         />
                       )}
                       <span className="flex-1 text-left truncate">{item.label}</span>
@@ -517,8 +534,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                               flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-all duration-150
                               ${isActive
                                 ? isDark
-                                  ? 'bg-[#7367f0]/15 text-[#9d95f5] font-semibold'
-                                  : 'bg-[#7367f0]/10 text-[#7367f0] font-semibold'
+                                  ? 'bg-[#e8d47a]/15 text-[#9d95f5] font-semibold'
+                                  : 'bg-[#e8d47a]/10 text-[#e8d47a] font-semibold'
                                 : isDark
                                   ? 'text-[#6a7a9a] hover:text-white hover:bg-white/5'
                                   : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
@@ -530,7 +547,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                                 {child.icon && (
                                   <child.icon
                                     size={15}
-                                    className={isActive ? 'text-[#7367f0]' : isDark ? 'text-[#4a5a7a]' : 'text-gray-400'}
+                                    className={isActive ? 'text-[#e8d47a]' : isDark ? 'text-[#4a5a7a]' : 'text-gray-400'}
                                   />
                                 )}
                                 <span className="truncate">{child.label}</span>
@@ -550,7 +567,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {/* Bottom: user info + logout */}
         <div className={`px-4 py-3 border-t ${isDark ? 'border-[#2a3250]' : 'border-gray-100'}`}>
           <div className="flex items-center gap-2 mb-2">
-            <div className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black flex-shrink-0 ${isDark ? 'bg-[#7367f0]/20 text-[#7367f0]' : 'bg-violet-100 text-violet-600'}`}>
+            <div className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black flex-shrink-0 ${isDark ? 'bg-[#e8d47a]/20 text-[#e8d47a]' : 'bg-violet-100 text-violet-600'}`}>
               {(user?.name || '?').charAt(0).toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">

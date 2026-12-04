@@ -366,8 +366,8 @@ export default function QuickSaleOrder() {
 
         {/* Card header */}
         <div className={`flex items-center gap-3 px-6 py-4 border-b ${isDark ? 'border-[#2a3250]' : 'border-gray-100'}`}>
-          <div className="w-8 h-8 rounded-xl bg-[#7367f0]/15 flex items-center justify-center flex-shrink-0">
-            <Zap size={15} className="text-[#7367f0]" />
+          <div className="w-8 h-8 rounded-xl bg-[#e8d47a]/15 flex items-center justify-center flex-shrink-0">
+            <Zap size={15} className="text-[#e8d47a]" />
           </div>
           <div>
             <p className={`text-sm font-bold ${pt}`}>New Quick Sale Order</p>
@@ -405,7 +405,7 @@ export default function QuickSaleOrder() {
                 />
               </div>
               {partnerId && (
-                <p className="mt-1 text-xs font-semibold text-[#7367f0] flex items-center gap-1">
+                <p className="mt-1 text-xs font-semibold text-[#e8d47a] flex items-center gap-1">
                   <CheckCircle size={11} /> {partnerName}
                 </p>
               )}
@@ -415,7 +415,7 @@ export default function QuickSaleOrder() {
                     <button
                       key={p.id}
                       type="button"
-                      className={`w-full text-left px-3 py-2.5 text-xs hover:bg-[#7367f0]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
+                      className={`w-full text-left px-3 py-2.5 text-xs hover:bg-[#e8d47a]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
                       onClick={() => {
                         setPartnerId(p.id);
                         setPartnerName(p.name);
@@ -452,7 +452,7 @@ export default function QuickSaleOrder() {
                 Order Lines {lines.length > 0 && `(${lines.length})`}
               </label>
               {lines.length > 0 && (
-                <span className="text-[10px] font-semibold text-[#7367f0]">
+                <span className="text-[10px] font-semibold text-[#e8d47a]">
                   Total: Rs.{fmt(grandTotal)}
                 </span>
               )}
@@ -490,7 +490,7 @@ export default function QuickSaleOrder() {
                                   <button
                                     key={p.id}
                                     type="button"
-                                    className={`w-full text-left px-3 py-2 text-sm hover:bg-[#7367f0]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
+                                    className={`w-full text-left px-3 py-2 text-sm hover:bg-[#e8d47a]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
                                     onClick={() => selectLineProduct(idx, p)}
                                   >
                                     <span className="font-semibold">{p.name}</span>
@@ -546,7 +546,7 @@ export default function QuickSaleOrder() {
                   <tfoot>
                     <tr className={`border-t ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
                       <td colSpan={3} className={`px-3 py-3 text-sm font-bold text-right ${st}`}>Grand Total:</td>
-                      <td className="px-3 py-3 text-right text-base font-black text-[#7367f0]">
+                      <td className="px-3 py-3 text-right text-base font-black text-[#e8d47a]">
                         Rs.{fmt(grandTotal)}
                       </td>
                       <td></td>
@@ -581,7 +581,7 @@ export default function QuickSaleOrder() {
                     <button
                       key={p.id}
                       type="button"
-                      className={`w-full text-left px-3 py-2 text-xs hover:bg-[#7367f0]/10 flex items-center justify-between ${isDark ? 'text-white' : 'text-gray-800'}`}
+                      className={`w-full text-left px-3 py-2 text-xs hover:bg-[#e8d47a]/10 flex items-center justify-between ${isDark ? 'text-white' : 'text-gray-800'}`}
                       onClick={() => appendLine(p)}
                     >
                       <span>
@@ -590,7 +590,7 @@ export default function QuickSaleOrder() {
                           <span className={`ml-2 text-[10px] ${st}`}>[{p.default_code}]</span>
                         )}
                       </span>
-                      <span className="font-semibold text-[#7367f0] ml-4 flex-shrink-0">
+                      <span className="font-semibold text-[#e8d47a] ml-4 flex-shrink-0">
                         Rs.{fmt(p.list_price)}
                       </span>
                     </button>
@@ -644,7 +644,7 @@ export default function QuickSaleOrder() {
               <p className={`text-[11px] ${st}`}>Last 15 confirmed / done orders</p>
             </div>
           </div>
-          {recentLoading && <RefreshCw size={14} className="animate-spin text-[#7367f0]" />}
+          {recentLoading && <RefreshCw size={14} className="animate-spin text-[#e8d47a]" />}
         </div>
 
         {recentLoading && recent.length === 0 ? (
@@ -671,7 +671,7 @@ export default function QuickSaleOrder() {
                 {recent.map(o => (
                   <tr key={o.id}>
                     <td>
-                      <span className="font-mono text-xs font-semibold text-[#7367f0]">{o.name}</span>
+                      <span className="font-mono text-xs font-semibold text-[#e8d47a]">{o.name}</span>
                     </td>
                     <td className={`font-medium ${pt}`}>
                       {Array.isArray(o.partner_id) ? o.partner_id[1] : '--'}

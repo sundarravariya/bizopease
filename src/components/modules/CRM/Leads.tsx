@@ -226,8 +226,8 @@ export default function Leads() {
           {SOURCES.map(s => <option key={s} value={s}>{s}</option>)}
         </select>
         <div className='flex gap-1 items-center'>
-          <button onClick={() => setViewMode('table')} title='Table view' className={`p-2 rounded-lg transition-colors ${viewMode === 'table' ? 'bg-[#7367f0] text-white' : isDark ? 'text-[#5a6a8a] hover:text-white hover:bg-white/5' : 'text-gray-400 hover:bg-gray-100'}`}><List size={14} /></button>
-          <button onClick={() => setViewMode('card')} title='Card view' className={`p-2 rounded-lg transition-colors ${viewMode === 'card' ? 'bg-[#7367f0] text-white' : isDark ? 'text-[#5a6a8a] hover:text-white hover:bg-white/5' : 'text-gray-400 hover:bg-gray-100'}`}><LayoutGrid size={14} /></button>
+          <button onClick={() => setViewMode('table')} title='Table view' className={`p-2 rounded-lg transition-colors ${viewMode === 'table' ? 'bg-[#e8d47a] text-white' : isDark ? 'text-[#5a6a8a] hover:text-white hover:bg-white/5' : 'text-gray-400 hover:bg-gray-100'}`}><List size={14} /></button>
+          <button onClick={() => setViewMode('card')} title='Card view' className={`p-2 rounded-lg transition-colors ${viewMode === 'card' ? 'bg-[#e8d47a] text-white' : isDark ? 'text-[#5a6a8a] hover:text-white hover:bg-white/5' : 'text-gray-400 hover:bg-gray-100'}`}><LayoutGrid size={14} /></button>
         </div>
       </div>
 
@@ -236,7 +236,7 @@ export default function Leads() {
         <div className='card overflow-hidden'>
           {loading ? (
             <div className='h-40 flex items-center justify-center gap-3'>
-              <RefreshCw size={18} className='animate-spin text-[#7367f0]' />
+              <RefreshCw size={18} className='animate-spin text-[#e8d47a]' />
               <span className={`text-sm ${ts}`}>Syncing leads...</span>
             </div>
           ) : (
@@ -303,7 +303,7 @@ export default function Leads() {
       {viewMode === 'card' && (
         <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'>
           {filtered.map(lead => (
-            <div key={lead.id} className={`card p-4 space-y-3 ${gc} hover:border-[#7367f0]/40 transition-colors`}>
+            <div key={lead.id} className={`card p-4 space-y-3 ${gc} hover:border-[#e8d47a]/40 transition-colors`}>
               <div className='flex items-start justify-between gap-2'>
                 <div className='flex items-center gap-2'>
                   <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${scoreColor(lead.probability)}`} />
@@ -354,7 +354,7 @@ export default function Leads() {
               <button onClick={() => setDrawerLead(null)} className={`p-1.5 rounded-lg ${isDark ? 'hover:bg-white/5 text-[#5a6a8a] hover:text-white' : 'hover:bg-gray-100 text-gray-400'}`}><X size={16} /></button>
             </div>
             <div className='flex items-center gap-3'>
-              <div className='w-12 h-12 rounded-xl flex items-center justify-center text-white font-black text-lg bg-gradient-to-br from-[#7367f0] to-[#3b82f6]'>
+              <div className='w-12 h-12 rounded-xl flex items-center justify-center text-white font-black text-lg bg-[#e8d47a]'>
                 {drawerLead.contact_name.charAt(0)}
               </div>
               <div>
@@ -386,7 +386,7 @@ export default function Leads() {
               <p className={`text-xs font-bold ${th}`}>Activity Log</p>
               {[`Lead created from ${drawerLead.source}`, 'Initial contact attempted via email', 'Follow-up scheduled for next week'].map((act, i) => (
                 <div key={i} className={`text-xs ${ts} flex gap-2`}>
-                  <span className='text-[#7367f0]'>-</span>{act}
+                  <span className='text-[#e8d47a]'>-</span>{act}
                 </div>
               ))}
             </div>

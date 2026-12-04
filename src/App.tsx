@@ -30,7 +30,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, EBState> {
               {this.state.error?.stack?.slice(0, 800)}
             </pre>
             <button onClick={() => { this.setState({ hasError: false, error: null }); window.location.href = '/'; }}
-              style={{ background: '#7367f0', color: '#fff', border: 'none', borderRadius: '0.5rem', padding: '0.5rem 1.5rem', cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem' }}>
+              style={{ background: '#e8d47a', color: '#fff', border: 'none', borderRadius: '0.5rem', padding: '0.5rem 1.5rem', cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem' }}>
               Reload
             </button>
           </div>
@@ -66,6 +66,9 @@ const SalesReports      = lazy(() => import('./components/modules/FlipkartOS/Sal
 const StockValuation    = lazy(() => import('./components/modules/FlipkartOS/StockValuation'));
 const Listings          = lazy(() => import('./components/modules/FlipkartOS/Listings'));
 const UploadCenter      = lazy(() => import('./components/modules/FlipkartOS/UploadCenter'));
+const ShippingLabels    = lazy(() => import('./components/modules/FlipkartOS/ShippingLabels'));
+const ScanAndSee        = lazy(() => import('./components/modules/FlipkartOS/ScanAndSee'));
+const SpfClaims         = lazy(() => import('./components/modules/FlipkartOS/SpfClaims'));
 const FlipkartSetup     = lazy(() => import('./components/modules/FlipkartOS/FlipkartSetup'));
 const UnifiedLedger     = lazy(() => import('./components/modules/FlipkartOS/UnifiedLedger'));
 const QuickSaleOrder    = lazy(() => import('./components/modules/FlipkartOS/QuickSaleOrder'));
@@ -113,10 +116,10 @@ function PageLoader() {
   return (
     <div className="flex items-center justify-center h-full min-h-[50vh]">
       <div className="flex flex-col items-center gap-3">
-        <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#7367f0] to-[#3d5af1] flex items-center justify-center animate-pulse">
+        <div className="w-10 h-10 rounded-2xl bg-[#e8d47a] flex items-center justify-center animate-pulse">
           <span className="text-white font-black text-base">B</span>
         </div>
-        <p className="text-sm text-[#7367f0] font-medium animate-pulse">Loading...</p>
+        <p className="text-sm text-[#e8d47a] font-medium animate-pulse">Loading...</p>
       </div>
     </div>
   );
@@ -238,6 +241,9 @@ function InnerApp() {
           <Route path="flipkart/valuation"      element={<Suspense fallback={<PageLoader />}><StockValuation /></Suspense>} />
           <Route path="flipkart/listings"       element={<Suspense fallback={<PageLoader />}><Listings /></Suspense>} />
           <Route path="flipkart/upload"         element={<Suspense fallback={<PageLoader />}><UploadCenter /></Suspense>} />
+          <Route path="flipkart/claims"         element={<Suspense fallback={<PageLoader />}><SpfClaims /></Suspense>} />
+          <Route path="flipkart/scan"           element={<Suspense fallback={<PageLoader />}><ScanAndSee /></Suspense>} />
+          <Route path="flipkart/labels"         element={<Suspense fallback={<PageLoader />}><ShippingLabels /></Suspense>} />
           <Route path="flipkart/setup"          element={<Suspense fallback={<PageLoader />}><FlipkartSetup /></Suspense>} />
           <Route path="flipkart/ledger"         element={<Suspense fallback={<PageLoader />}><UnifiedLedger /></Suspense>} />
           <Route path="flipkart/quick-sale"     element={<Suspense fallback={<PageLoader />}><QuickSaleOrder /></Suspense>} />

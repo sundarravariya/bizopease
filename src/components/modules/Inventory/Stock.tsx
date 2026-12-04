@@ -158,7 +158,7 @@ export default function Stock() {
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {[
-          { label: 'Total SKUs', value: totalSkus.toString(), icon: Package, color: 'text-[#7367f0]', bg: 'bg-[#7367f0]/10' },
+          { label: 'Total SKUs', value: totalSkus.toString(), icon: Package, color: 'text-[#e8d47a]', bg: 'bg-[#e8d47a]/10' },
           { label: 'Total Stock Value', value: `₹${(totalValue / 100000).toFixed(1)}L`, icon: DollarSign, color: 'text-green-400', bg: 'bg-green-500/10' },
           { label: 'Low Stock Items', value: lowStockCount.toString(), icon: TrendingDown, color: 'text-amber-400', bg: 'bg-amber-500/10' },
         ].map(s => (
@@ -204,7 +204,7 @@ export default function Stock() {
       <div className="card overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-40 gap-3">
-            <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+            <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
             <span className={`text-sm ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Loading stock data...</span>
           </div>
         ) : (
@@ -232,7 +232,7 @@ export default function Stock() {
                         {it.product}
                       </div>
                     </td>
-                    <td className={`font-mono text-xs ${isDark ? 'text-[#7367f0]' : 'text-violet-600'}`}>{it.sku || '—'}</td>
+                    <td className={`font-mono text-xs ${isDark ? 'text-[#e8d47a]' : 'text-violet-600'}`}>{it.sku || '—'}</td>
                     <td className={`text-xs ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>{it.location}</td>
                     <td className={`text-right text-xs ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>{it.quantity}</td>
                     <td className={`text-right text-xs ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>{it.reserved}</td>

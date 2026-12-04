@@ -226,7 +226,7 @@ export default function Journal() {
         {[
           { label: 'Posted Entries', value: postedCount.toString(), icon: BookOpen, color: 'text-green-400', bg: 'bg-green-500/10' },
           { label: 'Draft Entries', value: draftCount.toString(), icon: FileText, color: 'text-amber-400', bg: 'bg-amber-500/10' },
-          { label: 'Total Movements', value: `₹${(totalMovements / 100000).toFixed(1)}L`, icon: RefreshCw, color: 'text-[#7367f0]', bg: 'bg-[#7367f0]/10' },
+          { label: 'Total Movements', value: `₹${(totalMovements / 100000).toFixed(1)}L`, icon: RefreshCw, color: 'text-[#e8d47a]', bg: 'bg-[#e8d47a]/10' },
         ].map(s => (
           <div key={s.label} className="card p-4 flex items-center gap-3">
             <div className={`w-10 h-10 rounded-xl ${s.bg} flex items-center justify-center`}>
@@ -266,7 +266,7 @@ export default function Journal() {
       <div className="card overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-40 gap-3">
-            <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+            <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
             <span className={`text-sm ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Loading journal entries...</span>
           </div>
         ) : (
@@ -289,7 +289,7 @@ export default function Journal() {
                   const unbalanced = Math.abs(e.total_debit - e.total_credit) > 0.01;
                   return (
                     <tr key={e.id} className={unbalanced ? isDark ? 'bg-red-500/5' : 'bg-red-50/40' : ''}>
-                      <td className="font-mono text-xs font-semibold text-[#7367f0]">
+                      <td className="font-mono text-xs font-semibold text-[#e8d47a]">
                         <div className="flex items-center gap-1">
                           {unbalanced && <AlertCircle size={11} className="text-red-400" />}
                           {e.name}
@@ -397,7 +397,7 @@ export default function Journal() {
                       {detailEntry.lines.map(line => (
                         <tr key={line.id}>
                           <td className={`text-xs ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
-                            <span className={`font-mono mr-1.5 ${isDark ? 'text-[#7367f0]' : 'text-violet-600'}`}>{line.account_code}</span>
+                            <span className={`font-mono mr-1.5 ${isDark ? 'text-[#e8d47a]' : 'text-violet-600'}`}>{line.account_code}</span>
                             {line.account_name}
                           </td>
                           <td className={`text-right text-xs font-semibold ${line.debit > 0 ? 'text-red-400' : isDark ? 'text-[#4a5580]' : 'text-gray-300'}`}>

@@ -141,7 +141,7 @@ export default function Salary() {
       <div className="flex gap-2 overflow-x-auto pb-1 mb-4">
         {employees.map(emp => (
           <button key={emp.id} onClick={() => setSelEmp(emp.id)}
-            className={`px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${selEmp === emp.id ? 'bg-[#7367f0] text-white' : isDark ? 'bg-[#161b2e] text-[#8897b5] border border-[#2a3250]' : 'bg-white text-gray-500 border border-gray-200'}`}>
+            className={`px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${selEmp === emp.id ? 'bg-[#e8d47a] text-white' : isDark ? 'bg-[#161b2e] text-[#8897b5] border border-[#2a3250]' : 'bg-white text-gray-500 border border-gray-200'}`}>
             {emp.name}
           </button>
         ))}
@@ -151,7 +151,7 @@ export default function Salary() {
         <>
           {/* Wage config */}
           <div className={`card border ${card} p-3 mb-4 flex items-center gap-3`}>
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#7367f0] to-[#3d5af1] flex items-center justify-center text-white text-sm font-bold">{selEmpObj.name?.[0]?.toUpperCase()}</div>
+            <div className="w-9 h-9 rounded-full bg-[#e8d47a] flex items-center justify-center text-white text-sm font-bold">{selEmpObj.name?.[0]?.toUpperCase()}</div>
             <div className="flex-1 min-w-0">
               <p className={`text-sm font-bold truncate ${txt}`}>{selEmpObj.name}</p>
               <p className={`text-[11px] ${sub}`}>Monthly wage: <span className="font-semibold">{cfg ? inr(cfg.monthly_wage) : 'not set'}</span> · ÷30</p>
@@ -168,11 +168,11 @@ export default function Salary() {
 
           {/* Salary breakdown */}
           {calc ? (
-            <div className="py-16 flex justify-center"><RefreshCw size={22} className="animate-spin text-[#7367f0]" /></div>
+            <div className="py-16 flex justify-center"><RefreshCw size={22} className="animate-spin text-[#e8d47a]" /></div>
           ) : period ? (
             <div className={`card border ${card} overflow-hidden`}>
               {/* Net hero */}
-              <div className="p-4 text-white" style={{ background: 'linear-gradient(135deg, #7367f0 0%, #4f46e5 55%, #3d5af1 100%)' }}>
+              <div className="p-4 text-white" style={{ background: '#e8d47a' }}>
                 <div className="flex items-center justify-between">
                   <span className="text-white/80 text-xs font-semibold flex items-center gap-1.5"><Wallet size={14} /> Net Payable</span>
                   {period.state === 'paid'
@@ -209,7 +209,7 @@ export default function Salary() {
 
                 <div className={`flex items-center justify-between pt-2.5 border-t ${isDark ? 'border-[#2a3250]' : 'border-gray-100'}`}>
                   <span className={`text-sm font-black ${txt}`}>Net Payable</span>
-                  <span className="text-lg font-black text-[#7367f0]">{inr(period.net_pay)}</span>
+                  <span className="text-lg font-black text-[#e8d47a]">{inr(period.net_pay)}</span>
                 </div>
 
                 {period.state !== 'paid' && (

@@ -362,7 +362,7 @@ export default function Tasks() {
 
       {/* Hero */}
       <div className="px-3 pt-3">
-        <div className="rounded-3xl p-5 text-white shadow-xl relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #7367f0 0%, #4f46e5 55%, #3d5af1 100%)' }}>
+        <div className="rounded-3xl p-5 text-white shadow-xl relative overflow-hidden" style={{ background: '#e8d47a' }}>
           <div className="absolute -right-8 -top-10 w-40 h-40 rounded-full bg-white/10" />
           <div className="relative">
             <div className="flex items-center justify-between">
@@ -389,7 +389,7 @@ export default function Tasks() {
       <div className="px-3 mt-3">
         <div className={`flex p-1 rounded-2xl ${isDark ? 'bg-[#1e2440]' : 'bg-gray-100'}`}>
           {VIEWS.map(([k, label, Icon]) => (
-            <button key={k} onClick={() => setView(k)} className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold transition-all ${view === k ? 'bg-[#7367f0] text-white shadow-md' : sub}`}>
+            <button key={k} onClick={() => setView(k)} className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold transition-all ${view === k ? 'bg-[#e8d47a] text-white shadow-md' : sub}`}>
               <Icon size={14} /> {label}
             </button>
           ))}
@@ -401,7 +401,7 @@ export default function Tasks() {
           {/* Filters + Select All */}
           <div className="px-3 mt-2 flex items-center gap-2 flex-wrap">
             {(['today', 'all'] as const).map(d => (
-              <button key={d} onClick={() => setDateFilter(d)} className={`text-xs font-bold px-3 py-1.5 rounded-full border ${dateFilter === d ? 'bg-[#7367f0] text-white border-[#7367f0]' : `${border} ${sub}`}`}>
+              <button key={d} onClick={() => setDateFilter(d)} className={`text-xs font-bold px-3 py-1.5 rounded-full border ${dateFilter === d ? 'bg-[#e8d47a] text-white border-[#e8d47a]' : `${border} ${sub}`}`}>
                 {d === 'today' ? 'Today' : 'All'}
               </button>
             ))}
@@ -417,7 +417,7 @@ export default function Tasks() {
             )}
             {allScopeIds.length > 0 && (
               <label className="ml-auto flex items-center cursor-pointer p-1.5" title={allSelected ? 'Deselect all' : 'Select all'}>
-                <input type="checkbox" className="w-4 h-4 rounded accent-[#7367f0] cursor-pointer"
+                <input type="checkbox" className="w-4 h-4 rounded accent-[#e8d47a] cursor-pointer"
                   checked={allSelected} onChange={toggleSelectAll}
                   ref={el => { if (el) el.indeterminate = someSelected; }} />
               </label>
@@ -427,7 +427,7 @@ export default function Tasks() {
           {/* Board */}
           <div className="px-3 mt-2 space-y-4">
             {loading ? (
-              <div className="py-16 flex justify-center"><RefreshCw size={22} className="animate-spin text-[#7367f0]" /></div>
+              <div className="py-16 flex justify-center"><RefreshCw size={22} className="animate-spin text-[#e8d47a]" /></div>
             ) : (
               <>
                 {/* Overdue / Carry-forward section */}
@@ -487,7 +487,7 @@ export default function Tasks() {
       <BulkDeleteBar model={taskModel || 'robifel.task'} label="task" ids={Array.from(selIds)}
         onClear={() => setSelIds(new Set())} onDeleted={() => { setSelIds(new Set()); loadTasks(); }} />
 
-      <button onClick={() => setCreateOpen(true)} className={`fixed ${selIds.size > 0 ? 'bottom-20' : 'bottom-6'} right-6 z-40 h-13 px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-2 text-white font-bold text-sm transition-all`} style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+      <button onClick={() => setCreateOpen(true)} className={`fixed ${selIds.size > 0 ? 'bottom-20' : 'bottom-6'} right-6 z-40 h-13 px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-2 text-white font-bold text-sm transition-all`} style={{ background: '#e8d47a' }}>
         <Plus size={17} /> New Task
       </button>
 
@@ -536,7 +536,7 @@ const TaskCard = memo(function TaskCard({ t, isDark, isManager, busy, selected, 
     <div className={`relative flex gap-2.5 p-3 rounded-2xl border ${isOverdue ? 'border-rose-500/40' : border} ${cardBg} ${done ? 'opacity-70' : ''} overflow-hidden`}>
       <div className={`absolute left-0 top-0 bottom-0 w-1 ${isOverdue ? 'bg-rose-500' : prio.bar}`} />
       <button onClick={() => onToggle(t)} disabled={busy} className="flex-shrink-0 mt-0.5">
-        {busy ? <RefreshCw size={20} className="animate-spin text-[#7367f0]" /> : done
+        {busy ? <RefreshCw size={20} className="animate-spin text-[#e8d47a]" /> : done
           ? <CheckCircle2 size={22} className="text-emerald-500" />
           : <Circle size={22} className={isOverdue ? 'text-rose-400' : sub} />}
       </button>
@@ -566,7 +566,7 @@ const TaskCard = memo(function TaskCard({ t, isDark, isManager, busy, selected, 
           <input type="checkbox" className="rounded" checked={!!selected} onChange={() => onToggleSelect(t)} title="Select" />
         )}
         {!done && t.state === 'todo' && <button onClick={() => onStart(t)} title="Start" className={`p-1.5 rounded-lg ${isDark ? 'hover:bg-white/5' : 'hover:bg-gray-100'} text-amber-400`}><Play size={13} /></button>}
-        <button onClick={() => onEdit(t)} title="Edit" className={`p-1.5 rounded-lg ${isDark ? 'hover:bg-white/5' : 'hover:bg-gray-100'} text-[#7367f0]`}><Pencil size={13} /></button>
+        <button onClick={() => onEdit(t)} title="Edit" className={`p-1.5 rounded-lg ${isDark ? 'hover:bg-white/5' : 'hover:bg-gray-100'} text-[#e8d47a]`}><Pencil size={13} /></button>
         {isManager && <button onClick={() => onDelete(t)} title="Delete" className={`p-1.5 rounded-lg ${isDark ? 'hover:bg-white/5' : 'hover:bg-gray-100'} text-rose-400`}><Trash2 size={13} /></button>}
       </div>
     </div>
@@ -598,17 +598,17 @@ const Leaderboard = memo(function Leaderboard({ leaders, behind, isDark, meUid }
                   <Medal size={20} className={medals[rank]} />
                   <div className={`w-9 h-9 rounded-full bg-gradient-to-br ${AVATAR_GRADIENTS[l.uid % AVATAR_GRADIENTS.length]} flex items-center justify-center my-1`}><span className="text-white text-[11px] font-black">{initials(l.name)}</span></div>
                   <p className={`text-[11px] font-bold truncate w-full text-center ${txt}`}>{l.name.split(' ')[0]}</p>
-                  <p className="text-[11px] font-black text-[#7367f0]">{l.points} pts</p>
+                  <p className="text-[11px] font-black text-[#e8d47a]">{l.points} pts</p>
                 </div>
               );
             })}
           </div>
           {leaders.slice(3).map((l, i) => (
-            <div key={l.uid} className={`flex items-center gap-3 p-3 rounded-2xl border ${border} ${cardBg} ${l.uid === meUid ? 'ring-2 ring-[#7367f0]/50' : ''}`}>
+            <div key={l.uid} className={`flex items-center gap-3 p-3 rounded-2xl border ${border} ${cardBg} ${l.uid === meUid ? 'ring-2 ring-[#e8d47a]/50' : ''}`}>
               <span className={`w-6 text-center font-black text-sm ${sub}`}>{i + 4}</span>
               <div className={`w-9 h-9 rounded-full bg-gradient-to-br ${AVATAR_GRADIENTS[l.uid % AVATAR_GRADIENTS.length]} flex items-center justify-center`}><span className="text-white text-[11px] font-black">{initials(l.name)}</span></div>
               <div className="flex-1 min-w-0"><p className={`font-bold text-sm truncate ${txt}`}>{l.name}</p><p className={`text-[11px] ${sub}`}>{l.done} tasks completed</p></div>
-              <span className="font-black text-sm text-[#7367f0]">{l.points} pts</span>
+              <span className="font-black text-sm text-[#e8d47a]">{l.points} pts</span>
             </div>
           ))}
         </>
@@ -655,7 +655,7 @@ const MonthlyReport = memo(function MonthlyReport({ leaders, month, isDark, meUi
         <button onClick={onPrev} className={`p-2 rounded-xl ${isDark ? 'hover:bg-white/5' : 'hover:bg-gray-100'} ${sub}`}><ChevronLeft size={18} /></button>
         <div className="text-center">
           <p className={`font-black text-base ${txt}`}>{fmtMonth(month)}</p>
-          {isCurrentMonth(month) && <p className="text-[10px] text-[#7367f0] font-bold">Current Month</p>}
+          {isCurrentMonth(month) && <p className="text-[10px] text-[#e8d47a] font-bold">Current Month</p>}
         </div>
         <button onClick={onNext} disabled={isCurrentMonth(month)} className={`p-2 rounded-xl ${isDark ? 'hover:bg-white/5' : 'hover:bg-gray-100'} ${sub} disabled:opacity-30`}><ChevronRight size={18} /></button>
       </div>
@@ -669,7 +669,7 @@ const MonthlyReport = memo(function MonthlyReport({ leaders, month, isDark, meUi
           </div>
           <div className={`rounded-2xl p-3 text-center border ${border} ${cardBg}`}>
             <p className={`text-[10px] font-bold ${sub}`}>Total Points</p>
-            <p className={`text-sm font-black mt-0.5 text-[#7367f0]`}>{leaders.reduce((s, l) => s + l.points, 0)}</p>
+            <p className={`text-sm font-black mt-0.5 text-[#e8d47a]`}>{leaders.reduce((s, l) => s + l.points, 0)}</p>
           </div>
           <div className={`rounded-2xl p-3 text-center border ${border} ${cardBg}`}>
             <p className={`text-[10px] font-bold ${sub}`}>Tasks Done</p>
@@ -688,19 +688,19 @@ const MonthlyReport = memo(function MonthlyReport({ leaders, month, isDark, meUi
           </div>
           <div className="divide-y divide-[#2a3250]/50">
             {leaders.map((l, i) => (
-              <div key={l.uid} className={`px-4 py-3 ${l.uid === meUid ? 'bg-[#7367f0]/5' : ''}`}>
+              <div key={l.uid} className={`px-4 py-3 ${l.uid === meUid ? 'bg-[#e8d47a]/5' : ''}`}>
                 <div className="flex items-center gap-3 mb-2">
                   <span className={`text-xs font-black w-5 text-center ${i === 0 ? 'text-amber-400' : sub}`}>{i + 1}</span>
                   <div className={`w-7 h-7 rounded-full bg-gradient-to-br ${AVATAR_GRADIENTS[l.uid % AVATAR_GRADIENTS.length]} flex items-center justify-center`}><span className="text-white text-[9px] font-black">{initials(l.name)}</span></div>
                   <div className="flex-1 min-w-0"><p className={`text-sm font-bold truncate ${txt}`}>{l.name}</p></div>
                   <div className="text-right">
-                    <p className="text-sm font-black text-[#7367f0]">{l.points} pts</p>
+                    <p className="text-sm font-black text-[#e8d47a]">{l.points} pts</p>
                     <p className={`text-[10px] ${sub}`}>{l.done} tasks</p>
                   </div>
                 </div>
                 <div className="ml-8">
                   <div className={`h-1.5 rounded-full ${isDark ? 'bg-[#2a3250]' : 'bg-gray-100'} overflow-hidden`}>
-                    <div className="h-full rounded-full bg-gradient-to-r from-[#7367f0] to-[#3d5af1] transition-all" style={{ width: `${(l.points / maxPts) * 100}%` }} />
+                    <div className="h-full rounded-full bg-[#e8d47a] transition-all" style={{ width: `${(l.points / maxPts) * 100}%` }} />
                   </div>
                 </div>
               </div>
@@ -763,11 +763,11 @@ function CreateTask({ isDark, canAssign, users, meUid, taskModel, onClose, onSav
           <div><label className={lbl}>Details</label><textarea rows={2} value={f.description || ''} onChange={e => setF(p => ({ ...p, description: e.target.value }))} className={`${field} resize-none`} /></div>
           {canAssign && (
             <div>
-              <label className={lbl}>Assign To {assigneeIds.length > 1 && <span className="text-[#7367f0]">({assigneeIds.length} selected)</span>}</label>
+              <label className={lbl}>Assign To {assigneeIds.length > 1 && <span className="text-[#e8d47a]">({assigneeIds.length} selected)</span>}</label>
               <div className={`rounded-xl border ${isDark ? 'border-[#2a3250] bg-[#12172a]' : 'border-gray-200 bg-gray-50'} max-h-36 overflow-y-auto`}>
                 {users.map(u => (
                   <label key={u.id} className={`flex items-center gap-2.5 px-3 py-2 cursor-pointer ${isDark ? 'hover:bg-white/5' : 'hover:bg-gray-100'}`}>
-                    <input type="checkbox" checked={assigneeIds.includes(u.id)} onChange={() => toggleAssignee(u.id)} className="accent-[#7367f0]" />
+                    <input type="checkbox" checked={assigneeIds.includes(u.id)} onChange={() => toggleAssignee(u.id)} className="accent-[#e8d47a]" />
                     <span className={`text-sm ${isDark ? 'text-white' : 'text-gray-800'}`}>{u.name}{u.id === meUid ? ' (me)' : ''}</span>
                   </label>
                 ))}
@@ -799,7 +799,7 @@ function CreateTask({ isDark, canAssign, users, meUid, taskModel, onClose, onSav
           </div>
         </div>
         <div className={`p-4 border-t ${border}`}>
-          <button onClick={save} disabled={saving || !f.name?.trim()} className="w-full py-3 rounded-2xl text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50" style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+          <button onClick={save} disabled={saving || !f.name?.trim()} className="w-full py-3 rounded-2xl text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50" style={{ background: '#e8d47a' }}>
             {saving ? <RefreshCw size={16} className="animate-spin" /> : <Plus size={16} />}
             Create Task
           </button>
@@ -868,11 +868,11 @@ function EditTask({ isDark, canAssign, users, task, taskModel, onClose, onSaved,
           <div><label className={lbl}>Details</label><textarea rows={2} value={f.description} onChange={e => setF(p => ({ ...p, description: e.target.value }))} className={`${field} resize-none`} /></div>
           {canAssign && (
             <div>
-              <label className={lbl}>Assign To {assigneeIds.length > 1 && <span className="text-[#7367f0]">({assigneeIds.length} selected)</span>}</label>
+              <label className={lbl}>Assign To {assigneeIds.length > 1 && <span className="text-[#e8d47a]">({assigneeIds.length} selected)</span>}</label>
               <div className={`rounded-xl border ${isDark ? 'border-[#2a3250] bg-[#12172a]' : 'border-gray-200 bg-gray-50'} max-h-36 overflow-y-auto`}>
                 {users.map(u => (
                   <label key={u.id} className={`flex items-center gap-2.5 px-3 py-2 cursor-pointer ${isDark ? 'hover:bg-white/5' : 'hover:bg-gray-100'}`}>
-                    <input type="checkbox" checked={assigneeIds.includes(u.id)} onChange={() => toggleAssignee(u.id)} className="accent-[#7367f0]" />
+                    <input type="checkbox" checked={assigneeIds.includes(u.id)} onChange={() => toggleAssignee(u.id)} className="accent-[#e8d47a]" />
                     <span className={`text-sm ${isDark ? 'text-white' : 'text-gray-800'}`}>{u.name}</span>
                   </label>
                 ))}
@@ -904,7 +904,7 @@ function EditTask({ isDark, canAssign, users, task, taskModel, onClose, onSaved,
           </div>
         </div>
         <div className={`p-4 border-t ${border}`}>
-          <button onClick={save} disabled={saving || !f.name?.trim()} className="w-full py-3 rounded-2xl text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50" style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+          <button onClick={save} disabled={saving || !f.name?.trim()} className="w-full py-3 rounded-2xl text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50" style={{ background: '#e8d47a' }}>
             {saving ? <RefreshCw size={16} className="animate-spin" /> : <Pencil size={16} />}
             Save Changes
           </button>

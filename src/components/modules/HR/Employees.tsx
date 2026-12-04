@@ -379,8 +379,8 @@ export default function Employees() {
           <option value='suspended'>Suspended</option>
         </select>
         <div className='flex gap-1 items-center'>
-          <button onClick={() => setViewMode('card')} title='Card view' className={`p-2 rounded-lg transition-colors ${viewMode === 'card' ? 'bg-[#7367f0] text-white' : isDark ? 'text-[#5a6a8a] hover:text-white hover:bg-white/5' : 'text-gray-400 hover:bg-gray-100'}`}><LayoutGrid size={14} /></button>
-          <button onClick={() => setViewMode('table')} title='Table view' className={`p-2 rounded-lg transition-colors ${viewMode === 'table' ? 'bg-[#7367f0] text-white' : isDark ? 'text-[#5a6a8a] hover:text-white hover:bg-white/5' : 'text-gray-400 hover:bg-gray-100'}`}><List size={14} /></button>
+          <button onClick={() => setViewMode('card')} title='Card view' className={`p-2 rounded-lg transition-colors ${viewMode === 'card' ? 'bg-[#e8d47a] text-white' : isDark ? 'text-[#5a6a8a] hover:text-white hover:bg-white/5' : 'text-gray-400 hover:bg-gray-100'}`}><LayoutGrid size={14} /></button>
+          <button onClick={() => setViewMode('table')} title='Table view' className={`p-2 rounded-lg transition-colors ${viewMode === 'table' ? 'bg-[#e8d47a] text-white' : isDark ? 'text-[#5a6a8a] hover:text-white hover:bg-white/5' : 'text-gray-400 hover:bg-gray-100'}`}><List size={14} /></button>
         </div>
       </div>
 
@@ -388,7 +388,7 @@ export default function Employees() {
       {viewMode === 'card' && (
         <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'>
           {filtered.map(emp => (
-            <div key={emp.id} className={`card p-5 space-y-4 ${gc} hover:border-[#7367f0]/40 transition-colors`}>
+            <div key={emp.id} className={`card p-5 space-y-4 ${gc} hover:border-[#e8d47a]/40 transition-colors`}>
               <div className='flex items-start justify-between'>
                 <div className='flex items-center gap-3'>
                   <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-white font-black text-sm bg-gradient-to-br ${DEPT_GRADIENTS[emp.department] || 'from-violet-500 to-indigo-600'}`}>
@@ -426,7 +426,7 @@ export default function Employees() {
                   <Eye size={10} /> View Profile
                 </button>
                 <button onClick={() => openEdit(emp)} title='Edit employee'
-                  className='text-[10px] px-2.5 py-1.5 rounded-lg flex items-center justify-center border border-[#7367f0]/30 text-[#7367f0] hover:bg-[#7367f0]/10'>
+                  className='text-[10px] px-2.5 py-1.5 rounded-lg flex items-center justify-center border border-[#e8d47a]/30 text-[#e8d47a] hover:bg-[#e8d47a]/10'>
                   <Pencil size={11} />
                 </button>
                 <button onClick={() => handleDelete(emp)} disabled={deletingId === emp.id} title='Delete employee'
@@ -447,7 +447,7 @@ export default function Employees() {
         <div className='card overflow-hidden'>
           {loading ? (
             <div className='h-40 flex items-center justify-center gap-3'>
-              <RefreshCw size={18} className='animate-spin text-[#7367f0]' />
+              <RefreshCw size={18} className='animate-spin text-[#e8d47a]' />
               <span className={`text-sm ${ts}`}>Loading employees...</span>
             </div>
           ) : (
@@ -469,7 +469,7 @@ export default function Employees() {
                 <tbody>
                   {filtered.map(emp => (
                     <tr key={emp.id}>
-                      <td><span className='font-mono text-xs font-semibold text-[#7367f0]'>{emp.employee_number}</span></td>
+                      <td><span className='font-mono text-xs font-semibold text-[#e8d47a]'>{emp.employee_number}</span></td>
                       <td>
                         <div className='flex items-center gap-2'>
                           <div className={`w-7 h-7 rounded-lg flex items-center justify-center text-white text-[10px] font-bold bg-gradient-to-br ${DEPT_GRADIENTS[emp.department] || 'from-violet-500 to-indigo-600'}`}>
@@ -491,7 +491,7 @@ export default function Employees() {
                       <td>
                         <div className='flex items-center justify-center gap-1'>
                           <button onClick={() => setDrawerEmp(emp)} title='View profile' className={`p-1.5 rounded-lg transition-colors ${isDark ? 'hover:bg-white/5 text-[#5a6a8a] hover:text-white' : 'hover:bg-gray-100 text-gray-400 hover:text-gray-700'}`}><Eye size={13} /></button>
-                          <button onClick={() => openEdit(emp)} title='Edit employee' className='p-1.5 rounded-lg transition-colors text-[#7367f0] hover:bg-[#7367f0]/10'><Pencil size={13} /></button>
+                          <button onClick={() => openEdit(emp)} title='Edit employee' className='p-1.5 rounded-lg transition-colors text-[#e8d47a] hover:bg-[#e8d47a]/10'><Pencil size={13} /></button>
                           <button onClick={() => handleDelete(emp)} disabled={deletingId === emp.id} title='Delete employee' className='p-1.5 rounded-lg transition-colors text-rose-400 hover:bg-rose-500/10 disabled:opacity-40'>
                             {deletingId === emp.id ? <RefreshCw size={13} className='animate-spin' /> : <Trash2 size={13} />}
                           </button>
@@ -517,7 +517,7 @@ export default function Employees() {
             <div className='flex items-center justify-between'>
               <h2 className={`font-black text-sm ${th}`}>Employee Profile</h2>
               <div className='flex items-center gap-1.5'>
-                <button onClick={() => openEdit(drawerEmp)} title='Edit employee' className={`p-1.5 rounded-lg text-[#7367f0] hover:bg-[#7367f0]/10`}><Pencil size={15} /></button>
+                <button onClick={() => openEdit(drawerEmp)} title='Edit employee' className={`p-1.5 rounded-lg text-[#e8d47a] hover:bg-[#e8d47a]/10`}><Pencil size={15} /></button>
                 <button onClick={() => setDrawerEmp(null)} className={`p-1.5 rounded-lg ${isDark ? 'hover:bg-white/5 text-[#5a6a8a] hover:text-white' : 'hover:bg-gray-100 text-gray-400'}`}><X size={16} /></button>
               </div>
             </div>
@@ -630,7 +630,7 @@ export default function Employees() {
                   <label className='flex items-center gap-2.5 cursor-pointer'>
                     <input type='checkbox' checked={acct.createLogin} onChange={e => setAcct(a => ({ ...a, createLogin: e.target.checked }))}
                       className='w-4 h-4 rounded text-brand-violet' />
-                    <span className={`text-xs font-bold flex items-center gap-1.5 ${th}`}><ShieldCheck size={13} className='text-[#7367f0]' /> Also create a login account for this employee</span>
+                    <span className={`text-xs font-bold flex items-center gap-1.5 ${th}`}><ShieldCheck size={13} className='text-[#e8d47a]' /> Also create a login account for this employee</span>
                   </label>
 
                   {acct.createLogin && (
@@ -652,7 +652,7 @@ export default function Employees() {
                           {(['employee', 'admin'] as const).map(r => (
                             <button key={r} type='button' onClick={() => setAcct(a => ({ ...a, role: r }))}
                               className={`py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all text-left ${acct.role === r
-                                ? r === 'admin' ? 'border-rose-500/50 bg-rose-500/10 text-rose-400' : 'border-[#7367f0]/50 bg-[#7367f0]/10 text-[#7367f0]'
+                                ? r === 'admin' ? 'border-rose-500/50 bg-rose-500/10 text-rose-400' : 'border-[#e8d47a]/50 bg-[#e8d47a]/10 text-[#e8d47a]'
                                 : isDark ? 'border-[#2a3250] text-[#5a6a8a] hover:border-[#3a4260]' : 'border-gray-200 text-gray-400 hover:border-gray-300'}`}>
                               <div className='font-bold capitalize'>{r === 'employee' ? 'Employee' : 'Admin'}</div>
                               <div className={`text-[10px] mt-0.5 font-normal ${acct.role === r ? '' : ts}`}>
@@ -703,7 +703,7 @@ export default function Employees() {
                     </div>
                   ))}
                   <button onClick={() => copyToClipboard(`Portal URL: https://bizopease.robifel.in\nEmail: ${acctResult.login}\nPassword: ${acctResult.password}`, 'all')}
-                    className={`w-full mt-1 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${copied === 'all' ? 'bg-green-500/15 text-green-400' : isDark ? 'bg-white/5 hover:bg-white/10 text-[#7367f0]' : 'bg-gray-100 hover:bg-gray-200 text-[#7367f0]'}`}>
+                    className={`w-full mt-1 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${copied === 'all' ? 'bg-green-500/15 text-green-400' : isDark ? 'bg-white/5 hover:bg-white/10 text-[#e8d47a]' : 'bg-gray-100 hover:bg-gray-200 text-[#e8d47a]'}`}>
                     {copied === 'all' ? <><Check size={12} /> Copied!</> : <><Copy size={12} /> Copy All Credentials</>}
                   </button>
                 </div>

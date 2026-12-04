@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Clock, Lock, MapPin, RefreshCw, AlertCircle, LogOut, CalendarOff, CheckCircle2, Nfc, QrCode } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { clearAuth } from '../config/tenant';
 import { searchRead, odooCall } from '../services/odoo';
 import { applyScreenSecurity, getPosition, captureSelfie, nfcStatus, scanNfc, scanQr, isNative, checkLocationEnabled, LocationStatus } from '../services/native';
 
@@ -21,9 +22,23 @@ const todayStr = () => { const d = istNow(); return `${d.getFullYear()}-${pad(d.
 // JS getDay() (Sun=0..Sat=6) -> Python weekday (Mon=0..Sun=6) — in IST.
 const pyWeekday = () => (istNow().getDay() + 6) % 7;
 
+// Every lock screen offers a way out, so an employee is never stuck on a screen they can't leave.
+function SignOutButton() {
+  const { logout } = useAuth();
+  const [busy, setBusy] = useState(false);
+  return (
+    <button
+      onClick={async () => { setBusy(true); try { await logout(); } finally { clearAuth(); window.location.href = '/login'; } }}
+      disabled={busy}
+      className="mt-4 w-full py-2.5 rounded-xl border border-[#2a3250] text-[#8897b5] hover:text-white hover:bg-[#1e2440] text-sm font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-60">
+      <LogOut size={15} /> {busy ? 'Signing out…' : 'Sign out'}
+    </button>
+  );
+}
+
 const Shell = ({ children }: { children: ReactNode }) => (
   <div className="min-h-screen flex items-center justify-center p-6" style={{ background: '#0f1422' }}>
-    <div className="max-w-sm w-full text-center rounded-3xl p-8 border border-[#2a3250] bg-[#161b2e]">{children}</div>
+    <div className="max-w-sm w-full text-center rounded-3xl p-8 border border-[#2a3250] bg-[#161b2e]">{children}<SignOutButton /></div>
   </div>
 );
 
@@ -46,6 +61,7 @@ export default function WorkHoursGate({ children }: { children: ReactNode }) {
   const [confirmOut, setConfirmOut] = useState(false);
   const [nfcDevice, setNfcDevice] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const [loadErrorMsg, setLoadErrorMsg] = useState('');
   const [gpsStatus, setGpsStatus] = useState<LocationStatus | null>(null);
   const [, force] = useState(0);
 
@@ -95,8 +111,10 @@ export default function WorkHoursGate({ children }: { children: ReactNode }) {
         });
         setDay(dd?.[0] || null);
       }
-    } catch {
-      // Fail CLOSED for employees: if we can't verify access, deny it (show retry).
+    } catch (e: any) {
+      // Fail CLOSED for employees: if we can't verify access, deny it (show retry + the reason).
+      console.error('[WorkHoursGate] access check failed', e);
+      setLoadErrorMsg(e?.data?.message || e?.message || '');
       setLoadError(true);
       setSettings(null);
     } finally { setReady(true); }
@@ -213,7 +231,7 @@ export default function WorkHoursGate({ children }: { children: ReactNode }) {
 
   // Admins and any non-employee user pass straight through.
   if (isAdmin) return <>{children}</>;
-  if (!ready) return <Shell><RefreshCw size={26} className="mx-auto animate-spin text-[#7367f0]" /></Shell>;
+  if (!ready) return <Shell><RefreshCw size={26} className="mx-auto animate-spin text-[#e8d47a]" /></Shell>;
 
   // Fail CLOSED: if access couldn't be verified, deny + offer retry (don't grant the app).
   if (loadError) {
@@ -222,7 +240,8 @@ export default function WorkHoursGate({ children }: { children: ReactNode }) {
         <div className="w-16 h-16 mx-auto rounded-2xl bg-rose-500/15 flex items-center justify-center mb-4"><AlertCircle size={28} className="text-rose-400" /></div>
         <h2 className="text-white font-black text-lg">Couldn't Verify Access</h2>
         <p className="text-[#8897b5] text-sm mt-2">We couldn't confirm your attendance status. Check your connection and retry.</p>
-        <button onClick={() => loadState()} className="mt-5 w-full py-3 rounded-xl bg-[#7367f0] hover:bg-[#5e54d4] text-white font-bold flex items-center justify-center gap-2"><RefreshCw size={16} /> Retry</button>
+        {loadErrorMsg && <p className="mt-3 text-[11px] text-rose-300/80 bg-rose-500/10 rounded-lg px-3 py-2 break-words">{loadErrorMsg}</p>}
+        <button onClick={() => loadState()} className="mt-5 w-full py-3 rounded-xl bg-[#e8d47a] hover:bg-[#cdb54f] text-white font-bold flex items-center justify-center gap-2"><RefreshCw size={16} /> Retry</button>
       </Shell>
     );
   }
@@ -240,7 +259,7 @@ export default function WorkHoursGate({ children }: { children: ReactNode }) {
         </p>
         <p className="text-[#5a6a8a] text-[11px] mt-3">The app will unlock automatically once GPS is on.</p>
         <button onClick={() => verifyGps().then(st => { if (st === 'ok') loadState(); })}
-          className="mt-5 w-full py-3 rounded-xl bg-[#7367f0] hover:bg-[#5e54d4] text-white font-bold flex items-center justify-center gap-2">
+          className="mt-5 w-full py-3 rounded-xl bg-[#e8d47a] hover:bg-[#cdb54f] text-white font-bold flex items-center justify-center gap-2">
           <RefreshCw size={16} /> Retry
         </button>
       </Shell>
@@ -254,7 +273,7 @@ export default function WorkHoursGate({ children }: { children: ReactNode }) {
   if (settings.weekly_off && pyWeekday() === Number(settings.weekly_off)) {
     return (
       <Shell>
-        <div className="w-16 h-16 mx-auto rounded-2xl bg-[#7367f0]/15 flex items-center justify-center mb-4"><CalendarOff size={28} className="text-[#7367f0]" /></div>
+        <div className="w-16 h-16 mx-auto rounded-2xl bg-[#e8d47a]/15 flex items-center justify-center mb-4"><CalendarOff size={28} className="text-[#e8d47a]" /></div>
         <h2 className="text-white font-black text-lg">Weekly Off</h2>
         <p className="text-[#8897b5] text-sm mt-2">Today is your weekly off. The app is locked — enjoy your day!</p>
       </Shell>
@@ -268,10 +287,10 @@ export default function WorkHoursGate({ children }: { children: ReactNode }) {
     if (!within) {
       return (
         <Shell>
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-[#7367f0]/15 flex items-center justify-center mb-4"><Lock size={28} className="text-[#7367f0]" /></div>
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-[#e8d47a]/15 flex items-center justify-center mb-4"><Lock size={28} className="text-[#e8d47a]" /></div>
           <h2 className="text-white font-black text-lg">Outside Work Hours</h2>
           <p className="text-[#8897b5] text-sm mt-2">Your account is active only between</p>
-          <div className="flex items-center justify-center gap-2 mt-3 text-white font-bold"><Clock size={16} className="text-[#7367f0]" />{fmt(settings.work_start)} — {fmt(settings.work_end)}</div>
+          <div className="flex items-center justify-center gap-2 mt-3 text-white font-bold"><Clock size={16} className="text-[#e8d47a]" />{fmt(settings.work_start)} — {fmt(settings.work_end)}</div>
           <p className="text-[#5a6a8a] text-xs mt-4">Please come back during work hours.</p>
         </Shell>
       );
@@ -305,7 +324,7 @@ export default function WorkHoursGate({ children }: { children: ReactNode }) {
         </p>
         {err && <div className="mt-3 text-[12px] text-rose-400 bg-rose-500/10 rounded-lg px-3 py-2 flex items-center gap-1.5"><AlertCircle size={13} /> {err}</div>}
         <button onClick={() => punch('in')} disabled={punching}
-          className="mt-5 w-full py-3 rounded-xl bg-[#7367f0] hover:bg-[#5e54d4] text-white font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-60">
+          className="mt-5 w-full py-3 rounded-xl bg-[#e8d47a] hover:bg-[#cdb54f] text-white font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-60">
           {punching ? <RefreshCw size={16} className="animate-spin" /> : qrActive ? <QrCode size={16} /> : nfcActive ? <Nfc size={16} /> : <MapPin size={16} />}
           {punching ? (qrActive ? 'Scanning QR…' : nfcActive ? 'Hold tag to phone…' : 'Capturing…') : (qrActive ? 'Scan QR to Check In' : nfcActive ? 'Scan Tag to Check In' : 'Check In Now')}
         </button>

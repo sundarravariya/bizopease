@@ -262,7 +262,7 @@ export default function DailyOrderScanner() {
               onClick={() => setTab(t.key)}
               className={`text-xs px-3.5 py-1.5 rounded-lg font-semibold transition-all flex items-center gap-1.5 border ${
                 tab === t.key
-                  ? 'bg-[#7367f0] text-white border-[#7367f0]'
+                  ? 'bg-[#e8d47a] text-white border-[#e8d47a]'
                   : isDark ? 'border-[#2a3250] text-[#5a6a8a] hover:text-white' : 'border-gray-200 text-gray-500 hover:text-gray-900'
               }`}
             >
@@ -308,7 +308,7 @@ export default function DailyOrderScanner() {
       {/* Table */}
       {loading ? (
         <div className='flex items-center justify-center py-24'>
-          <RefreshCw size={32} className='animate-spin text-[#7367f0]' />
+          <RefreshCw size={32} className='animate-spin text-[#e8d47a]' />
         </div>
       ) : filtered.length === 0 ? (
         <div className='flex flex-col items-center justify-center py-20 gap-3'>
@@ -344,7 +344,7 @@ export default function DailyOrderScanner() {
                 {filtered.map(order => (
                   <tr
                     key={order.id}
-                    className={`transition-colors ${rowHover} ${order.selected ? 'bg-[#7367f0]/5' : ''}`}
+                    className={`transition-colors ${rowHover} ${order.selected ? 'bg-[#e8d47a]/5' : ''}`}
                   >
                     <td className='py-3 px-4'>
                       <input

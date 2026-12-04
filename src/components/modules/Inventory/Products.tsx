@@ -333,7 +333,7 @@ export default function Products() {
           const o = opts.find(x => x.id === id);
           if (!o) return null;
           return (
-            <span key={id} className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#7367f0]/15 text-[#7367f0] border border-[#7367f0]/30">
+            <span key={id} className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#e8d47a]/15 text-[#e8d47a] border border-[#e8d47a]/30">
               {o.name}
               <button type="button" onClick={() => onChange(selected.filter(s => s !== id))}><X size={9} /></button>
             </span>
@@ -361,7 +361,7 @@ export default function Products() {
         <div className={`flex gap-1 px-5 pt-3 border-b overflow-x-auto ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
           {tabs.map(t => (
             <button key={t.key} type="button" onClick={() => setTab(t.key)}
-              className={`px-3 py-2 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${tab === t.key ? 'border-[#7367f0] text-[#7367f0]' : `border-transparent ${st}`}`}>
+              className={`px-3 py-2 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${tab === t.key ? 'border-[#e8d47a] text-[#e8d47a]' : `border-transparent ${st}`}`}>
               {t.label}
             </button>
           ))}
@@ -377,11 +377,11 @@ export default function Products() {
                 </div>
                 <div className={`col-span-2 flex flex-wrap gap-6 p-3 rounded-xl ${isDark ? 'bg-[#1e2440]' : 'bg-gray-50'}`}>
                   <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" checked={f.sale_ok} onChange={e => setF(p => ({ ...p, sale_ok: e.target.checked }))} className="accent-[#7367f0]" />
+                    <input type="checkbox" checked={f.sale_ok} onChange={e => setF(p => ({ ...p, sale_ok: e.target.checked }))} className="accent-[#e8d47a]" />
                     <span className={`text-xs font-semibold ${pt}`}>Sales</span>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" checked={f.purchase_ok} onChange={e => setF(p => ({ ...p, purchase_ok: e.target.checked }))} className="accent-[#7367f0]" />
+                    <input type="checkbox" checked={f.purchase_ok} onChange={e => setF(p => ({ ...p, purchase_ok: e.target.checked }))} className="accent-[#e8d47a]" />
                     <span className={`text-xs font-semibold ${pt}`}>Purchase</span>
                   </label>
                 </div>
@@ -400,7 +400,7 @@ export default function Products() {
                 {f.type === 'consu' && (
                   <div className="col-span-2">
                     <label className="flex items-center gap-2 cursor-pointer">
-                      <input type="checkbox" checked={f.is_storable} onChange={e => setF(p => ({ ...p, is_storable: e.target.checked }))} className="accent-[#7367f0]" />
+                      <input type="checkbox" checked={f.is_storable} onChange={e => setF(p => ({ ...p, is_storable: e.target.checked }))} className="accent-[#e8d47a]" />
                       <span className={`text-xs font-semibold ${pt}`}>Track Inventory (storable)</span>
                     </label>
                   </div>
@@ -461,7 +461,7 @@ export default function Products() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className={lbl}>Additional Barcodes (sr.multi.barcode)</label>
-                <button type="button" onClick={() => setF(p => ({ ...p, barcodes: [...p.barcodes, { name: '' }] }))} className="text-xs text-[#7367f0] font-semibold flex items-center gap-1 hover:underline">
+                <button type="button" onClick={() => setF(p => ({ ...p, barcodes: [...p.barcodes, { name: '' }] }))} className="text-xs text-[#e8d47a] font-semibold flex items-center gap-1 hover:underline">
                   <Plus size={11} /> Add a line
                 </button>
               </div>
@@ -479,7 +479,7 @@ export default function Products() {
           {tab === 'ecommerce' && (
             <div className="space-y-4">
               <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" checked={f.is_published} onChange={e => setF(p => ({ ...p, is_published: e.target.checked }))} className="accent-[#7367f0]" />
+                <input type="checkbox" checked={f.is_published} onChange={e => setF(p => ({ ...p, is_published: e.target.checked }))} className="accent-[#e8d47a]" />
                 <span className={`text-xs font-semibold ${pt}`}>Published on Website</span>
               </label>
               <div>
@@ -498,7 +498,7 @@ export default function Products() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className={lbl}>Quantity Price Brackets (product.quantity.price)</label>
-                <button type="button" onClick={() => setF(p => ({ ...p, qty_prices: [...p.qty_prices, { qty_from: 0, qty_to: 0, price: 0 }] }))} className="text-xs text-[#7367f0] font-semibold flex items-center gap-1 hover:underline">
+                <button type="button" onClick={() => setF(p => ({ ...p, qty_prices: [...p.qty_prices, { qty_from: 0, qty_to: 0, price: 0 }] }))} className="text-xs text-[#e8d47a] font-semibold flex items-center gap-1 hover:underline">
                   <Plus size={11} /> Add a line
                 </button>
               </div>
@@ -551,7 +551,7 @@ export default function Products() {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: 'Total', value: filtered.length, icon: Package, color: 'text-[#7367f0]', bg: 'bg-[#7367f0]/10' },
+          { label: 'Total', value: filtered.length, icon: Package, color: 'text-[#e8d47a]', bg: 'bg-[#e8d47a]/10' },
           { label: 'In Stock', value: filtered.filter(p => p.qty_available > 0).length, icon: CheckCircle2, color: 'text-green-400', bg: 'bg-green-500/10' },
           { label: 'Low Stock', value: lowStock, icon: AlertTriangle, color: 'text-amber-400', bg: 'bg-amber-500/10' },
           { label: 'Out of Stock', value: outOfStock, icon: TrendingDown, color: 'text-red-400', bg: 'bg-red-500/10' },
@@ -579,14 +579,14 @@ export default function Products() {
         </select>
         <div className={`flex rounded-xl border p-1 ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
           {(['table', 'grid'] as const).map(v => (
-            <button key={v} onClick={() => setView(v)} className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all capitalize ${view === v ? 'bg-[#7367f0] text-white' : st}`}>{v}</button>
+            <button key={v} onClick={() => setView(v)} className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all capitalize ${view === v ? 'bg-[#e8d47a] text-white' : st}`}>{v}</button>
           ))}
         </div>
       </div>
 
       {loading ? (
         <div className="card h-48 flex items-center justify-center gap-3">
-          <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+          <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
         </div>
       ) : view === 'table' ? (
         <div className="card overflow-hidden">
@@ -603,11 +603,11 @@ export default function Products() {
               </thead>
               <tbody>
                 {filtered.map(product => (
-                  <tr key={product.id} className={selIds.has(product.id) ? (isDark ? 'bg-[#7367f0]/5' : 'bg-violet-50') : ''}>
+                  <tr key={product.id} className={selIds.has(product.id) ? (isDark ? 'bg-[#e8d47a]/5' : 'bg-violet-50') : ''}>
                     {isAdmin && <td><input type="checkbox" className="rounded" checked={selIds.has(product.id)} onChange={() => setSelIds(prev => { const n = new Set(prev); n.has(product.id) ? n.delete(product.id) : n.add(product.id); return n; })} /></td>}
                     <td className={`font-semibold text-xs max-w-[240px] ${pt}`}>
                       <div className="truncate">{product.name}</div>
-                      {product.default_code && <div className="font-mono text-[10px] text-[#7367f0]">{product.default_code}</div>}
+                      {product.default_code && <div className="font-mono text-[10px] text-[#e8d47a]">{product.default_code}</div>}
                     </td>
                     <td className={`text-right text-xs ${st}`}>Rs.{(product.standard_price || 0).toLocaleString('en-IN')}</td>
                     <td className={`text-right text-xs ${product.qty_available < 10 ? 'text-amber-400 font-bold' : isDark ? 'text-gray-300' : 'text-gray-700'}`}>{product.qty_available || 0}</td>
@@ -636,8 +636,8 @@ export default function Products() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
           {filtered.map(product => (
             <div key={product.id} className="card p-4 space-y-2.5 hover:shadow-lg transition-all cursor-pointer group" onClick={() => setViewProduct(product)}>
-              <div className={`w-12 h-12 rounded-xl ${isDark ? 'bg-[#2a3250]' : 'bg-gray-100'} flex items-center justify-center group-hover:bg-[#7367f0]/10`}>
-                <Package size={22} className={`${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'} group-hover:text-[#7367f0]`} />
+              <div className={`w-12 h-12 rounded-xl ${isDark ? 'bg-[#2a3250]' : 'bg-gray-100'} flex items-center justify-center group-hover:bg-[#e8d47a]/10`}>
+                <Package size={22} className={`${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'} group-hover:text-[#e8d47a]`} />
               </div>
               <div>
                 <p className={`text-xs font-semibold leading-snug ${pt}`}>{product.name?.length > 40 ? product.name.slice(0, 40) + '...' : product.name}</p>
@@ -648,7 +648,7 @@ export default function Products() {
                 <StockBadge qty={product.qty_available || 0} />
               </div>
               <p className={`text-[10px] ${st}`}>On Hand: {product.qty_available || 0} units</p>
-              <button onClick={e => { e.stopPropagation(); openEdit(product); }} className={`w-full text-xs py-1 rounded-lg font-semibold ${isDark ? 'bg-[#2a3250] hover:bg-[#7367f0]/20 text-[#7367f0]' : 'bg-gray-100 hover:bg-violet-50 text-violet-600'}`}>
+              <button onClick={e => { e.stopPropagation(); openEdit(product); }} className={`w-full text-xs py-1 rounded-lg font-semibold ${isDark ? 'bg-[#2a3250] hover:bg-[#e8d47a]/20 text-[#e8d47a]' : 'bg-gray-100 hover:bg-violet-50 text-violet-600'}`}>
                 <Edit2 size={11} className="inline mr-1" /> Edit
               </button>
             </div>

@@ -62,7 +62,7 @@ export function LedgerFilters({ isDark, inp, selectLabel, selectValue, selectOpt
       <button onClick={onApply} disabled={loading} className="btn-secondary text-xs px-3 py-2 flex items-center gap-1.5">
         <Filter size={13} className={loading ? 'animate-spin' : ''} /> Apply
       </button>
-      <button onClick={onExport} className={`text-xs px-3 py-2 rounded-xl border font-semibold flex items-center gap-1.5 ${isDark ? 'border-[#2a3250] text-[#5a6a8a] hover:text-white hover:border-[#7367f0]' : 'border-gray-200 text-gray-500 hover:text-gray-900'}`}>
+      <button onClick={onExport} className={`text-xs px-3 py-2 rounded-xl border font-semibold flex items-center gap-1.5 ${isDark ? 'border-[#2a3250] text-[#5a6a8a] hover:text-white hover:border-[#e8d47a]' : 'border-gray-200 text-gray-500 hover:text-gray-900'}`}>
         Export CSV
       </button>
     </div>
@@ -77,7 +77,7 @@ export function LedgerTable({ loading, isDark, cardBg, thCls, tdCls, columns, ro
   if (loading) {
     return (
       <div className={`${cardBg} rounded-2xl h-32 flex items-center justify-center`}>
-        <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+        <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
       </div>
     );
   }

@@ -24,12 +24,12 @@ interface Expense {
 interface Ref { id: number; name: string; }
 
 const CATS = [
-  { key: 'salary',      label: 'Salary',          color: '#7367f0' },
+  { key: 'salary',      label: 'Salary',          color: '#e8d47a' },
   { key: 'rent',        label: 'Rent',             color: '#f59e0b' },
   { key: 'food',        label: 'Food',             color: '#10b981' },
   { key: 'travel',      label: 'Travel',           color: '#3b82f6' },
   { key: 'electricity', label: 'Electricity',      color: '#f97316' },
-  { key: 'development', label: 'Development',      color: '#8b5cf6' },
+  { key: 'development', label: 'Development',      color: '#e8d47a' },
   { key: 'withdrawal',  label: 'Withdrawal',       color: '#ef4444' },
   { key: 'other',       label: 'Other',            color: '#6b7280' },
 ];
@@ -220,7 +220,7 @@ export default function ExpenseManager() {
           {DATE_PRESETS.map(p => (
             <button key={p.key} onClick={() => setPreset(p.key)}
               className={`flex-1 py-1.5 rounded-xl text-[10px] font-bold transition-all
-                ${preset === p.key ? 'bg-[#7367f0] text-white shadow-md' : sub}`}>
+                ${preset === p.key ? 'bg-[#e8d47a] text-white shadow-md' : sub}`}>
               {p.label}
             </button>
           ))}
@@ -242,7 +242,7 @@ export default function ExpenseManager() {
             </div>
             <button onClick={loadExpenses}
               className="mt-4 px-3 py-2 rounded-xl text-white text-xs font-bold"
-              style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+              style={{ background: '#e8d47a' }}>
               Go
             </button>
           </div>
@@ -279,7 +279,7 @@ export default function ExpenseManager() {
           ] as { key: MainTab; label: string; Icon: any }[]).map(t => (
             <button key={t.key} onClick={() => setTab(t.key)}
               className={`flex-1 flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-all
-                ${tab === t.key ? 'bg-[#7367f0] text-white shadow-md' : sub}`}>
+                ${tab === t.key ? 'bg-[#e8d47a] text-white shadow-md' : sub}`}>
               <t.Icon size={11} /><span className="truncate">{t.label}</span>
             </button>
           ))}
@@ -289,7 +289,7 @@ export default function ExpenseManager() {
         {tab === 'overview' && (
           <div className="space-y-3">
             {loading ? (
-              <div className="py-16 flex justify-center"><RefreshCw size={22} className="animate-spin text-[#7367f0]" /></div>
+              <div className="py-16 flex justify-center"><RefreshCw size={22} className="animate-spin text-[#e8d47a]" /></div>
             ) : pieData.length === 0 ? (
               <div className={`py-16 text-center text-sm ${sub}`}>No expenses this period. Tap + to add one.</div>
             ) : (
@@ -346,7 +346,7 @@ export default function ExpenseManager() {
         {tab === 'expenses' && (
           <div className="space-y-2">
             {loading ? (
-              <div className="py-16 flex justify-center"><RefreshCw size={22} className="animate-spin text-[#7367f0]" /></div>
+              <div className="py-16 flex justify-center"><RefreshCw size={22} className="animate-spin text-[#e8d47a]" /></div>
             ) : expenses.length === 0 ? (
               <div className={`py-16 text-center text-sm ${sub}`}>No expenses this period.</div>
             ) : expenses.map(e => {
@@ -398,13 +398,13 @@ export default function ExpenseManager() {
               <div className={`rounded-2xl p-3 border border-dashed ${border} flex items-center justify-between`}>
                 <p className={`text-xs ${sub}`}>Grouped by owner. Add withdrawals via "+ Add Expense".</p>
                 <button onClick={() => setOwnersOpen(true)}
-                  className={`flex items-center gap-1 text-xs font-bold text-[#7367f0]`}>
+                  className={`flex items-center gap-1 text-xs font-bold text-[#e8d47a]`}>
                   <UserPlus size={12} /> Manage Owners
                 </button>
               </div>
             )}
             {loading ? (
-              <div className="py-16 flex justify-center"><RefreshCw size={22} className="animate-spin text-[#7367f0]" /></div>
+              <div className="py-16 flex justify-center"><RefreshCw size={22} className="animate-spin text-[#e8d47a]" /></div>
             ) : ownerGroups.length === 0 ? (
               <div className={`py-16 text-center text-sm ${sub}`}>No withdrawals this period.</div>
             ) : ownerGroups.map(g => (
@@ -419,7 +419,7 @@ export default function ExpenseManager() {
       <div className="fixed bottom-5 right-4 z-40">
         <button onClick={() => setAddOpen(true)}
           className="h-12 px-5 rounded-2xl shadow-2xl flex items-center gap-2 text-white font-bold text-sm"
-          style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+          style={{ background: '#e8d47a' }}>
           <Plus size={16} /> Add Expense
         </button>
       </div>
@@ -548,7 +548,7 @@ function ManageOwnersSheet({ isDark, owners, onClose, onChanged }: {
               onKeyDown={e => e.key === 'Enter' && addOwner()} className={field} />
             <button onClick={addOwner} disabled={saving || !name.trim()}
               className="px-4 py-2.5 rounded-xl text-white font-bold text-sm disabled:opacity-50"
-              style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+              style={{ background: '#e8d47a' }}>
               {saving ? <RefreshCw size={14} className="animate-spin" /> : <Plus size={14} />}
             </button>
           </div>
@@ -560,8 +560,8 @@ function ManageOwnersSheet({ isDark, owners, onClose, onChanged }: {
               {list.map(o => (
                 <div key={o.id} className={`flex items-center justify-between px-4 py-3 ${isDark ? 'bg-[#12172a]' : 'bg-gray-50'}`}>
                   <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-xl bg-[#7367f0]/20 flex items-center justify-center">
-                      <Users size={12} className="text-[#7367f0]" />
+                    <div className="w-7 h-7 rounded-xl bg-[#e8d47a]/20 flex items-center justify-center">
+                      <Users size={12} className="text-[#e8d47a]" />
                     </div>
                     <span className={`text-sm font-semibold ${txt}`}>{o.name}</span>
                   </div>
@@ -632,7 +632,7 @@ function AddExpenseSheet({ isDark, associates, owners, employees, onClose, onSav
               value={form.amount || ''}
               onChange={e => setF('amount', e.target.value.replace(/[^0-9.]/g, ''))}
               className={`text-5xl font-black bg-transparent outline-none text-center w-full max-w-[230px] ${isDark ? 'text-white placeholder-[#3a4566]' : 'text-gray-900 placeholder-gray-300'}`}
-              style={{ caretColor: '#7367f0' }} />
+              style={{ caretColor: '#e8d47a' }} />
           </div>
         </div>
 
@@ -712,7 +712,7 @@ function AddExpenseSheet({ isDark, associates, owners, employees, onClose, onSav
 
           <button onClick={submit} disabled={saving || !form.amount}
             className="w-full py-3 rounded-2xl text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50"
-            style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+            style={{ background: '#e8d47a' }}>
             {saving ? <RefreshCw size={16} className="animate-spin" /> : <Plus size={16} />} Save Expense
           </button>
         </div>
@@ -809,7 +809,7 @@ function EditExpenseModal({ isDark, expense, associates, owners, employees, onCl
             </div>
           )}
           <button onClick={submit} disabled={saving} className="w-full mt-2 py-3 rounded-2xl text-white font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2"
-            style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+            style={{ background: '#e8d47a' }}>
             {saving ? <RefreshCw size={16} className="animate-spin" /> : null} Save Changes
           </button>
         </div>

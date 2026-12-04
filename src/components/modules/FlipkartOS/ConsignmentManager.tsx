@@ -606,7 +606,7 @@ export default function ConsignmentManager() {
           const meta = STATE_LABELS[s];
           return (
             <button key={s} onClick={() => setActiveTab(s)}
-              className={`card p-3 text-left transition-all ${activeTab === s ? 'ring-2 ring-[#7367f0]' : ''}`}>
+              className={`card p-3 text-left transition-all ${activeTab === s ? 'ring-2 ring-[#e8d47a]' : ''}`}>
               <p className={`text-lg font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>{cnt}</p>
               <span className={`badge text-[10px] mt-1 ${meta.cls}`}>{meta.label}</span>
             </button>
@@ -619,7 +619,7 @@ export default function ConsignmentManager() {
         {TABS.map(t => (
           <button key={t} onClick={() => setActiveTab(t)}
             className={`px-3 py-2 text-xs font-semibold capitalize border-b-2 transition-all ${activeTab === t
-              ? 'border-[#7367f0] text-[#7367f0]'
+              ? 'border-[#e8d47a] text-[#e8d47a]'
               : `border-transparent ${isDark ? 'text-[#6a7a9a] hover:text-white' : 'text-gray-500 hover:text-gray-900'}`}`}>
             {t === 'all' ? 'All' : STATE_LABELS[t].label} {tabCounts[t] > 0 ? `(${tabCounts[t]})` : ''}
           </button>
@@ -656,7 +656,7 @@ export default function ConsignmentManager() {
       {/* List */}
       {loading ? (
         <div className="card h-48 flex items-center justify-center gap-3">
-          <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+          <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
           <span className={`text-sm ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Loading...</span>
         </div>
       ) : filtered.length === 0 ? (
@@ -683,15 +683,15 @@ export default function ConsignmentManager() {
                 {groupedFiltered.map(group => (
                   <>
                     <tr key={`grp-${group.account}`}>
-                      <td colSpan={7} className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest ${isDark ? 'bg-[#1e2440] text-[#7367f0]' : 'bg-gray-50 text-indigo-600'}`}>
+                      <td colSpan={7} className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest ${isDark ? 'bg-[#1e2440] text-[#e8d47a]' : 'bg-gray-50 text-indigo-600'}`}>
                         {group.account === 'robifel' ? 'Robifel' : 'Roxxcart'} ({group.items.length})
                       </td>
                     </tr>
                     {group.items.map(c => {
                       const meta = STATE_LABELS[c.state] || STATE_LABELS.draft;
                       return (
-                        <tr key={c.id} className="cursor-pointer hover:bg-[#7367f0]/5" onClick={() => openDetail(c)}>
-                          <td className="font-semibold text-[#7367f0] font-mono text-xs">{c.name}</td>
+                        <tr key={c.id} className="cursor-pointer hover:bg-[#e8d47a]/5" onClick={() => openDetail(c)}>
+                          <td className="font-semibold text-[#e8d47a] font-mono text-xs">{c.name}</td>
                           <td>
                             <span className={`badge ${c.account === 'robifel' ? 'badge-violet' : 'badge-amber'}`}>
                               {c.account === 'robifel' ? 'Robifel' : 'Roxxcart'}
@@ -825,7 +825,7 @@ export default function ConsignmentManager() {
               <div className={`flex gap-1 border-b mb-4 ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
                 {(['lines', 'boxes'] as const).map(t => (
                   <button key={t} onClick={() => setDetailTab(t)}
-                    className={`px-4 py-2 text-xs font-semibold capitalize border-b-2 transition-all ${detailTab === t ? 'border-[#7367f0] text-[#7367f0]' : `border-transparent ${isDark ? 'text-[#6a7a9a] hover:text-white' : 'text-gray-500'}`}`}>
+                    className={`px-4 py-2 text-xs font-semibold capitalize border-b-2 transition-all ${detailTab === t ? 'border-[#e8d47a] text-[#e8d47a]' : `border-transparent ${isDark ? 'text-[#6a7a9a] hover:text-white' : 'text-gray-500'}`}`}>
                     {t === 'lines' ? `Lines (${lines.length})` : `Boxes (${boxes.length})`}
                   </button>
                 ))}
@@ -833,7 +833,7 @@ export default function ConsignmentManager() {
 
               {linesLoading ? (
                 <div className="flex items-center gap-2 py-8 justify-center">
-                  <RefreshCw size={16} className="animate-spin text-[#7367f0]" />
+                  <RefreshCw size={16} className="animate-spin text-[#e8d47a]" />
                   <span className={`text-sm ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Loading...</span>
                 </div>
               ) : detailTab === 'lines' ? (
@@ -857,7 +857,7 @@ export default function ConsignmentManager() {
                       <tbody>
                         {lines.map(l => (
                           <tr key={l.id}>
-                            <td className="font-mono text-xs text-[#7367f0]">
+                            <td className="font-mono text-xs text-[#e8d47a]">
                               {l.fsn ? (
                                 <a href={`https://www.flipkart.com/product/p/itme?pid=${l.fsn}`} target="_blank" rel="noopener noreferrer"
                                   className="hover:underline" title="Open on Flipkart">{l.fsn}</a>
@@ -866,13 +866,13 @@ export default function ConsignmentManager() {
                             <td className={`text-xs ${isDark ? 'text-[#8897b5]' : 'text-gray-600'}`}>
                               {l.fsn && l.sku_id ? (
                                 <a href={`https://www.flipkart.com/product/p/itme?pid=${l.fsn}`} target="_blank" rel="noopener noreferrer"
-                                  className="text-[#7367f0] hover:underline" title="Open on Flipkart">{l.sku_id}</a>
+                                  className="text-[#e8d47a] hover:underline" title="Open on Flipkart">{l.sku_id}</a>
                               ) : (l.sku_id || '—')}
                             </td>
                             <td className={`text-xs ${isDark ? 'text-white' : 'text-gray-900'}`}>
                               {l.fsn && l.product_name ? (
                                 <a href={`https://www.flipkart.com/product/p/itme?pid=${l.fsn}`} target="_blank" rel="noopener noreferrer"
-                                  className="inline-flex items-start gap-1 hover:underline hover:text-[#7367f0]" title="Open on Flipkart">
+                                  className="inline-flex items-start gap-1 hover:underline hover:text-[#e8d47a]" title="Open on Flipkart">
                                   <span>{l.product_name}</span>
                                   <ExternalLink size={10} className="opacity-50 mt-0.5 flex-shrink-0" />
                                 </a>
@@ -927,8 +927,8 @@ export default function ConsignmentManager() {
                     const anyChecked = boxEditorRows.some(r => r.checked);
                     const totalUnits = boxEditorRows.filter(r => r.checked).reduce((s, r) => s + r.qty, 0);
                     return (
-                      <div className={`rounded-xl border space-y-4 p-4 ${isDark ? 'border-[#7367f0]/40 bg-[#1e2440]/60' : 'border-violet-200 bg-violet-50/40'}`}>
-                        <p className={`text-xs font-bold uppercase tracking-wider ${isDark ? 'text-[#7367f0]' : 'text-violet-700'}`}>New Box</p>
+                      <div className={`rounded-xl border space-y-4 p-4 ${isDark ? 'border-[#e8d47a]/40 bg-[#1e2440]/60' : 'border-violet-200 bg-violet-50/40'}`}>
+                        <p className={`text-xs font-bold uppercase tracking-wider ${isDark ? 'text-[#e8d47a]' : 'text-violet-700'}`}>New Box</p>
 
                         {/* Box header fields */}
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -993,7 +993,7 @@ export default function ConsignmentManager() {
                                         const val = e.target.checked;
                                         setBoxEditorRows(rows => rows.map(r => ({ ...r, checked: val })));
                                       }}
-                                      className="accent-[#7367f0] cursor-pointer"
+                                      className="accent-[#e8d47a] cursor-pointer"
                                       title={allChecked ? 'Deselect all' : 'Select all'}
                                     />
                                   </th>
@@ -1014,7 +1014,7 @@ export default function ConsignmentManager() {
                                           const val = e.target.checked;
                                           setBoxEditorRows(rows => rows.map((r, i) => i === idx ? { ...r, checked: val } : r));
                                         }}
-                                        className="accent-[#7367f0] cursor-pointer"
+                                        className="accent-[#e8d47a] cursor-pointer"
                                       />
                                     </td>
                                     <td>
@@ -1023,7 +1023,7 @@ export default function ConsignmentManager() {
                                         <p className={`text-[10px] ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>{row.sku_id}</p>
                                       )}
                                     </td>
-                                    <td className={`font-mono text-[#7367f0]`}>{row.fsn || '—'}</td>
+                                    <td className={`font-mono text-[#e8d47a]`}>{row.fsn || '—'}</td>
                                     <td className={`text-right ${isDark ? 'text-[#8897b5]' : 'text-gray-500'}`}>{row.qtyRemaining}</td>
                                     <td className="text-right">
                                       <input
@@ -1099,7 +1099,7 @@ export default function ConsignmentManager() {
                             <button onClick={() => openAddItems(box.id)} className="btn-secondary text-[10px] px-2 py-1 flex items-center gap-1 text-violet-400">
                               <Plus size={11} /> Add Items
                             </button>
-                            <button onClick={() => handleAddAllPending(box.id)} className="btn-secondary text-[10px] px-2 py-1 flex items-center gap-1 text-[#7367f0]">
+                            <button onClick={() => handleAddAllPending(box.id)} className="btn-secondary text-[10px] px-2 py-1 flex items-center gap-1 text-[#e8d47a]">
                               <Package size={11} /> Add All Pending
                             </button>
                             <button onClick={() => handlePrintBoxSlip(box.id)} className="btn-secondary text-[10px] px-2 py-1 flex items-center gap-1 text-cyan-400">
@@ -1123,12 +1123,12 @@ export default function ConsignmentManager() {
                                     <td className={isDark ? 'text-[#8897b5]' : 'text-gray-600'}>
                                       {bl.fsn ? (
                                         <a href={`https://www.flipkart.com/product/p/itme?pid=${bl.fsn}`} target="_blank" rel="noopener noreferrer"
-                                          className="inline-flex items-center gap-1 text-[#7367f0] hover:underline" title="Open on Flipkart">
+                                          className="inline-flex items-center gap-1 text-[#e8d47a] hover:underline" title="Open on Flipkart">
                                           {bl.sku_id || bl.fsn} <ExternalLink size={10} className="opacity-60" />
                                         </a>
                                       ) : (bl.sku_id || '—')}
                                     </td>
-                                    <td className="font-mono text-[#7367f0]">
+                                    <td className="font-mono text-[#e8d47a]">
                                       {bl.fsn ? (
                                         <a href={`https://www.flipkart.com/product/p/itme?pid=${bl.fsn}`} target="_blank" rel="noopener noreferrer"
                                           className="hover:underline" title="Open on Flipkart">{bl.fsn}</a>
@@ -1305,7 +1305,7 @@ export default function ConsignmentManager() {
                         />
                       </td>
                       <td className="py-2.5 px-3 font-medium">{r.sku_id || '--'}</td>
-                      <td className="py-2.5 px-3 font-mono text-[#7367f0]">{r.fsn || '--'}</td>
+                      <td className="py-2.5 px-3 font-mono text-[#e8d47a]">{r.fsn || '--'}</td>
                       <td className="py-2.5 px-5 text-right">
                         <input
                           type="number"
@@ -1356,7 +1356,7 @@ export default function ConsignmentManager() {
               ) : availablePrinters.map(p => (
                 <button key={p}
                   onClick={() => { setQzPrinter(p); localStorage.setItem('qz_printer_name', p); setShowPrinterPicker(false); showMsg(true, `Printer set to: ${p}`); }}
-                  className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${p === qzPrinter ? 'bg-[#7367f0] text-white' : isDark ? 'hover:bg-white/5 text-white' : 'hover:bg-gray-50 text-gray-800'}`}>
+                  className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${p === qzPrinter ? 'bg-[#e8d47a] text-white' : isDark ? 'hover:bg-white/5 text-white' : 'hover:bg-gray-50 text-gray-800'}`}>
                   <Printer size={13} className="inline mr-2 opacity-60" />{p}
                 </button>
               ))}

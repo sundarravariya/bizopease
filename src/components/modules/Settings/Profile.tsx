@@ -70,7 +70,7 @@ function ToggleRow({ label, description, checked, onChange, isDark }: ToggleRowP
         role='switch'
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative flex-shrink-0 w-10 h-5 rounded-full transition-colors ${checked ? 'bg-[#7367f0]' : isDark ? 'bg-[#2a3250]' : 'bg-gray-300'}`}
+        className={`relative flex-shrink-0 w-10 h-5 rounded-full transition-colors ${checked ? 'bg-[#e8d47a]' : isDark ? 'bg-[#2a3250]' : 'bg-gray-300'}`}
       >
         <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : 'translate-x-0'}`} />
       </button>
@@ -220,10 +220,10 @@ export default function Profile() {
       {/* Profile Card */}
       <div className={`card p-6 ${gc} flex flex-col sm:flex-row items-center gap-5`}>
         <div className='relative'>
-          <div className='w-20 h-20 rounded-2xl bg-gradient-to-br from-[#7367f0] to-[#3b82f6] flex items-center justify-center text-white font-black text-3xl shadow-lg shadow-[#7367f0]/30'>
+          <div className='w-20 h-20 rounded-2xl bg-[#e8d47a] flex items-center justify-center text-white font-black text-3xl shadow-lg shadow-[#e8d47a]/30'>
             {initials}
           </div>
-          <div className={`absolute -bottom-1 -right-1 text-[9px] font-bold px-2 py-0.5 rounded-full cursor-pointer ${isDark ? 'bg-[#2a3250] text-[#7367f0]' : 'bg-gray-100 text-violet-600'}`}>
+          <div className={`absolute -bottom-1 -right-1 text-[9px] font-bold px-2 py-0.5 rounded-full cursor-pointer ${isDark ? 'bg-[#2a3250] text-[#e8d47a]' : 'bg-gray-100 text-violet-600'}`}>
             Edit Avatar
           </div>
         </div>
@@ -371,7 +371,7 @@ export default function Profile() {
             <div className={`rounded-xl p-3 space-y-2 ${isDark ? 'bg-[#1e2440]' : 'bg-gray-50'}`}>
               <div className='flex items-center justify-between'>
                 <div className='flex items-center gap-2'>
-                  <Monitor size={14} className='text-[#7367f0]' />
+                  <Monitor size={14} className='text-[#e8d47a]' />
                   <span className={`text-xs font-semibold ${th}`}>Chrome / Windows</span>
                 </div>
                 <span className='badge badge-green text-[9px]'>Active Now</span>
@@ -396,7 +396,7 @@ export default function Profile() {
             <h2 className={`text-sm font-black ${th}`}>Notification Preferences</h2>
             <p className={`text-xs mt-0.5 ${ts}`}>Control which alerts and updates you receive</p>
           </div>
-          <Bell size={18} className='text-[#7367f0]' />
+          <Bell size={18} className='text-[#e8d47a]' />
         </div>
 
         {notifMsg && (
@@ -470,8 +470,8 @@ export default function Profile() {
             {isDark ? <><Sun size={13} /> Switch to Light</> : <><Moon size={13} /> Switch to Dark</>}
           </button>
         </div>
-        <div className={`rounded-xl p-3 flex items-start gap-2 ${isDark ? 'bg-[#7367f0]/10 border border-[#7367f0]/20' : 'bg-violet-50 border border-violet-200'}`}>
-          <Globe size={14} className='text-[#7367f0] mt-0.5 flex-shrink-0' />
+        <div className={`rounded-xl p-3 flex items-start gap-2 ${isDark ? 'bg-[#e8d47a]/10 border border-[#e8d47a]/20' : 'bg-violet-50 border border-violet-200'}`}>
+          <Globe size={14} className='text-[#e8d47a] mt-0.5 flex-shrink-0' />
           <p className={`text-[10px] leading-relaxed ${ts}`}>
             Theme preference is saved to localStorage and persists across sessions. The toggle in the top header bar also controls this setting.
           </p>

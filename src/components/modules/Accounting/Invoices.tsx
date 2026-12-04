@@ -338,7 +338,7 @@ export default function Invoices() {
               </thead>
               <tbody>
                 {filtered.map(inv => (
-                  <tr key={inv.id} className={`cursor-pointer ${selIds.has(inv.id) ? isDark ? 'bg-[#7367f0]/5' : 'bg-violet-50' : ''}`} onClick={() => setSelectedInv(inv)}>
+                  <tr key={inv.id} className={`cursor-pointer ${selIds.has(inv.id) ? isDark ? 'bg-[#e8d47a]/5' : 'bg-violet-50' : ''}`} onClick={() => setSelectedInv(inv)}>
                     {isAdmin && <td onClick={e => e.stopPropagation()}><input type="checkbox" className="rounded" checked={selIds.has(inv.id)} onChange={() => setSelIds(prev => { const n = new Set(prev); n.has(inv.id) ? n.delete(inv.id) : n.add(inv.id); return n; })} /></td>}
                     <td className="font-mono text-xs font-semibold text-violet-400">{inv.name}</td>
                     <td className={`font-medium ${pt}`}>{Array.isArray(inv.partner_id) ? inv.partner_id[1] : '--'}</td>
@@ -356,7 +356,7 @@ export default function Invoices() {
                     <td className="text-center" onClick={e => e.stopPropagation()}>
                       <div className="flex items-center justify-center gap-1">
                         <button onClick={() => setSelectedInv(inv)} className={`p-1.5 rounded-lg ${isDark ? 'hover:bg-white/5 text-violet-400' : 'hover:bg-gray-100 text-violet-600'}`}><Eye size={13} /></button>
-                        <button onClick={() => downloadOdooReport(REPORTS.invoice, inv.id, (inv.name || 'invoice').replace(/[\\/]/g, '-')).catch(e => alert(e.message))} title="Download PDF" className="p-1.5 rounded-lg text-[#7367f0] hover:bg-[#7367f0]/10"><FileDown size={13} /></button>
+                        <button onClick={() => downloadOdooReport(REPORTS.invoice, inv.id, (inv.name || 'invoice').replace(/[\\/]/g, '-')).catch(e => alert(e.message))} title="Download PDF" className="p-1.5 rounded-lg text-[#e8d47a] hover:bg-[#e8d47a]/10"><FileDown size={13} /></button>
                         {inv.payment_state !== 'paid' && inv.state === 'posted' && (
                           <button onClick={() => { setPayModal(inv); setPayForm(f => ({ ...f, amount: inv.amount_residual.toString() })); }}
                             className={`p-1.5 rounded-lg ${isDark ? 'hover:bg-green-500/10 text-green-400' : 'hover:bg-green-50 text-green-600'}`} title="Register Payment">
@@ -543,11 +543,11 @@ export default function Invoices() {
                 <label className={`text-[10px] font-semibold block mb-1 ${st}`}>Customer *</label>
                 <input value={partnerSearch} onChange={e => { setPartnerSearch(e.target.value); setShowPartDrop(true); setForm(f => ({ ...f, partner_id: '', partner_name: '' })); }}
                   onFocus={() => setShowPartDrop(true)} placeholder="Search customer..." className={`${inp} w-full`} />
-                {form.partner_id && <div className="mt-1 text-xs font-semibold text-[#7367f0]">-- {form.partner_name}</div>}
+                {form.partner_id && <div className="mt-1 text-xs font-semibold text-[#e8d47a]">-- {form.partner_name}</div>}
                 {showPartDrop && filteredPartners.length > 0 && !form.partner_id && (
                   <div className={`absolute z-20 w-full rounded-xl border shadow-xl mt-1 max-h-40 overflow-y-auto ${isDark ? 'bg-[#1e2440] border-[#2a3250]' : 'bg-white border-gray-200'}`}>
                     {filteredPartners.map(p => (
-                      <button key={p.id} type="button" className={`w-full text-left px-3 py-2 text-xs hover:bg-[#7367f0]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
+                      <button key={p.id} type="button" className={`w-full text-left px-3 py-2 text-xs hover:bg-[#e8d47a]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
                         onClick={() => { setForm(f => ({ ...f, partner_id: p.id, partner_name: p.name })); setPartnerSearch(p.name); setShowPartDrop(false); }}>
                         {p.name}
                       </button>
@@ -597,7 +597,7 @@ export default function Invoices() {
                 <div className="flex items-center justify-between mb-2">
                   <label className={`text-[10px] font-semibold ${st}`}>Invoice Lines *</label>
                   <button type="button" onClick={() => setLines(p => [...p, { product_id: '', product_name: '', quantity: 1, price_unit: 0, name: '', tax_ids: [] }])}
-                    className="text-xs text-[#7367f0] font-semibold flex items-center gap-1 hover:underline"><Plus size={11} /> Add Line</button>
+                    className="text-xs text-[#e8d47a] font-semibold flex items-center gap-1 hover:underline"><Plus size={11} /> Add Line</button>
                 </div>
                 <div className={`rounded-xl border overflow-x-auto ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
                   <table className="w-full min-w-[640px]">
@@ -625,7 +625,7 @@ export default function Invoices() {
                               {activeProdLine === idx && products.length > 0 && !line.product_id && (
                                 <div className={`absolute z-30 w-full rounded-xl border shadow-xl mt-1 max-h-44 overflow-y-auto ${isDark ? 'bg-[#1e2440] border-[#2a3250]' : 'bg-white border-gray-200'}`}>
                                   {products.map(p => (
-                                    <button key={p.id} type="button" className={`w-full text-left px-3 py-2 text-sm hover:bg-[#7367f0]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
+                                    <button key={p.id} type="button" className={`w-full text-left px-3 py-2 text-sm hover:bg-[#e8d47a]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
                                       onClick={() => { updateLine(idx, 'product_id', p.id); updateLine(idx, 'product_name', p.name); updateLine(idx, 'price_unit', p.list_price); updateLine(idx, 'name', p.name); setActiveProdLine(null); setProducts([]); }}>
                                       {p.name}
                                     </button>
@@ -650,8 +650,8 @@ export default function Invoices() {
                             {saleTaxes.length > 0 ? (
                               <div className={`rounded-lg border text-sm max-h-24 overflow-y-auto ${isDark ? 'bg-[#12172a] border-[#2a3250]' : 'bg-white border-gray-200'}`}>
                                 {saleTaxes.map(tx => (
-                                  <label key={tx.id} className={`flex items-center gap-1.5 px-2 py-1 cursor-pointer hover:bg-[#7367f0]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}>
-                                    <input type="checkbox" checked={line.tax_ids.includes(tx.id)} onChange={() => toggleLineTax(idx, tx.id)} className="accent-[#7367f0]" />
+                                  <label key={tx.id} className={`flex items-center gap-1.5 px-2 py-1 cursor-pointer hover:bg-[#e8d47a]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}>
+                                    <input type="checkbox" checked={line.tax_ids.includes(tx.id)} onChange={() => toggleLineTax(idx, tx.id)} className="accent-[#e8d47a]" />
                                     <span className="truncate text-xs">{tx.name}</span>
                                   </label>
                                 ))}
@@ -670,7 +670,7 @@ export default function Invoices() {
                     <tfoot>
                       <tr className={`${isDark ? 'border-t border-[#2a3250]' : 'border-t border-gray-200'}`}>
                         <td colSpan={4} className={`px-3 py-3 text-sm font-bold text-right ${st}`}>Total (excl. tax):</td>
-                        <td className="px-3 py-3 text-right text-base font-black text-[#7367f0]">Rs.{lineTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                        <td className="px-3 py-3 text-right text-base font-black text-[#e8d47a]">Rs.{lineTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                         <td></td>
                       </tr>
                     </tfoot>

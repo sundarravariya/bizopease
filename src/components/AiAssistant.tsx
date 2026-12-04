@@ -147,8 +147,8 @@ export default function AiAssistant() {
   const resolvedActions = actions.filter(a => a.state !== 'proposed');
 
   const actionIcon = (t: string) => t === 'purchase_order'
-    ? <FileText size={13} className="text-[#7367f0]" />
-    : <CalendarClock size={13} className="text-[#7367f0]" />;
+    ? <FileText size={13} className="text-[#e8d47a]" />
+    : <CalendarClock size={13} className="text-[#e8d47a]" />;
 
   return (
     <>
@@ -156,8 +156,8 @@ export default function AiAssistant() {
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-2xl flex items-center justify-center shadow-2xl shadow-[#7367f0]/40 transition-all hover:scale-110 active:scale-95"
-          style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}
+          className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-2xl flex items-center justify-center shadow-2xl shadow-[#e8d47a]/40 transition-all hover:scale-110 active:scale-95"
+          style={{ background: '#e8d47a' }}
         >
           <Sparkles size={22} className="text-white" />
           <span className="absolute top-0 right-0 w-4 h-4 bg-green-400 rounded-full border-2 border-white animate-pulse" />
@@ -171,9 +171,9 @@ export default function AiAssistant() {
           style={{ maxWidth: 'calc(100vw - 24px)' }}
         >
           {/* Header */}
-          <div className={`flex items-center justify-between px-4 py-3 border-b ${isDark ? 'border-[#2a3250] bg-gradient-to-r from-[#7367f0]/10 to-[#3d5af1]/5' : 'border-gray-100 bg-gradient-to-r from-violet-50 to-blue-50'}`}>
+          <div className={`flex items-center justify-between px-4 py-3 border-b ${isDark ? 'border-[#2a3250] bg-gradient-to-r from-[#e8d47a]/10 to-[#3d5af1]/5' : 'border-gray-100 bg-gradient-to-r from-violet-50 to-blue-50'}`}>
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#7367f0] to-[#3d5af1] flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-[#e8d47a] flex items-center justify-center">
                 <Bot size={16} className="text-white" />
               </div>
               <div>
@@ -210,7 +210,7 @@ export default function AiAssistant() {
                   <div key={msg.id} className={`flex gap-2.5 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
                     <div className={`w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center text-xs ${
                       msg.role === 'assistant'
-                        ? 'bg-gradient-to-br from-[#7367f0] to-[#3d5af1]'
+                        ? 'bg-[#e8d47a]'
                         : isDark ? 'bg-[#2a3250]' : 'bg-gray-200'
                     }`}>
                       {msg.role === 'assistant' ? <Bot size={13} className="text-white" /> : <User size={13} className={isDark ? 'text-gray-300' : 'text-gray-500'} />}
@@ -218,7 +218,7 @@ export default function AiAssistant() {
                     <div className={`max-w-[80%] ${msg.role === 'user' ? 'items-end' : 'items-start'} flex flex-col gap-0.5`}>
                       <div className={`rounded-2xl px-3 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
                         msg.role === 'user'
-                          ? 'bg-gradient-to-br from-[#7367f0] to-[#3d5af1] text-white rounded-tr-sm'
+                          ? 'bg-[#e8d47a] text-white rounded-tr-sm'
                           : isDark ? 'bg-[#2a3250] text-gray-200 rounded-tl-sm' : 'bg-gray-100 text-gray-800 rounded-tl-sm'
                       }`}>
                         {msg.content || '...'}
@@ -229,12 +229,12 @@ export default function AiAssistant() {
 
                 {loading && (
                   <div className="flex gap-2.5">
-                    <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#7367f0] to-[#3d5af1] flex items-center justify-center">
+                    <div className="w-7 h-7 rounded-full bg-[#e8d47a] flex items-center justify-center">
                       <Bot size={13} className="text-white" />
                     </div>
                     <div className={`px-3 py-2.5 rounded-2xl rounded-tl-sm flex gap-1 items-center ${isDark ? 'bg-[#2a3250]' : 'bg-gray-100'}`}>
                       {[0, 1, 2].map(i => (
-                        <div key={i} className="w-1.5 h-1.5 rounded-full bg-[#7367f0] animate-bounce" style={{ animationDelay: `${i * 0.15}s` }} />
+                        <div key={i} className="w-1.5 h-1.5 rounded-full bg-[#e8d47a] animate-bounce" style={{ animationDelay: `${i * 0.15}s` }} />
                       ))}
                     </div>
                   </div>
@@ -242,7 +242,7 @@ export default function AiAssistant() {
 
                 {/* Proposed actions awaiting approval */}
                 {pendingActions.map(a => (
-                  <div key={a.id} className={`rounded-2xl border p-3 space-y-2 ${isDark ? 'bg-[#12172a] border-[#7367f0]/30' : 'bg-violet-50 border-violet-200'}`}>
+                  <div key={a.id} className={`rounded-2xl border p-3 space-y-2 ${isDark ? 'bg-[#12172a] border-[#e8d47a]/30' : 'bg-violet-50 border-violet-200'}`}>
                     <div className="flex items-center gap-1.5">
                       {actionIcon(a.action_type)}
                       <span className={`text-[11px] font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{a.title}</span>
@@ -302,7 +302,7 @@ export default function AiAssistant() {
                       key={a}
                       onClick={() => sendMessage(a)}
                       className={`flex-shrink-0 text-[10px] font-medium px-2.5 py-1.5 rounded-full border transition-all whitespace-nowrap ${
-                        isDark ? 'border-[#2a3250] text-[#6a7a9a] hover:border-[#7367f0]/50 hover:text-white' : 'border-gray-200 text-gray-500 hover:border-violet-300 hover:text-violet-700'
+                        isDark ? 'border-[#2a3250] text-[#6a7a9a] hover:border-[#e8d47a]/50 hover:text-white' : 'border-gray-200 text-gray-500 hover:border-violet-300 hover:text-violet-700'
                       }`}
                     >
                       {a}
@@ -319,14 +319,14 @@ export default function AiAssistant() {
                   onKeyDown={e => e.key === 'Enter' && !e.shiftKey && sendMessage()}
                   placeholder="Ask about your Odoo data..."
                   className={`flex-1 rounded-xl px-3 py-2 text-xs outline-none border transition-all ${
-                    isDark ? 'bg-[#12172a] border-[#2a3250] text-white placeholder:text-[#4a5580] focus:border-[#7367f0]/60' : 'bg-gray-50 border-gray-200 text-gray-900 focus:border-violet-300'
+                    isDark ? 'bg-[#12172a] border-[#2a3250] text-white placeholder:text-[#4a5580] focus:border-[#e8d47a]/60' : 'bg-gray-50 border-gray-200 text-gray-900 focus:border-violet-300'
                   }`}
                 />
                 <button
                   onClick={() => sendMessage()}
                   disabled={!input.trim() || loading}
                   className="w-9 h-9 rounded-xl flex items-center justify-center disabled:opacity-40 transition-all hover:scale-105 flex-shrink-0"
-                  style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}
+                  style={{ background: '#e8d47a' }}
                 >
                   {loading ? <RefreshCw size={14} className="text-white animate-spin" /> : <Send size={14} className="text-white" />}
                 </button>

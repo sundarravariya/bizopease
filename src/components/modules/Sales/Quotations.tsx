@@ -268,7 +268,7 @@ export default function Quotations() {
       <div className="card overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-40 gap-3">
-            <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+            <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
             <span className={`text-sm ${secText}`}>Syncing from Odoo...</span>
           </div>
         ) : (
@@ -297,7 +297,7 @@ export default function Quotations() {
                   filtered.map(q => (
                     <tr key={q.id}>
                       <td>
-                        <span className="font-mono text-xs font-semibold text-[#7367f0]">{q.name}</span>
+                        <span className="font-mono text-xs font-semibold text-[#e8d47a]">{q.name}</span>
                       </td>
                       <td className={`font-medium ${primaryText}`}>{q.customer}</td>
                       <td className={`text-xs ${secText}`}>
@@ -430,7 +430,7 @@ export default function Quotations() {
                 </div>
                 <div className={`flex justify-between font-bold pt-2 border-t ${divider}`}>
                   <span className={primaryText}>Grand Total</span>
-                  <span className="text-[#7367f0] text-base">₹{fmt(detailItem.amount_total)}</span>
+                  <span className="text-[#e8d47a] text-base">₹{fmt(detailItem.amount_total)}</span>
                 </div>
               </div>
 
@@ -534,7 +534,7 @@ export default function Quotations() {
                 <button
                   type="button"
                   onClick={() => setGstBill(v => !v)}
-                  className={`relative w-11 h-6 rounded-full transition-colors ${gstBill ? 'bg-[#7367f0]' : isDark ? 'bg-[#2a3250]' : 'bg-gray-300'}`}
+                  className={`relative w-11 h-6 rounded-full transition-colors ${gstBill ? 'bg-[#e8d47a]' : isDark ? 'bg-[#2a3250]' : 'bg-gray-300'}`}
                 >
                   <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform ${gstBill ? 'translate-x-5' : ''}`} />
                 </button>
@@ -581,7 +581,7 @@ export default function Quotations() {
                   )}
                   <div className={`flex justify-between font-bold pt-1 border-t ${divider}`}>
                     <span className={primaryText}>Total</span>
-                    <span className="text-[#7367f0]">₹{fmt(calcLine().total)}</span>
+                    <span className="text-[#e8d47a]">₹{fmt(calcLine().total)}</span>
                   </div>
                 </div>
               )}

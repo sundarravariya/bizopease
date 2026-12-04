@@ -164,7 +164,7 @@ export default function Attendance() {
         <div className="flex items-center gap-2">
           <button onClick={() => setMonth(m => new Date(m.getFullYear(), m.getMonth() - 1, 1))} className="p-1.5 rounded-lg hover:bg-white/5"><ChevronLeft size={16} className={sub} /></button>
           <div className="flex items-center gap-1.5 min-w-[120px] justify-center">
-            <CalendarDays size={15} className="text-[#7367f0]" />
+            <CalendarDays size={15} className="text-[#e8d47a]" />
             <span className={`text-sm font-bold ${txt}`}>{MONTHS[month.getMonth()]} {month.getFullYear()}</span>
           </div>
           <button onClick={() => setMonth(m => new Date(m.getFullYear(), m.getMonth() + 1, 1))} className="p-1.5 rounded-lg hover:bg-white/5"><ChevronRight size={16} className={sub} /></button>
@@ -172,12 +172,12 @@ export default function Attendance() {
         {isAdmin && (
           <div className={`flex p-1 rounded-xl sm:ml-auto ${isDark ? 'bg-[#1e2440]' : 'bg-gray-100'}`}>
             {([['today', 'Mark Today'], ['register', 'Register']] as const).map(([k, l]) => (
-              <button key={k} onClick={() => setTab(k)} className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${tab === k ? 'bg-[#7367f0] text-white shadow' : sub}`}>{l}</button>
+              <button key={k} onClick={() => setTab(k)} className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${tab === k ? 'bg-[#e8d47a] text-white shadow' : sub}`}>{l}</button>
             ))}
           </div>
         )}
         {!isAdmin && (
-          <span className={`sm:ml-auto text-xs font-bold px-3 py-1.5 rounded-lg bg-[#7367f0] text-white`}>My Attendance Register</span>
+          <span className={`sm:ml-auto text-xs font-bold px-3 py-1.5 rounded-lg bg-[#e8d47a] text-white`}>My Attendance Register</span>
         )}
       </div>
 
@@ -191,7 +191,7 @@ export default function Attendance() {
             return (
               <div key={emp.id} className={`card border ${card} p-3 space-y-2`}>
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#7367f0] to-[#3d5af1] flex items-center justify-center text-white text-sm font-bold flex-shrink-0">{emp.name?.[0]?.toUpperCase()}</div>
+                  <div className="w-9 h-9 rounded-full bg-[#e8d47a] flex items-center justify-center text-white text-sm font-bold flex-shrink-0">{emp.name?.[0]?.toUpperCase()}</div>
                   <div className="min-w-0">
                     <p className={`text-sm font-semibold truncate ${txt}`}>{emp.name}</p>
                     <p className={`text-[11px] ${sub} truncate`}>{emp.job_title || '—'}</p>
@@ -221,7 +221,7 @@ export default function Attendance() {
             <div className="flex gap-2 overflow-x-auto pb-1">
               {employees.map(emp => (
                 <button key={emp.id} onClick={() => setSelEmp(emp.id)}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${selEmp === emp.id ? 'bg-[#7367f0] text-white' : isDark ? 'bg-[#161b2e] text-[#8897b5] border border-[#2a3250]' : 'bg-white text-gray-500 border border-gray-200'}`}>
+                  className={`px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${selEmp === emp.id ? 'bg-[#e8d47a] text-white' : isDark ? 'bg-[#161b2e] text-[#8897b5] border border-[#2a3250]' : 'bg-white text-gray-500 border border-gray-200'}`}>
                   {emp.name}
                 </button>
               ))}
@@ -237,7 +237,7 @@ export default function Attendance() {
               <>
                 {/* Self-punch (works for the logged-in employee or admin demo) */}
                 <div className={`card border ${card} p-3 flex items-center gap-2`}>
-                  <Clock size={15} className="text-[#7367f0]" />
+                  <Clock size={15} className="text-[#e8d47a]" />
                   <span className={`text-xs font-semibold ${txt} flex-1`}>Self check-in/out (captures GPS)</span>
                   <button onClick={() => selfPunch('in')} disabled={busy === 'punch-in'} className="btn-secondary text-xs px-3 py-1.5 flex items-center gap-1 text-emerald-500"><MapPin size={12} /> Check In</button>
                   <button onClick={() => selfPunch('out')} disabled={busy === 'punch-out'} className="btn-secondary text-xs px-3 py-1.5 flex items-center gap-1 text-rose-500"><MapPin size={12} /> Check Out</button>
@@ -279,7 +279,7 @@ export default function Attendance() {
                       const meta = statusMeta(st);
                       const isToday = ds === today;
                       return (
-                        <div key={ds} className={`grid grid-cols-[auto_1fr_auto] gap-2 px-3 py-2 items-center ${isToday ? (isDark ? 'bg-[#7367f0]/10' : 'bg-violet-50') : ''}`}>
+                        <div key={ds} className={`grid grid-cols-[auto_1fr_auto] gap-2 px-3 py-2 items-center ${isToday ? (isDark ? 'bg-[#e8d47a]/10' : 'bg-violet-50') : ''}`}>
                           <div className="w-16">
                             <p className={`text-xs font-bold ${txt}`}>{WD[d.getDay()]} {pad(d.getDate())}</p>
                           </div>

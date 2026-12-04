@@ -197,7 +197,7 @@ export default function FbfStock() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: 'Total Records', value: total, icon: Package, color: 'text-[#7367f0]', bg: 'bg-[#7367f0]/10' },
+          { label: 'Total Records', value: total, icon: Package, color: 'text-[#e8d47a]', bg: 'bg-[#e8d47a]/10' },
           { label: 'Critical (<10d)', value: criticalCount, icon: AlertTriangle, color: 'text-red-400', bg: 'bg-red-500/10' },
           { label: 'Moderate (<30d)', value: moderateCount, icon: TrendingUp, color: 'text-amber-400', bg: 'bg-amber-500/10' },
           { label: 'Live Units', value: totalLive.toLocaleString('en-IN'), icon: Zap, color: 'text-green-400', bg: 'bg-green-500/10' },
@@ -221,7 +221,7 @@ export default function FbfStock() {
           {TABS.map(t => (
             <button key={t} onClick={() => setTab(t)}
               className={`px-3 py-2 text-xs font-semibold capitalize whitespace-nowrap border-b-2 transition-all ${tab === t
-                ? 'border-[#7367f0] text-[#7367f0]'
+                ? 'border-[#e8d47a] text-[#e8d47a]'
                 : `border-transparent ${isDark ? 'text-[#6a7a9a] hover:text-white' : 'text-gray-500 hover:text-gray-900'}`}`}>
               {t === 'all' ? 'All' : STATUS_META[t].label}
             </button>
@@ -264,7 +264,7 @@ export default function FbfStock() {
       {/* Table */}
       {loading ? (
         <div className="card h-48 flex items-center justify-center gap-3">
-          <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+          <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
           <span className={`text-sm ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Loading FBF stock...</span>
         </div>
       ) : items.length === 0 ? (
@@ -310,7 +310,7 @@ export default function FbfStock() {
               <tbody>
                 {items.map(r => (
                   <tr key={r.id}>
-                    <td className="font-mono text-xs text-[#7367f0]">{r.fsn || '--'}</td>
+                    <td className="font-mono text-xs text-[#e8d47a]">{r.fsn || '--'}</td>
                     <td className={`text-xs font-medium ${isDark ? 'text-[#8897b5]' : 'text-gray-600'}`}>{r.sku || '--'}</td>
                     <td className={`text-xs max-w-[150px] truncate ${isDark ? 'text-white' : 'text-gray-900'}`} title={r.title}>{r.title || '--'}</td>
                     <td className={`text-xs ${isDark ? 'text-[#8897b5]' : 'text-gray-500'}`}>{r.brand || '--'}</td>

@@ -337,7 +337,7 @@ export default function ReturnsManagement() {
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {(['draft', 'scanned', 'processed', 'rejected', 'cancelled'] as const).map(s => (
           <button key={s} onClick={() => setTab(s)}
-            className={`card p-3 text-left transition-all ${tab === s ? 'ring-2 ring-[#7367f0]' : ''}`}>
+            className={`card p-3 text-left transition-all ${tab === s ? 'ring-2 ring-[#e8d47a]' : ''}`}>
             <p className={`text-lg font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>{tabCounts[s] || 0}</p>
             <span className={`badge text-[10px] mt-1 ${STATE_META[s].cls}`}>{STATE_META[s].label}</span>
           </button>
@@ -346,7 +346,7 @@ export default function ReturnsManagement() {
 
       {/* Scan Bar */}
       <div className="card p-4 flex gap-3 items-center">
-        <Scan size={18} className="text-[#7367f0] flex-shrink-0" />
+        <Scan size={18} className="text-[#e8d47a] flex-shrink-0" />
         <form onSubmit={handleScan} className="flex gap-2 flex-1 min-w-0">
           {/* camera icon sits inside the input on the right — no extra button slot */}
           <div className={`flex items-center flex-1 min-w-0 rounded-xl border px-3 py-2 ${isDark ? 'bg-[#1e2440] border-[#2a3250]' : 'bg-white border-gray-200'}`}>
@@ -357,7 +357,7 @@ export default function ReturnsManagement() {
               <button type="button" onClick={async () => {
                 try { const v = await scanBarcode(); setScanInput(v); }
                 catch (e: any) { showMsg(false, e?.message || 'Scan cancelled'); }
-              }} className="ml-2 flex-shrink-0 text-[#7367f0]">
+              }} className="ml-2 flex-shrink-0 text-[#e8d47a]">
                 <Camera size={16} />
               </button>
             )}
@@ -372,7 +372,7 @@ export default function ReturnsManagement() {
           {TABS.map(t => (
             <button key={t} onClick={() => setTab(t)}
               className={`px-3 py-2 text-xs font-semibold capitalize border-b-2 transition-all whitespace-nowrap ${tab === t
-                ? 'border-[#7367f0] text-[#7367f0]'
+                ? 'border-[#e8d47a] text-[#e8d47a]'
                 : `border-transparent ${isDark ? 'text-[#6a7a9a] hover:text-white' : 'text-gray-500 hover:text-gray-900'}`}`}>
               {t === 'all' ? 'All' : STATE_META[t]?.label} {tabCounts[t] > 0 ? `(${tabCounts[t]})` : ''}
             </button>
@@ -399,7 +399,7 @@ export default function ReturnsManagement() {
       {/* Table */}
       {loading ? (
         <div className="card h-48 flex items-center justify-center gap-3">
-          <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+          <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
           <span className={`text-sm ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Loading returns...</span>
         </div>
       ) : filtered.length === 0 ? (
@@ -432,14 +432,14 @@ export default function ReturnsManagement() {
               </thead>
               <tbody>
                 {filtered.map(r => (
-                  <tr key={r.id} className={r.selected ? (isDark ? 'bg-[#7367f0]/5' : 'bg-violet-50') : ''}>
+                  <tr key={r.id} className={r.selected ? (isDark ? 'bg-[#e8d47a]/5' : 'bg-violet-50') : ''}>
                     <td>
                       <input type="checkbox" checked={r.selected} onChange={() => toggleSelect(r.id)}
                         className="rounded border-[#2a3250]" />
                     </td>
-                    <td className="font-semibold text-[#7367f0] font-mono text-xs">{r.return_id || '--'}</td>
+                    <td className="font-semibold text-[#e8d47a] font-mono text-xs">{r.return_id || '--'}</td>
                     <td className={`font-mono text-xs ${isDark ? 'text-[#8897b5]' : 'text-gray-600'}`}>{r.tracking_id || '--'}</td>
-                    <td className={`font-mono text-xs ${isDark ? 'text-[#7367f0]' : 'text-violet-600'}`}>{r.fsn || '--'}</td>
+                    <td className={`font-mono text-xs ${isDark ? 'text-[#e8d47a]' : 'text-violet-600'}`}>{r.fsn || '--'}</td>
                     <td className={`text-xs ${isDark ? 'text-[#8897b5]' : 'text-gray-600'}`}>{r.sku || '--'}</td>
                     <td className={`text-xs max-w-[150px] truncate ${isDark ? 'text-white' : 'text-gray-900'}`}>
                       {Array.isArray(r.product_id) ? r.product_id[1] : '--'}
@@ -494,7 +494,7 @@ export default function ReturnsManagement() {
             </div>
             <div className={`px-5 py-4 flex items-center justify-between border-b ${isDark ? 'border-[#2a3250]' : 'border-gray-100'}`}>
               <div className="flex items-center gap-2">
-                <ScanLine size={18} className="text-[#7367f0]" />
+                <ScanLine size={18} className="text-[#e8d47a]" />
                 <div>
                   <h2 className={`font-black text-base ${isDark ? 'text-white' : 'text-gray-900'}`}>Scan Returns</h2>
                   <p className={`text-[11px] ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Verify item, then accept or reject.</p>
@@ -522,7 +522,7 @@ export default function ReturnsManagement() {
               {/* scan input — camera inside input box, no 3rd button on mobile */}
               <form onSubmit={wizIdentify} className="flex gap-2 min-w-0">
                 <div className={`flex items-center gap-2 flex-1 min-w-0 px-3 py-2.5 rounded-2xl border ${isDark ? 'bg-[#12172a] border-[#2a3250]' : 'bg-gray-50 border-gray-200'}`}>
-                  <Scan size={16} className="text-[#7367f0] flex-shrink-0" />
+                  <Scan size={16} className="text-[#e8d47a] flex-shrink-0" />
                   <input ref={wizInputRef} value={wizTracking}
                     onChange={e => setWizTracking(e.target.value)} autoFocus
                     placeholder="Tracking ID..."
@@ -536,7 +536,7 @@ export default function ReturnsManagement() {
                         wizInputRef.current?.blur();
                         wizIdentifyByTracking(v);
                       } catch (e: any) { showMsg(false, e?.message || 'Scan cancelled'); }
-                    }} className="flex-shrink-0 text-[#7367f0] p-0.5">
+                    }} className="flex-shrink-0 text-[#e8d47a] p-0.5">
                       <Camera size={18} />
                     </button>
                   )}
@@ -561,8 +561,8 @@ export default function ReturnsManagement() {
                 <div className={`rounded-2xl border p-4 ${isDark ? 'border-[#2a3250] bg-[#12172a]' : 'border-gray-200 bg-gray-50'}`}>
                   {/* product header */}
                   <div className="flex items-center gap-2 mb-3">
-                    <span className="w-10 h-10 rounded-xl bg-[#7367f0]/15 flex items-center justify-center flex-shrink-0">
-                      <Package size={20} className="text-[#7367f0]" />
+                    <span className="w-10 h-10 rounded-xl bg-[#e8d47a]/15 flex items-center justify-center flex-shrink-0">
+                      <Package size={20} className="text-[#e8d47a]" />
                     </span>
                     <div className="min-w-0">
                       <p className={`font-bold text-sm leading-tight ${isDark ? 'text-white' : 'text-gray-900'}`}>
@@ -594,7 +594,7 @@ export default function ReturnsManagement() {
 
                   {/* BOM / Kit components */}
                   {wizBusy && wizComponents.length === 0 && (
-                    <div className="flex items-center gap-2 py-2 text-[11px] text-[#7367f0]">
+                    <div className="flex items-center gap-2 py-2 text-[11px] text-[#e8d47a]">
                       <RefreshCw size={12} className="animate-spin" /> Loading components…
                     </div>
                   )}
@@ -607,7 +607,7 @@ export default function ReturnsManagement() {
                         {isKit && (
                           <button type="button"
                             onClick={() => { const all = wizComponents.every(c => c.selected); setWizComponents(prev => prev.map(c => ({ ...c, selected: !all }))); }}
-                            className="text-[11px] font-semibold text-[#7367f0]">
+                            className="text-[11px] font-semibold text-[#e8d47a]">
                             {wizComponents.every(c => c.selected) ? 'Clear all' : 'Select all'}
                           </button>
                         )}
@@ -618,10 +618,10 @@ export default function ReturnsManagement() {
                             className={`flex items-center gap-2.5 px-3 py-2.5 cursor-pointer transition-opacity ${c.selected ? '' : 'opacity-40'} ${isDark ? 'hover:bg-white/5' : 'hover:bg-gray-50'}`}>
                             <input type="checkbox" checked={c.selected}
                               onChange={() => toggleComponent(c.product_id)}
-                              className="rounded border-[#2a3250] accent-[#7367f0]" />
+                              className="rounded border-[#2a3250] accent-[#e8d47a]" />
                             <span className={`flex-1 text-xs min-w-0 ${isDark ? 'text-white' : 'text-gray-900'}`} title={c.name}>
                               {c.default_code && (
-                                <span className="font-mono text-[#7367f0] mr-1">[{c.default_code}]</span>
+                                <span className="font-mono text-[#e8d47a] mr-1">[{c.default_code}]</span>
                               )}
                               {c.name}
                             </span>

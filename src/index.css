@@ -47,7 +47,7 @@
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
   --sidebar-bg: #12172a;
-  --sidebar-active: rgba(139, 92, 246, 0.1);
+  --sidebar-active: rgba(232, 212, 122, 0.1);
   --header-bg: rgba(15, 20, 34, 0.95);
   --shadow-card: 0 1px 3px rgba(0,0,0,0.4), 0 8px 32px rgba(0,0,0,0.25);
   --scrollbar-track: #161b2e;
@@ -91,7 +91,7 @@ body {
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #8b5cf6;
+  background: #e8d47a;
 }
 
 /* ===========================
@@ -109,7 +109,7 @@ body {
 
   .card-hover:hover {
     @apply scale-[1.01];
-    box-shadow: 0 8px 32px rgba(139, 92, 246, 0.15);
+    box-shadow: 0 8px 32px rgba(232, 212, 122, 0.15);
   }
 
   /* Glassmorphism panels (dark mode) */
@@ -130,23 +130,23 @@ body {
   /* Gradient text */
   .gradient-text {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #8b5cf6, #3d5af1);
+    background-image: linear-gradient(135deg, #e8d47a, #3d5af1);
   }
 
   .gradient-text-cyan {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #06b6d4, #8b5cf6);
+    background-image: linear-gradient(135deg, #06b6d4, #e8d47a);
   }
 
   /* Gradient buttons */
   .btn-primary {
     @apply px-4 py-2 rounded-xl font-semibold text-sm text-white transition-all duration-200 flex items-center gap-2;
-    background: linear-gradient(135deg, #8b5cf6, #3d5af1);
-    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+    background: linear-gradient(135deg, #e8d47a, #3d5af1);
+    box-shadow: 0 4px 12px rgba(232, 212, 122, 0.4);
   }
   .btn-primary:hover {
     @apply brightness-110 scale-[1.02];
-    box-shadow: 0 6px 20px rgba(139, 92, 246, 0.5);
+    box-shadow: 0 6px 20px rgba(232, 212, 122, 0.5);
   }
   .btn-primary:active {
     @apply scale-[0.98];
@@ -163,7 +163,7 @@ body {
   }
   .btn-secondary:hover {
     color: var(--text-primary);
-    border-color: #8b5cf6;
+    border-color: #e8d47a;
   }
 
   .btn-ghost {
@@ -193,8 +193,8 @@ body {
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
   }
   .input:focus {
-    border-color: #8b5cf6;
-    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+    border-color: #e8d47a;
+    box-shadow: 0 0 0 3px rgba(232, 212, 122, 0.15);
   }
   .input::placeholder {
     color: var(--text-muted);
@@ -262,12 +262,12 @@ body {
   }
   .nav-link.active {
     background-color: var(--sidebar-active);
-    color: #8b5cf6;
+    color: #e8d47a;
     font-weight: 600;
   }
   .dark .nav-link.active {
-    background: rgba(139, 92, 246, 0.15);
-    color: #a78bfa;
+    background: rgba(232, 212, 122, 0.15);
+    color: #e8d47a;
   }
 
   /* Skeleton loading */
@@ -365,7 +365,7 @@ input[type=range]::-webkit-slider-thumb {
    Glassmorphic glow effects
    =========================== */
 .glow-violet {
-  box-shadow: 0 0 20px rgba(139, 92, 246, 0.25), 0 0 40px rgba(139, 92, 246, 0.1);
+  box-shadow: 0 0 20px rgba(232, 212, 122, 0.25), 0 0 40px rgba(232, 212, 122, 0.1);
 }
 .glow-blue {
   box-shadow: 0 0 20px rgba(61, 90, 241, 0.25), 0 0 40px rgba(61, 90, 241, 0.1);
@@ -396,7 +396,7 @@ input[type=range]::-webkit-slider-thumb {
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.4), rgba(61, 90, 241, 0.2), transparent);
+  background: linear-gradient(135deg, rgba(232, 212, 122, 0.4), rgba(61, 90, 241, 0.2), transparent);
   z-index: -1;
   opacity: 0;
   transition: opacity 0.3s;
@@ -473,7 +473,7 @@ input[type=range]::-webkit-slider-thumb {
   width: 3px;
   height: 60%;
   border-radius: 0 2px 2px 0;
-  background: #7367f0;
+  background: #e8d47a;
 }
 
 /* ===========================
@@ -507,7 +507,7 @@ textarea.input {
   border: 1px solid rgba(255,255,255,0.15);
 }
 .toggle-track.on {
-  background: linear-gradient(135deg, #8b5cf6, #3d5af1);
+  background: linear-gradient(135deg, #e8d47a, #3d5af1);
   border-color: transparent;
 }
 .toggle-thumb {
@@ -546,3 +546,90 @@ textarea.input {
 .recharts-sector:focus,
 .recharts-wrapper *:focus,
 .recharts-wrapper *:focus-visible { outline: none !important; }
+
+/* =====================================================================
+   Glass theme — "packing floor at night": ink backdrop with teal (thermal
+   screen) and amber (parcel tape) light; every panel is frosted glass.
+   One accent: parcel amber (#e8d47a). Hairlines from the ink ramp.
+   ===================================================================== */
+:root {
+  --accent: #e8d47a;
+  --accent-ink: #1a1206;           /* text on amber */
+  --accent-text: #6b5a12;          /* amber as text on light glass (contrast) */
+  --good: #1b7a72;
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-strong: rgba(255, 255, 255, 0.72);
+  --glass-soft: rgba(255, 255, 255, 0.34);
+  --glass-line: rgba(14, 22, 32, 0.10);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-blur: blur(22px) saturate(160%);
+  --glass-shadow: 0 1px 0 rgba(255,255,255,0.6) inset, 0 8px 32px rgba(15, 30, 45, 0.10);
+  --backdrop:
+    radial-gradient(60% 50% at 12% 8%, rgba(36, 150, 140, 0.20), transparent 70%),
+    radial-gradient(55% 45% at 92% 18%, rgba(232, 212, 122, 0.20), transparent 70%),
+    radial-gradient(70% 60% at 50% 110%, rgba(36, 150, 140, 0.14), transparent 70%),
+    linear-gradient(180deg, #eef2f4 0%, #e6ecef 100%);
+}
+.dark {
+  --accent-text: #e8d47a;
+  --glass: rgba(18, 26, 36, 0.52);
+  --glass-strong: rgba(16, 23, 32, 0.74);
+  --glass-soft: rgba(255, 255, 255, 0.05);
+  --glass-line: rgba(220, 235, 245, 0.09);
+  --glass-edge: rgba(255, 255, 255, 0.10);
+  --glass-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 12px 40px rgba(0, 0, 0, 0.35);
+  --backdrop:
+    radial-gradient(55% 45% at 10% 0%, rgba(36, 150, 140, 0.28), transparent 70%),
+    radial-gradient(50% 40% at 95% 12%, rgba(232, 212, 122, 0.18), transparent 70%),
+    radial-gradient(70% 55% at 50% 115%, rgba(24, 98, 92, 0.30), transparent 70%),
+    linear-gradient(180deg, #0a0f15 0%, #0c1218 100%);
+  --bg: #0b1016;
+  --bg-card: rgba(18, 26, 36, 0.52);
+  --border: rgba(220, 235, 245, 0.09);
+  --sidebar-bg: rgba(12, 18, 26, 0.6);
+  --sidebar-active: rgba(232, 212, 122, 0.12);
+  --header-bg: rgba(12, 18, 26, 0.55);
+}
+html, body, #root { background: var(--backdrop) fixed !important; background-color: var(--bg) !important; }
+
+/* Panels and cards (the colours pages hard-code) become frosted glass */
+.dark .bg-\[\#161b2e\], .dark .bg-\[\#12172a\], .dark .bg-\[\#161d33\], .dark .bg-\[\#1f2937\], .dark .bg-\[\#111827\],
+.dark .bg-\[\#0f1422\], .dark .bg-\[\#1d2540\], .dark\:bg-\[\#161b2e\], .dark .dark\:bg-\[\#161b2e\], .dark .dark\:bg-\[\#12172a\],
+html:not(.dark) .bg-white, html:not(.dark) .bg-white\/80, html:not(.dark) .bg-surface-light-card {
+  background: var(--glass) !important;
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+.dark .bg-\[\#161b2e\], .dark .bg-\[\#12172a\], .dark .bg-\[\#161d33\], html:not(.dark) .bg-white { box-shadow: var(--glass-shadow); }
+/* Page grounds stay clear so the backdrop shows through */
+.dark .bg-\[\#0f1422\], html:not(.dark) .bg-\[\#f8f9fc\], html:not(.dark) .bg-surface-light { background: transparent !important; backdrop-filter: none; box-shadow: none; }
+/* Inputs, hovers, inner surfaces: a lighter frost */
+.dark .bg-\[\#1e2440\], .dark .bg-\[\#2a3250\], .dark .bg-\[\#1e2440\]\/60, .dark .bg-white\/5, .dark .bg-white\/10,
+html:not(.dark) .bg-gray-50, html:not(.dark) .bg-gray-100 { background: var(--glass-soft) !important; }
+/* Hairlines from the ink ramp, never coloured */
+.dark .border-\[\#2a3250\], .border-\[\#283046\], html:not(.dark) .border-gray-200, html:not(.dark) .border-gray-100 { border-color: var(--glass-line) !important; }
+/* Amber accent: dark text on amber, darker amber when used as text on light glass */
+.bg-\[\#e8d47a\].text-white, .bg-violet-500.text-white, .bg-violet-600.text-white, .bg-primary-500.text-white { color: var(--accent-ink) !important; }
+html:not(.dark) .text-\[\#e8d47a\], html:not(.dark) .text-violet-600, html:not(.dark) .text-violet-700 { color: var(--accent-text) !important; }
+/* Gradients that were violet→indigo become one quiet amber surface (no hue gradients) */
+.bg-gradient-to-r.from-violet-500, .bg-gradient-to-br.from-violet-500, .bg-gradient-to-r.from-indigo-500 { background: var(--accent) !important; color: var(--accent-ink) !important; }
+
+/* Shared glass utilities for the redesigned shell */
+.glass { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow); }
+.glass-strong { background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-line); }
+.chip-awb { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--glass-soft); border: 1px solid var(--glass-line); letter-spacing: 0.01em; }
+
+/* Accessibility: frosted surfaces become solid when the system asks for less transparency / more contrast */
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-strong, .dark .bg-\[\#161b2e\], .dark .bg-\[\#12172a\], html:not(.dark) .bg-white { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  :root { --glass: #f4f6f8; --glass-strong: #ffffff; }
+  .dark { --glass: #121a24; --glass-strong: #0f1620; }
+}
+@media (prefers-contrast: more) {
+  :root { --glass-line: rgba(14, 22, 32, 0.35); }
+  .dark { --glass-line: rgba(230, 240, 248, 0.35); }
+}
+
+/* unslop: sentence-case labels, no heavy display weights, quiet icons inside stat cards */
+.uppercase.tracking-wider, .uppercase.tracking-widest, .uppercase.tracking-wide { text-transform: none !important; letter-spacing: 0 !important; }
+.font-black, .font-extrabold { font-weight: 600 !important; }
+[data-tone="quiet"] svg { color: currentColor !important; }

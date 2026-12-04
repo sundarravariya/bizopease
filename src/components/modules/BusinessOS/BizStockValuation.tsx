@@ -200,7 +200,7 @@ export default function BizStockValuation() {
           onClick={() => setInStockOnly((v) => !v)}
           className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border transition-colors ${
             inStockOnly
-              ? 'bg-[#8b5cf6]/20 text-[#a78bfa] border-[#8b5cf6]/30'
+              ? 'bg-[#e8d47a]/20 text-[#e8d47a] border-[#e8d47a]/30'
               : isDark
                 ? 'border-white/10 text-gray-500 hover:text-gray-300'
                 : 'border-gray-200 text-gray-400 hover:text-gray-600'
@@ -218,7 +218,7 @@ export default function BizStockValuation() {
           </div>
           {loading ? (
             <div className="h-48 flex items-center justify-center">
-              <RefreshCw className="w-6 h-6 animate-spin text-[#8b5cf6]" />
+              <RefreshCw className="w-6 h-6 animate-spin text-[#e8d47a]" />
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -280,7 +280,7 @@ export default function BizStockValuation() {
                   formatter={(val: number) => formatRs(val)}
                   contentStyle={{ background: isDark ? '#1e2440' : '#fff', border: isDark ? '1px solid #2a3250' : '1px solid #e5e7eb', borderRadius: 8, fontSize: 11 }}
                 />
-                <Bar dataKey="value" name="Capital Value" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="value" name="Capital Value" fill="#e8d47a" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

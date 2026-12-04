@@ -83,7 +83,7 @@ export async function initPushNotifications() {
               body: notification.body || '',
               channelId: ch.id,
               smallIcon: 'ic_stat_icon_config_sample',
-              iconColor: priority === '3' ? '#ef4444' : priority === '2' ? '#f59e0b' : '#7367f0',
+              iconColor: priority === '3' ? '#ef4444' : priority === '2' ? '#f59e0b' : '#e8d47a',
               schedule: { at: new Date(Date.now() + 100) },
             }],
           });
@@ -111,7 +111,7 @@ export async function notifyTask(task: { id: number; name: string; description?:
           body: task.name + (task.description ? `\n${String(task.description).slice(0, 80)}` : ''),
           channelId: ch.id,
           smallIcon: 'ic_stat_icon_config_sample',
-          iconColor: task.priority === '3' ? '#ef4444' : task.priority === '2' ? '#f59e0b' : '#7367f0',
+          iconColor: task.priority === '3' ? '#ef4444' : task.priority === '2' ? '#f59e0b' : '#e8d47a',
           schedule: { at: new Date(Date.now() + 100) }, // near-immediate
           extra: { taskId: task.id, priority: task.priority },
         }],

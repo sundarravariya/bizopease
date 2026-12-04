@@ -27,7 +27,7 @@ const agoOf = (dt?: string) => {
   const h = Math.floor(mins / 60); return `${h}h ${mins % 60}m ago`;
 };
 
-const COLORS = ['#7367f0', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#ec4899', '#8b5cf6', '#3b82f6'];
+const COLORS = ['#e8d47a', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#ec4899', '#e8d47a', '#3b82f6'];
 const pinIcon = (color: string, label: string, live: boolean) => L.divIcon({
   className: '', iconSize: [34, 34], iconAnchor: [17, 17],
   html: `<div style="position:relative"><div style="width:32px;height:32px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${color};border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center"><span style="transform:rotate(45deg);color:#fff;font-weight:800;font-size:12px">${label}</span></div>${live ? `<span style="position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#22c55e;border:2px solid #fff;animation:pulse 1.5s infinite"></span>` : ''}</div>`,
@@ -48,7 +48,7 @@ export default function LiveMap() {
   const sub = isDark ? 'text-[#5a6a8a]' : 'text-gray-400';
   const card = isDark ? 'bg-[#161b2e] border-[#2a3250]' : 'bg-white border-gray-200';
 
-  const colorOf = (empId: number) => COLORS[employees.findIndex(e => e.id === empId) % COLORS.length] || '#7367f0';
+  const colorOf = (empId: number) => COLORS[employees.findIndex(e => e.id === empId) % COLORS.length] || '#e8d47a';
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -143,7 +143,7 @@ export default function LiveMap() {
         {/* Side list */}
         <div className="space-y-2">
           <div className={`card border ${card} p-3 flex items-center gap-2`}>
-            <Users size={15} className="text-[#7367f0]" /><span className={`text-xs font-bold ${txt}`}>Staff</span>
+            <Users size={15} className="text-[#e8d47a]" /><span className={`text-xs font-bold ${txt}`}>Staff</span>
           </div>
           {employees.map(emp => {
             const pt = pointFor(emp.id);
@@ -151,7 +151,7 @@ export default function LiveMap() {
             const day = days.find(d => d.employee_id?.[0] === emp.id);
             return (
               <button key={emp.id} onClick={() => pt && focus(emp.id)} disabled={!pt}
-                className={`w-full card border ${card} p-3 text-left transition-all ${selId === emp.id ? 'ring-2 ring-[#7367f0]' : ''} ${!pt ? 'opacity-50' : 'hover:border-[#7367f0]/50'}`}>
+                className={`w-full card border ${card} p-3 text-left transition-all ${selId === emp.id ? 'ring-2 ring-[#e8d47a]' : ''} ${!pt ? 'opacity-50' : 'hover:border-[#e8d47a]/50'}`}>
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0" style={{ background: colorOf(emp.id) }}>{emp.name[0].toUpperCase()}</div>
                   <div className="min-w-0 flex-1">
@@ -160,7 +160,7 @@ export default function LiveMap() {
                       {pt?.live ? <><CircleDot size={10} className="text-emerald-500" /> {agoOf(p?.logged_at)}</> : pt ? <><MapPin size={10} /> at check-in</> : 'no location'}
                     </p>
                   </div>
-                  {pt && <Navigation size={13} className="text-[#7367f0]" />}
+                  {pt && <Navigation size={13} className="text-[#e8d47a]" />}
                 </div>
                 {day && (
                   <div className={`flex gap-3 mt-2 pt-2 border-t text-[11px] ${isDark ? 'border-[#2a3250]' : 'border-gray-100'}`}>

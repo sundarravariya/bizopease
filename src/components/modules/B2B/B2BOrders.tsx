@@ -426,7 +426,7 @@ export default function B2BOrders() {
 
       {/* Bulk Action Bar */}
       {selectedIds.size > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 px-4 py-3 rounded-2xl shadow-2xl border border-[#7367f0]/30 bg-[#161b2e]/95 backdrop-blur-sm animate-fade-in">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 px-4 py-3 rounded-2xl shadow-2xl border border-[#e8d47a]/30 bg-[#161b2e]/95 backdrop-blur-sm animate-fade-in">
           <span className="text-xs font-bold text-violet-400 mr-1">{selectedIds.size} selected</span>
           <button onClick={handleBulkCancel} className="px-3 py-1.5 bg-red-500/10 text-red-400 border border-red-500/20 text-xs font-bold rounded-lg hover:bg-red-500/20 transition-all flex items-center gap-1">
             <Ban size={11} /> Cancel
@@ -525,7 +525,7 @@ export default function B2BOrders() {
                       <button
                         onClick={() => handleOpenDetails(order)}
                         title="Audit / Set Prices"
-                        className="px-2 py-1 bg-[#8b5cf6]/10 text-[#8b5cf6] border border-[#8b5cf6]/20 text-xs font-bold rounded-lg hover:bg-[#8b5cf6]/20 transition-all flex items-center gap-1"
+                        className="px-2 py-1 bg-[#e8d47a]/10 text-[#e8d47a] border border-[#e8d47a]/20 text-xs font-bold rounded-lg hover:bg-[#e8d47a]/20 transition-all flex items-center gap-1"
                       >
                         <DollarSign size={11} /> Pricing
                       </button>

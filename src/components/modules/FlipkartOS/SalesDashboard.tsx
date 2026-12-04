@@ -12,7 +12,7 @@ import {
 
 interface Account { id: number; name: string; }
 
-const COLORS = ['#7367f0', '#3d5af1', '#06b6d4', '#10b981', '#f59e0b', '#ef4444'];
+const COLORS = ['#e8d47a', '#3d5af1', '#06b6d4', '#10b981', '#f59e0b', '#ef4444'];
 
 function fmt(raw: unknown) {
   const n = Number(raw) || 0;
@@ -481,7 +481,7 @@ export default function SalesDashboard() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-        <KPI label="Gross Units" value={kpis.grossUnits.toLocaleString('en-IN')} icon={Package} color="#7367f0" />
+        <KPI label="Gross Units" value={kpis.grossUnits.toLocaleString('en-IN')} icon={Package} color="#e8d47a" />
         <KPI label="GMV" value={fmt(kpis.gmv)} sub="Gross Merchandise Value" icon={IndianRupee} color="#10b981" />
         <KPI label="Final Sales" value={fmt(kpis.finalSalesAmt)} sub="After returns/cancels" icon={ShoppingBag} color="#3d5af1" />
         <div className="card p-4 flex items-start justify-between">
@@ -505,7 +505,7 @@ export default function SalesDashboard() {
 
       {loading ? (
         <div className="card h-48 flex items-center justify-center gap-3">
-          <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+          <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
           <span className={`text-sm ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Loading sales data...</span>
         </div>
       ) : weeklyChart.length === 0 && categoryChart.length === 0 ? (
@@ -536,7 +536,7 @@ export default function SalesDashboard() {
                         ]}
                         contentStyle={{ background: isDark ? '#1e2440' : '#fff', border: `1px solid ${gridColor}`, borderRadius: 8, fontSize: 11 }}
                       />
-                      <Bar dataKey="units" fill="#7367f0" radius={[4, 4, 0, 0]} name="units" />
+                      <Bar dataKey="units" fill="#e8d47a" radius={[4, 4, 0, 0]} name="units" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -578,13 +578,13 @@ export default function SalesDashboard() {
               <div className="flex items-center gap-1">
                 <button
                   onClick={() => setRecordTab('fsn')}
-                  className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-colors ${recordTab === 'fsn' ? 'bg-[#7367f0] text-white' : isDark ? 'bg-[#1e2440] text-[#8897b5] hover:bg-[#2a3250]' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}
+                  className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-colors ${recordTab === 'fsn' ? 'bg-[#e8d47a] text-white' : isDark ? 'bg-[#1e2440] text-[#8897b5] hover:bg-[#2a3250]' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}
                 >
                   By FSN
                 </button>
                 <button
                   onClick={() => setRecordTab('product')}
-                  className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-colors ${recordTab === 'product' ? 'bg-[#7367f0] text-white' : isDark ? 'bg-[#1e2440] text-[#8897b5] hover:bg-[#2a3250]' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}
+                  className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-colors ${recordTab === 'product' ? 'bg-[#e8d47a] text-white' : isDark ? 'bg-[#1e2440] text-[#8897b5] hover:bg-[#2a3250]' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}
                 >
                   By Product (BOM)
                 </button>
@@ -622,11 +622,11 @@ export default function SalesDashboard() {
                   <tbody>
                     {rows.slice(rowOffset, rowOffset + ROW_LIMIT).map((r: any, i: number) => (
                       <tr key={`${r.sku_id}-${i}`}>
-                        <td className={`font-mono text-[11px] font-medium max-w-[180px] truncate ${isDark ? 'text-[#7367f0]' : 'text-violet-600'}`} title={r.sku_id || ''}>{r.sku_id || '—'}</td>
+                        <td className={`font-mono text-[11px] font-medium max-w-[180px] truncate ${isDark ? 'text-[#e8d47a]' : 'text-violet-600'}`} title={r.sku_id || ''}>{r.sku_id || '—'}</td>
                         <td className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>{r.seller_sku || <span className={isDark ? 'text-[#3d4f7c]' : 'text-gray-300'}>—</span>}</td>
                         <td className={`text-right ${isDark ? 'text-[#8897b5]' : 'text-gray-500'}`}>{(r.gross_units || 0).toLocaleString('en-IN')}</td>
                         <td className={`text-right font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>{(r.final_sale_units || 0).toLocaleString('en-IN')}</td>
-                        <td className="text-right font-bold text-[#7367f0]">{fmt(r.final_sale_amount)}</td>
+                        <td className="text-right font-bold text-[#e8d47a]">{fmt(r.final_sale_amount)}</td>
                       </tr>
                     ))}
                     {rows.length === 0 && (
@@ -680,9 +680,9 @@ export default function SalesDashboard() {
                   <tbody>
                     {topProducts.map(p => (
                       <tr key={p.id}>
-                        <td className={`font-mono text-xs font-medium ${isDark ? 'text-[#7367f0]' : 'text-violet-600'}`}>{p.sku}</td>
+                        <td className={`font-mono text-xs font-medium ${isDark ? 'text-[#e8d47a]' : 'text-violet-600'}`}>{p.sku}</td>
                         <td className={`text-right font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>{p.units.toLocaleString('en-IN')}</td>
-                        <td className={`text-right font-bold text-[#7367f0]`}>{fmt(p.amount)}</td>
+                        <td className={`text-right font-bold text-[#e8d47a]`}>{fmt(p.amount)}</td>
                       </tr>
                     ))}
                   </tbody>

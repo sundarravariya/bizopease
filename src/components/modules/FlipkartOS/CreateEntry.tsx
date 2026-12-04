@@ -140,8 +140,8 @@ export default function CreateEntry() {
 
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-[#7367f0]/15 flex items-center justify-center">
-          <PlusCircle size={18} className="text-[#7367f0]" />
+        <div className="w-10 h-10 rounded-xl bg-[#e8d47a]/15 flex items-center justify-center">
+          <PlusCircle size={18} className="text-[#e8d47a]" />
         </div>
         <div>
           <h1 className={`text-xl font-black ${pt}`}>Create Ledger Entry</h1>
@@ -157,9 +157,9 @@ export default function CreateEntry() {
             <button key={t.key} type="button"
               onClick={() => { setEntryType(t.key); setForm({ date: new Date().toISOString().slice(0, 10) }); setVendorTxns([]); }}
               className={`p-3 rounded-xl border text-left transition-all ${entryType === t.key
-                ? 'border-[#7367f0] bg-[#7367f0]/10'
-                : isDark ? 'border-[#2a3250] hover:border-[#7367f0]/50' : 'border-gray-200 hover:border-violet-300'}`}>
-              <p className={`text-xs font-bold ${entryType === t.key ? 'text-[#7367f0]' : pt}`}>{t.label}</p>
+                ? 'border-[#e8d47a] bg-[#e8d47a]/10'
+                : isDark ? 'border-[#2a3250] hover:border-[#e8d47a]/50' : 'border-gray-200 hover:border-violet-300'}`}>
+              <p className={`text-xs font-bold ${entryType === t.key ? 'text-[#e8d47a]' : pt}`}>{t.label}</p>
               <p className={`text-[10px] mt-0.5 ${st}`}>{t.desc}</p>
             </button>
           ))}
@@ -192,9 +192,9 @@ export default function CreateEntry() {
             <input type="number" step="0.01" placeholder="0.00" value={form.deduction_percent || ''} onChange={e => setF('deduction_percent', e.target.value)} className={inp} />
           </div>
           {expectedCash && (
-            <div className={`p-3 rounded-xl border ${isDark ? 'bg-[#7367f0]/8 border-[#7367f0]/25' : 'bg-violet-50 border-violet-200'}`}>
+            <div className={`p-3 rounded-xl border ${isDark ? 'bg-[#e8d47a]/8 border-[#e8d47a]/25' : 'bg-violet-50 border-violet-200'}`}>
               <p className={`text-xs ${st}`}>Expected Cash Received:</p>
-              <p className="text-lg font-bold text-[#7367f0]">Rs.{expectedCash}</p>
+              <p className="text-lg font-bold text-[#e8d47a]">Rs.{expectedCash}</p>
             </div>
           )}
           <div>

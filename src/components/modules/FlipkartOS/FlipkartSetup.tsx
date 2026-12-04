@@ -333,7 +333,7 @@ export default function FlipkartSetup() {
         {TABS.map(t => (
           <button key={t.key} onClick={() => setTab(t.key)}
             className={`flex-shrink-0 flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-all whitespace-nowrap ${
-              tab === t.key ? 'border-[#7367f0] text-[#7367f0]'
+              tab === t.key ? 'border-[#e8d47a] text-[#e8d47a]'
               : `border-transparent ${isDark ? 'text-[#6a7a9a] hover:text-white' : 'text-gray-500 hover:text-gray-900'}`
             }`}>
             <t.icon size={14} />
@@ -427,7 +427,7 @@ export default function FlipkartSetup() {
 
           <div className={`${cardBg} rounded-2xl overflow-hidden`}>
             {loading ? (
-              <div className="h-32 flex items-center justify-center"><RefreshCw size={18} className="animate-spin text-[#7367f0]" /></div>
+              <div className="h-32 flex items-center justify-center"><RefreshCw size={18} className="animate-spin text-[#e8d47a]" /></div>
             ) : filteredListings.length === 0 ? (
               <div className={`py-12 text-center text-sm ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>No listings found.</div>
             ) : (
@@ -440,7 +440,7 @@ export default function FlipkartSetup() {
                     {filteredListings.map(l => (
                       <tr key={l.id} className={isDark ? 'hover:bg-white/3' : 'hover:bg-gray-50'}>
                         <td className={`${tdCls} font-semibold max-w-[180px] truncate`}>{l.name}</td>
-                        <td className={`${tdCls} font-mono text-[#7367f0]`}>{l.fsn || '--'}</td>
+                        <td className={`${tdCls} font-mono text-[#e8d47a]`}>{l.fsn || '--'}</td>
                         <td className={`${tdCls} font-mono text-xs`}>{l.sku || '--'}</td>
                         <td className={tdCls}>{l.category || '--'}</td>
                         <td className={tdCls}>--{(l.mrp || 0).toLocaleString('en-IN')}</td>
@@ -517,7 +517,7 @@ export default function FlipkartSetup() {
 
           <div className={`${cardBg} rounded-2xl overflow-hidden`}>
             {loading ? (
-              <div className="h-32 flex items-center justify-center"><RefreshCw size={18} className="animate-spin text-[#7367f0]" /></div>
+              <div className="h-32 flex items-center justify-center"><RefreshCw size={18} className="animate-spin text-[#e8d47a]" /></div>
             ) : filteredFsns.length === 0 ? (
               <div className={`py-12 text-center text-sm ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>
                 No FSN mappings found. Use "+ Add FSN" to create one, or upload a Master Listings XLS from the Upload Center.
@@ -531,7 +531,7 @@ export default function FlipkartSetup() {
                   <tbody className={`divide-y ${isDark ? 'divide-[#2a3250]' : 'divide-gray-100'}`}>
                     {filteredFsns.map(f => (
                       <tr key={f.id} className={isDark ? 'hover:bg-white/3' : 'hover:bg-gray-50'}>
-                        <td className={`${tdCls} font-mono text-[#7367f0] font-bold`}>{f.name}</td>
+                        <td className={`${tdCls} font-mono text-[#e8d47a] font-bold`}>{f.name}</td>
                         <td className={tdCls}>{Array.isArray(f.product_id) ? f.product_id[1] : '--'}</td>
                       </tr>
                     ))}
@@ -551,7 +551,7 @@ export default function FlipkartSetup() {
         <div className={`${cardBg} rounded-2xl overflow-hidden`}>
           <div className={`px-5 py-4 border-b flex items-center justify-between ${isDark ? 'border-[#2a3250]' : 'border-gray-100'}`}>
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-[#7367f0]/15 flex items-center justify-center"><Zap size={16} className="text-[#7367f0]" /></div>
+              <div className="w-8 h-8 rounded-xl bg-[#e8d47a]/15 flex items-center justify-center"><Zap size={16} className="text-[#e8d47a]" /></div>
               <h2 className={`font-bold text-sm ${isDark ? 'text-white' : 'text-gray-900'}`}>Flipkart Seller Accounts</h2>
             </div>
             <span className={`text-xs ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>{accounts.length} accounts</span>
@@ -571,7 +571,7 @@ export default function FlipkartSetup() {
               {accounts.map(a => (
                 <div key={a.id} className={`px-5 py-3 flex items-center justify-between ${isDark ? 'hover:bg-white/5' : 'hover:bg-gray-50'}`}>
                   <div className="flex items-center gap-3">
-                    <div className="w-7 h-7 rounded-lg bg-[#7367f0]/10 flex items-center justify-center text-[10px] font-black text-[#7367f0]">
+                    <div className="w-7 h-7 rounded-lg bg-[#e8d47a]/10 flex items-center justify-center text-[10px] font-black text-[#e8d47a]">
                       {a.name.charAt(0).toUpperCase()}
                     </div>
                     <span className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>{a.name}</span>
@@ -657,7 +657,7 @@ export default function FlipkartSetup() {
                     <tr key={w.id} className={isDark ? 'hover:bg-white/3' : 'hover:bg-gray-50'}>
                       <td className={`${tdCls} font-semibold`}>{w.name}</td>
                       <td className={tdCls}>{Array.isArray(w.account_id) ? w.account_id[1] : '--'}</td>
-                      <td className={`${tdCls} font-mono text-[#7367f0]`}>{w.flipkart_warehouse_code}</td>
+                      <td className={`${tdCls} font-mono text-[#e8d47a]`}>{w.flipkart_warehouse_code}</td>
                       <td className={tdCls}>{w.transit_days}d</td>
                       <td className={tdCls}>
                         <span className={`badge ${w.is_active ? 'badge-green' : 'badge-gray'}`}>{w.is_active ? 'Active' : 'Inactive'}</span>

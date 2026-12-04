@@ -243,7 +243,7 @@ export default function Bills() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: 'Total Bills', value: bills.length.toString(), icon: FileText, color: 'text-[#7367f0]', bg: 'bg-[#7367f0]/10' },
+          { label: 'Total Bills', value: bills.length.toString(), icon: FileText, color: 'text-[#e8d47a]', bg: 'bg-[#e8d47a]/10' },
           { label: 'Total Payable', value: `Rs.${(totalPayable / 100000).toFixed(1)}L`, icon: DollarSign, color: 'text-amber-400', bg: 'bg-amber-500/10' },
           { label: 'Overdue', value: overdueCount.toString(), icon: AlertTriangle, color: 'text-red-400', bg: 'bg-red-500/10' },
           { label: 'Paid', value: bills.filter(b => b.payment_state === 'paid').length.toString(), icon: CheckCircle, color: 'text-green-400', bg: 'bg-green-500/10' },
@@ -287,7 +287,7 @@ export default function Bills() {
       <div className="card overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-40 gap-3">
-            <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+            <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -304,9 +304,9 @@ export default function Bills() {
                 {filtered.map(b => {
                   const overdue = isOverdue(b);
                   return (
-                    <tr key={b.id} className={`${overdue ? isDark ? 'bg-red-500/5' : 'bg-red-50/40' : ''} ${selIds.has(b.id) ? isDark ? 'bg-[#7367f0]/5' : 'bg-violet-50' : ''}`}>
+                    <tr key={b.id} className={`${overdue ? isDark ? 'bg-red-500/5' : 'bg-red-50/40' : ''} ${selIds.has(b.id) ? isDark ? 'bg-[#e8d47a]/5' : 'bg-violet-50' : ''}`}>
                       {isAdmin && <td><input type="checkbox" className="rounded" checked={selIds.has(b.id)} onChange={() => setSelIds(prev => { const n = new Set(prev); n.has(b.id) ? n.delete(b.id) : n.add(b.id); return n; })} /></td>}
-                      <td className="font-mono text-xs font-semibold text-[#7367f0]">{b.name}</td>
+                      <td className="font-mono text-xs font-semibold text-[#e8d47a]">{b.name}</td>
                       <td className={`font-medium text-xs ${pt}`}>{Array.isArray(b.partner_id) ? b.partner_id[1] : '--'}</td>
                       <td className={`text-xs ${st}`}>{b.invoice_date || '--'}</td>
                       <td className={`text-xs font-semibold ${overdue ? 'text-red-400' : st}`}>
@@ -448,11 +448,11 @@ export default function Bills() {
                 <label className={`text-[10px] font-semibold block mb-1 ${st}`}>Vendor *</label>
                 <input value={partnerSearch} onChange={e => { setPartnerSearch(e.target.value); setShowPartDrop(true); setForm(f => ({ ...f, partner_id: '', partner_name: '' })); }}
                   onFocus={() => setShowPartDrop(true)} placeholder="Search vendor..." className={`${inp} w-full`} />
-                {form.partner_id && <div className="mt-1 text-xs font-semibold text-[#7367f0]">-- {form.partner_name}</div>}
+                {form.partner_id && <div className="mt-1 text-xs font-semibold text-[#e8d47a]">-- {form.partner_name}</div>}
                 {showPartDrop && filteredPartners.length > 0 && !form.partner_id && (
                   <div className={`absolute z-20 w-full rounded-xl border shadow-xl mt-1 max-h-40 overflow-y-auto ${isDark ? 'bg-[#1e2440] border-[#2a3250]' : 'bg-white border-gray-200'}`}>
                     {filteredPartners.map(p => (
-                      <button key={p.id} type="button" className={`w-full text-left px-3 py-2 text-xs hover:bg-[#7367f0]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
+                      <button key={p.id} type="button" className={`w-full text-left px-3 py-2 text-xs hover:bg-[#e8d47a]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
                         onClick={() => { setForm(f => ({ ...f, partner_id: p.id, partner_name: p.name })); setPartnerSearch(p.name); setShowPartDrop(false); }}>
                         {p.name}
                       </button>
@@ -490,7 +490,7 @@ export default function Bills() {
                 <div className="flex items-center justify-between mb-2">
                   <label className={`text-[10px] font-semibold ${st}`}>Bill Lines *</label>
                   <button type="button" onClick={() => setLines(p => [...p, { product_id: '', product_name: '', quantity: 1, price_unit: 0, name: '' }])}
-                    className="text-xs text-[#7367f0] font-semibold flex items-center gap-1 hover:underline"><Plus size={11} /> Add Line</button>
+                    className="text-xs text-[#e8d47a] font-semibold flex items-center gap-1 hover:underline"><Plus size={11} /> Add Line</button>
                 </div>
                 <div className={`rounded-xl border overflow-x-auto ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
                   <table className="w-full min-w-[560px]">
@@ -516,7 +516,7 @@ export default function Bills() {
                               {activeProdLine === idx && products.length > 0 && !line.product_id && (
                                 <div className={`absolute z-30 w-full rounded-xl border shadow-xl mt-1 max-h-44 overflow-y-auto ${isDark ? 'bg-[#1e2440] border-[#2a3250]' : 'bg-white border-gray-200'}`}>
                                   {products.map(p => (
-                                    <button key={p.id} type="button" className={`w-full text-left px-3 py-2 text-sm hover:bg-[#7367f0]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
+                                    <button key={p.id} type="button" className={`w-full text-left px-3 py-2 text-sm hover:bg-[#e8d47a]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
                                       onClick={() => { updateLine(idx, 'product_id', p.id); updateLine(idx, 'product_name', p.name); updateLine(idx, 'price_unit', p.standard_price); updateLine(idx, 'name', p.name); setActiveProdLine(null); setProducts([]); }}>
                                       {p.name}
                                     </button>
@@ -547,7 +547,7 @@ export default function Bills() {
                     <tfoot>
                       <tr className={`${isDark ? 'border-t border-[#2a3250]' : 'border-t border-gray-200'}`}>
                         <td colSpan={3} className={`px-3 py-3 text-sm font-bold text-right ${st}`}>Total:</td>
-                        <td className="px-3 py-3 text-right text-base font-black text-[#7367f0]">Rs.{lineTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                        <td className="px-3 py-3 text-right text-base font-black text-[#e8d47a]">Rs.{lineTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                         <td></td>
                       </tr>
                     </tfoot>

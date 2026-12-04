@@ -90,7 +90,7 @@ export default function Reports() {
                     : isDark ? 'bg-white/5 border-white/5 text-gray-300' : 'bg-white border-gray-100 text-gray-700'
                 }`}
               >
-                <span className={`font-black text-sm ${isActive ? 'text-[#8b5cf6]' : isDark ? 'text-white' : 'text-gray-900'}`}>
+                <span className={`font-black text-sm ${isActive ? 'text-[#e8d47a]' : isDark ? 'text-white' : 'text-gray-900'}`}>
                   {rep.name}
                 </span>
                 <span className={`text-[10px] leading-relaxed ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>

@@ -220,7 +220,7 @@ export default function BizSupplierReorders() {
           <p className={`text-[10px] uppercase tracking-wider font-semibold mt-1 ${st}`}>Action Required</p>
         </div>
         <div className={`${card} p-4`}>
-          <p className="text-2xl font-black text-[#7367f0]">{items.length}</p>
+          <p className="text-2xl font-black text-[#e8d47a]">{items.length}</p>
           <p className={`text-[10px] uppercase tracking-wider font-semibold mt-1 ${st}`}>Total SKUs</p>
         </div>
       </div>
@@ -238,7 +238,7 @@ export default function BizSupplierReorders() {
         <Filter size={13} className={st} />
         {(['all', 'critical', 'moderate', 'healthy'] as const).map(f => (
           <button key={f} onClick={() => setUrgencyFilter(f)}
-            className={`text-xs px-3 py-1 rounded-lg font-semibold capitalize transition-all border ${urgencyFilter === f ? 'bg-[#7367f0] text-white border-[#7367f0]' : isDark ? 'border-[#2a3250] text-[#5a6a8a] hover:text-white' : 'border-gray-200 text-gray-500 hover:text-gray-900'}`}>
+            className={`text-xs px-3 py-1 rounded-lg font-semibold capitalize transition-all border ${urgencyFilter === f ? 'bg-[#e8d47a] text-white border-[#e8d47a]' : isDark ? 'border-[#2a3250] text-[#5a6a8a] hover:text-white' : 'border-gray-200 text-gray-500 hover:text-gray-900'}`}>
             {f}
           </button>
         ))}
@@ -250,8 +250,8 @@ export default function BizSupplierReorders() {
 
       {/* Bulk action */}
       {selectedCount > 0 && (
-        <div className={`flex items-center justify-between p-4 rounded-xl border ${isDark ? 'bg-[#7367f0]/10 border-[#7367f0]/30' : 'bg-violet-50 border-violet-200'}`}>
-          <span className="text-xs text-[#7367f0] font-semibold">{selectedCount} items selected</span>
+        <div className={`flex items-center justify-between p-4 rounded-xl border ${isDark ? 'bg-[#e8d47a]/10 border-[#e8d47a]/30' : 'bg-violet-50 border-violet-200'}`}>
+          <span className="text-xs text-[#e8d47a] font-semibold">{selectedCount} items selected</span>
           <button onClick={handleCreateDraftPO} disabled={loading} className="flex items-center gap-2 btn-primary text-xs px-4 py-2">
             <ShoppingCart size={14} /> Generate Draft Purchase Order
           </button>
@@ -261,7 +261,7 @@ export default function BizSupplierReorders() {
       {/* Table */}
       {loading ? (
         <div className="flex items-center justify-center py-24">
-          <RefreshCw size={32} className="animate-spin text-[#7367f0]" />
+          <RefreshCw size={32} className="animate-spin text-[#e8d47a]" />
         </div>
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 gap-3">
@@ -295,7 +295,7 @@ export default function BizSupplierReorders() {
               </thead>
               <tbody className={`divide-y text-sm ${isDark ? 'divide-[#2a3250]' : 'divide-gray-100'}`}>
                 {filtered.map(item => (
-                  <tr key={item.id} className={`transition-colors ${isDark ? 'hover:bg-white/[0.03]' : 'hover:bg-gray-50'} ${item.selected ? 'bg-[#7367f0]/5' : ''}`}>
+                  <tr key={item.id} className={`transition-colors ${isDark ? 'hover:bg-white/[0.03]' : 'hover:bg-gray-50'} ${item.selected ? 'bg-[#e8d47a]/5' : ''}`}>
                     <td className="py-3 px-4">
                       {item.order_now_qty > 0 && (
                         <input type="checkbox" checked={!!item.selected} onChange={() => handleToggle(item.id)} className="rounded" />
@@ -329,7 +329,7 @@ export default function BizSupplierReorders() {
                     }`}>
                       {Number(item.pipeline_lowest_days) === 999 ? '--' : `${Number(item.pipeline_lowest_days).toFixed(1)}d`}
                     </td>
-                    <td className="py-3 px-4 text-right font-extrabold text-[#7367f0]">
+                    <td className="py-3 px-4 text-right font-extrabold text-[#e8d47a]">
                       {item.order_now_qty > 0 ? item.order_now_qty : <span className="text-xs text-green-400 font-medium">0</span>}
                     </td>
                     <td className={`py-3 px-4 text-right ${st}`}>{item.next_order_qty || '--'}</td>

@@ -61,7 +61,7 @@ export default function UnmappedFsns() {
         <div>
           <h1 className={`text-2xl font-black ${textMain}`}>Unmapped FSNs</h1>
           <p className={`text-xs mt-1 ${textMuted}`}>
-            FSNs in master listing with no matching product in <code className='text-[#7367f0]'>sr.multi.barcode</code>
+            FSNs in master listing with no matching product in <code className='text-[#e8d47a]'>sr.multi.barcode</code>
           </p>
         </div>
         <button onClick={load} disabled={loading}
@@ -100,7 +100,7 @@ export default function UnmappedFsns() {
 
       {loading && (
         <div className='flex flex-col items-center justify-center py-20 gap-3'>
-          <RefreshCw size={32} className='animate-spin text-[#7367f0]' />
+          <RefreshCw size={32} className='animate-spin text-[#e8d47a]' />
           <p className={`text-sm ${textMuted}`}>Loading unmapped FSNs…</p>
         </div>
       )}

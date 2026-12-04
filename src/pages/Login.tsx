@@ -244,58 +244,47 @@ export default function Login() {
   const dark = isDark;
 
   return (
-    <div className={`min-h-screen flex ${dark ? 'bg-[#0f1422]' : 'bg-gradient-to-br from-[#f0f4ff] via-[#faf5ff] to-[#f0f4ff]'}`}>
+    <div className="min-h-screen flex">
 
-      {/* ── Left panel — decorative ────────────────────────────────────────── */}
-      <div className="hidden lg:flex flex-1 relative overflow-hidden bg-gradient-to-br from-[#7367f0] via-[#5a52e0] to-[#3d5af1] items-center justify-center">
-        <div className="absolute top-[-10%] left-[-10%] w-96 h-96 rounded-full opacity-20"
-          style={{ background: 'radial-gradient(circle, #fff 0%, transparent 70%)' }} />
-        <div className="absolute bottom-[-5%] right-[-5%] w-80 h-80 rounded-full opacity-15"
-          style={{ background: 'radial-gradient(circle, #3d5af1 0%, transparent 70%)' }} />
-
-        <div className="relative z-10 text-white text-center px-12">
-          <div className="w-20 h-20 rounded-3xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center mx-auto mb-6 shadow-2xl">
-            <Zap size={36} className="text-white" />
+      {/* ── Left panel: what the workspace does, on glass over the backdrop ── */}
+      <div className="hidden lg:flex flex-1 items-center justify-center p-12">
+        <div className="glass rounded-3xl p-10 max-w-md w-full">
+          <div className="flex items-center gap-3 mb-10">
+            <span className="w-10 h-10 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] grid place-items-center font-semibold">B</span>
+            <span className={`text-lg font-semibold ${dark ? 'text-white' : 'text-[#101820]'}`}>{BRAND}</span>
           </div>
-          <h1 className="text-4xl font-black mb-4 leading-tight">BizOpease<br/>Business Portal</h1>
-          <p className="text-white/70 text-lg max-w-sm mx-auto leading-relaxed">
-            Complete Odoo 18 management — Flipkart OS, Settlements, B2B, Accounting and more.
-          </p>
-          <div className="mt-10 grid grid-cols-3 gap-4 max-w-sm mx-auto">
-            {[{ label: 'Modules', value: '12+' }, { label: 'Custom Addons', value: '5' }, { label: 'Real-time', value: 'Yes' }].map(s => (
-              <div key={s.label} className="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
-                <p className="text-2xl font-black">{s.value}</p>
-                <p className="text-white/60 text-xs mt-0.5">{s.label}</p>
-              </div>
-            ))}
+          <h1 className={`text-[34px] leading-[1.1] font-semibold tracking-[-0.02em] mb-4 ${dark ? 'text-white' : 'text-[#101820]'}`}>Orders, labels, claims and stock for your marketplace business</h1>
+          <p className={`text-[15px] leading-relaxed ${dark ? 'text-[#c3ccd6]' : 'text-[#3c4854]'}`}>Scan a parcel to see what goes in it, file SPF claims from your phone, and keep Flipkart sales, inventory and settlements in one place.</p>
+          <div className="mt-8 flex flex-wrap gap-2">
+            <span className="chip-awb">FMPP4499569887</span><span className="chip-awb">SPF · 135 days</span><span className="chip-awb">Labels · 3×5 in</span>
           </div>
         </div>
       </div>
 
       {/* ── Right panel — form ─────────────────────────────────────────────── */}
-      <div className={`flex-1 lg:max-w-[480px] flex flex-col items-center justify-center p-8 relative ${dark ? 'bg-[#0f1422]' : 'bg-white'}`}>
+      <div className="flex-1 lg:max-w-[480px] flex flex-col items-center justify-center p-8 relative glass-strong border-y-0 border-r-0">
 
         <button onClick={toggleTheme}
-          className={`absolute top-6 right-6 p-2.5 rounded-xl border transition-all ${dark ? 'border-[#2a3250] text-amber-400 hover:bg-[#1e2440]' : 'border-gray-200 text-violet-600 hover:bg-gray-50'}`}>
+          className={`absolute top-6 right-6 p-2.5 rounded-xl border transition-all ${dark ? 'border-[#2a3250] text-amber-400 hover:bg-[#1e2440]' : 'border-gray-200 text-[var(--accent-text)] hover:bg-gray-50'}`}>
           {dark ? <Moon size={18} /> : <Moon size={18} />}
         </button>
 
         <div className="w-full max-w-sm">
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-3 mb-8">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7367f0] to-[#3d5af1] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#e8d47a] flex items-center justify-center">
               <Zap size={20} className="text-white" />
             </div>
             <div>
               <p className={`font-black text-lg ${dark ? 'text-white' : 'text-gray-900'}`}>{BRAND}</p>
-              <p className="text-[11px] text-[#7367f0] font-semibold">Business Portal</p>
+              <p className="text-[11px] text-[#e8d47a] font-semibold">Business Portal</p>
             </div>
           </div>
 
           {/* ── STEP 1: Email ── */}
           {step === 'email' && (
             <>
-              <h2 className={`text-2xl font-black mb-1 ${dark ? 'text-white' : 'text-gray-900'}`}>Welcome back 👋</h2>
+              <h2 className={`text-2xl font-black mb-1 ${dark ? 'text-white' : 'text-gray-900'}`}>Sign in to your workspace</h2>
               <p className={`text-sm mb-8 ${dark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Enter your business email to find your workspace</p>
 
               {lookupError && (
@@ -315,19 +304,19 @@ export default function Login() {
                     <Mail size={16} className={`absolute left-3.5 top-1/2 -translate-y-1/2 ${dark ? 'text-[#4a5580]' : 'text-gray-400'}`} />
                     <input type="email" value={email} onChange={e => { setEmail(e.target.value); setLookupError(null); }}
                       placeholder="you@company.com" required autoFocus autoComplete="email"
-                      className={`input pl-10 ${dark ? 'bg-[#1e2440] border-[#2a3250] text-white focus:border-[#7367f0]' : 'border-gray-200 focus:border-[#7367f0]'}`} />
+                      className={`input pl-10 ${dark ? 'bg-[#1e2440] border-[#2a3250] text-white focus:border-[#e8d47a]' : 'border-gray-200 focus:border-[#e8d47a]'}`} />
                   </div>
                 </div>
                 <button type="submit" disabled={lookupLoading}
                   className="btn-primary w-full justify-center py-3 text-sm font-bold mt-2"
-                  style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+                  style={{ background: '#e8d47a' }}>
                   {lookupLoading ? <RefreshCw size={16} className="animate-spin" /> : <Mail size={16} />}
                   {lookupLoading ? 'Finding workspace...' : 'Continue →'}
                 </button>
               </form>
 
               <p className={`text-center text-sm mt-6 ${dark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>
-                New to {BRAND}? <Link to="/signup" className="text-[#7367f0] font-bold">Create a workspace</Link>
+                New to {BRAND}? <Link to="/signup" className="text-[#e8d47a] font-bold">Create a workspace</Link>
               </p>
             </>
           )}
@@ -336,7 +325,7 @@ export default function Login() {
           {step === 'password' && workspace && (
             <>
               <button onClick={goBack}
-                className={`flex items-center gap-1.5 text-xs font-semibold mb-6 transition-colors ${dark ? 'text-[#5a6a8a] hover:text-[#7367f0]' : 'text-gray-400 hover:text-violet-600'}`}>
+                className={`flex items-center gap-1.5 text-xs font-semibold mb-6 transition-colors ${dark ? 'text-[#5a6a8a] hover:text-[#e8d47a]' : 'text-gray-400 hover:text-violet-600'}`}>
                 <ArrowLeft size={14} /> Back
               </button>
 
@@ -380,7 +369,7 @@ export default function Login() {
                     <input id="biz-password-input" type={showPass ? 'text' : 'password'} value={password}
                       onChange={e => { if (password !== e.target.value) { clearError(); setLookupError(null); } setPassword(e.target.value); }}
                       placeholder="••••••••" required autoComplete="current-password"
-                      className={`input pl-10 pr-10 ${dark ? 'bg-[#1e2440] border-[#2a3250] text-white focus:border-[#7367f0]' : 'border-gray-200 focus:border-[#7367f0]'}`} />
+                      className={`input pl-10 pr-10 ${dark ? 'bg-[#1e2440] border-[#2a3250] text-white focus:border-[#e8d47a]' : 'border-gray-200 focus:border-[#e8d47a]'}`} />
                     <button type="button" onClick={() => setShowPass(p => !p)}
                       className={`absolute right-3.5 top-1/2 -translate-y-1/2 ${dark ? 'text-[#4a5580] hover:text-gray-300' : 'text-gray-400 hover:text-gray-600'}`}>
                       {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -389,7 +378,7 @@ export default function Login() {
                 </div>
                 <button type="submit" disabled={isLoading || lookupLoading}
                   className="btn-primary w-full justify-center py-3 text-sm font-bold mt-2"
-                  style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+                  style={{ background: '#e8d47a' }}>
                   {(isLoading || lookupLoading) ? <RefreshCw size={16} className="animate-spin" /> : <Lock size={16} />}
                   {(isLoading || lookupLoading) ? 'Signing in...' : 'Sign in to Workspace'}
                 </button>
@@ -401,12 +390,12 @@ export default function Login() {
           {step === 'otp' && (
             <>
               <button onClick={() => { setStep('password'); setOtpCode(''); setOtpError(''); }}
-                className={`flex items-center gap-1.5 text-xs font-semibold mb-6 transition-colors ${dark ? 'text-[#5a6a8a] hover:text-[#7367f0]' : 'text-gray-400 hover:text-violet-600'}`}>
+                className={`flex items-center gap-1.5 text-xs font-semibold mb-6 transition-colors ${dark ? 'text-[#5a6a8a] hover:text-[#e8d47a]' : 'text-gray-400 hover:text-violet-600'}`}>
                 <ArrowLeft size={14} /> Back
               </button>
 
-              <div className="w-14 h-14 rounded-2xl bg-[#7367f0]/15 flex items-center justify-center mx-auto mb-4">
-                <ShieldCheck size={28} className="text-[#7367f0]" />
+              <div className="w-14 h-14 rounded-2xl bg-[#e8d47a]/15 flex items-center justify-center mx-auto mb-4">
+                <ShieldCheck size={28} className="text-[#e8d47a]" />
               </div>
               <h2 className={`text-2xl font-black mb-1 text-center ${dark ? 'text-white' : 'text-gray-900'}`}>Admin Verification</h2>
               <p className={`text-sm mb-6 text-center ${dark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>
@@ -424,17 +413,17 @@ export default function Login() {
                 <input type="text" inputMode="numeric" maxLength={6} value={otpCode}
                   onChange={e => { setOtpCode(e.target.value.replace(/\D/g, '')); setOtpError(''); }}
                   placeholder="000000" autoFocus
-                  className={`w-full text-center text-3xl font-black tracking-[0.4em] py-4 rounded-2xl border outline-none transition-all ${dark ? 'bg-[#1e2440] border-[#2a3250] text-white focus:border-[#7367f0]' : 'bg-gray-50 border-gray-200 text-gray-900 focus:border-[#7367f0]'}`} />
+                  className={`w-full text-center text-3xl font-black tracking-[0.4em] py-4 rounded-2xl border outline-none transition-all ${dark ? 'bg-[#1e2440] border-[#2a3250] text-white focus:border-[#e8d47a]' : 'bg-gray-50 border-gray-200 text-gray-900 focus:border-[#e8d47a]'}`} />
 
                 <button onClick={handleOtpVerify} disabled={otpCode.length < 6 || otpVerifying}
                   className="btn-primary w-full justify-center py-3 text-sm font-bold"
-                  style={{ background: 'linear-gradient(135deg, #7367f0, #3d5af1)' }}>
+                  style={{ background: '#e8d47a' }}>
                   {otpVerifying ? <RefreshCw size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
                   {otpVerifying ? 'Verifying…' : 'Verify & Sign In'}
                 </button>
 
                 <button onClick={handleResendOtp} disabled={otpSending}
-                  className={`w-full text-center text-sm py-1 transition-colors ${dark ? 'text-[#7367f0] hover:text-[#9d95f5]' : 'text-violet-600 hover:text-violet-800'}`}>
+                  className={`w-full text-center text-sm py-1 transition-colors ${dark ? 'text-[#e8d47a] hover:text-[#9d95f5]' : 'text-violet-600 hover:text-violet-800'}`}>
                   {otpSending ? 'Sending…' : 'Resend code'}
                 </button>
               </div>

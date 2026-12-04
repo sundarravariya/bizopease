@@ -72,6 +72,8 @@ function getPrivateKey(): Promise<CryptoKey> {
 
 /** Wire QZ Tray's certificate + signature promises for signed (trusted) requests. */
 export function configureQzSecurity(qz: any): void {
+  // Built without VITE_QZ_PRIVATE_KEY: stay unsigned, so QZ Tray asks the user to Allow instead of failing.
+  if (!PRIVATE_KEY_PK8_B64) return;
   qz.security.setCertificatePromise((resolve: (cert: string) => void) => resolve(CERT_PEM));
   qz.security.setSignatureAlgorithm('SHA512');
   qz.security.setSignaturePromise((toSign: string) => {

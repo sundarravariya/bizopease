@@ -42,7 +42,7 @@ export default function KioskSetup({ onDone }: Props) {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center text-2xl font-black text-white"
-               style={{ background: 'linear-gradient(135deg,#7367f0,#3d5af1)', boxShadow: '0 0 32px rgba(115,103,240,.4)' }}>
+               style={{ background: '#e8d47a', boxShadow: '0 0 32px rgba(232, 212, 122,.4)' }}>
             B
           </div>
           <h1 className="text-white text-2xl font-black">Attendance Kiosk</h1>
@@ -77,7 +77,7 @@ export default function KioskSetup({ onDone }: Props) {
             type="submit"
             disabled={loading}
             className="w-full py-3 rounded-xl text-white font-bold text-sm mt-2"
-            style={{ background: 'linear-gradient(135deg,#7367f0,#3d5af1)', opacity: loading ? 0.7 : 1 }}>
+            style={{ background: '#e8d47a', opacity: loading ? 0.7 : 1 }}>
             {loading ? 'Connecting…' : 'Connect & Open Kiosk'}
           </button>
         </form>

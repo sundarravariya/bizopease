@@ -128,7 +128,7 @@ export default function B2BLedger() {
     <div className="p-4 max-w-7xl mx-auto space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <button onClick={() => setView('summary')} className="p-2 rounded-xl hover:bg-white/5 text-[#7367f0] transition-colors">
+          <button onClick={() => setView('summary')} className="p-2 rounded-xl hover:bg-white/5 text-[#e8d47a] transition-colors">
             <ChevronLeft size={18} />
           </button>
           <div>
@@ -168,7 +168,7 @@ export default function B2BLedger() {
 
       <div className={`card overflow-hidden rounded-2xl ${glassClass}`}>
         {loading ? (
-          <div className="h-48 flex items-center justify-center"><RefreshCw className="w-6 h-6 animate-spin text-[#8b5cf6]" /></div>
+          <div className="h-48 flex items-center justify-center"><RefreshCw className="w-6 h-6 animate-spin text-[#e8d47a]" /></div>
         ) : (
           <table className="w-full text-left border-collapse">
             <thead>

@@ -308,7 +308,7 @@ export default function Customers() {
       {/* Card Grid */}
       {loading ? (
         <div className="flex items-center justify-center h-40 gap-3">
-          <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+          <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
           <span className={`text-sm ${secText}`}>Syncing customers...</span>
         </div>
       ) : (

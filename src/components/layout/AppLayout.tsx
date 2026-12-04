@@ -4,6 +4,8 @@ import { Menu } from 'lucide-react';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import WorkHoursGate from '../WorkHoursGate';
+import AppUpdateBanner from '../AppUpdateBanner';
+import MobileTabBar from './MobileTabBar';
 import { useTheme } from '../../context/ThemeContext';
 
 // Routes that render as full-screen phone-style apps (no desktop top bar / outer
@@ -21,13 +23,14 @@ export default function AppLayout() {
 
   return (
     <WorkHoursGate>
-    <div className={`flex h-screen overflow-hidden ${isDark ? 'bg-[#0f1422]' : 'bg-[#f8f9fc]'}`}>
+    <div className="flex h-screen overflow-hidden">
       {/* Sidebar */}
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {!bare && <Header onMenuToggle={() => setSidebarOpen(p => !p)} />}
+        <AppUpdateBanner />
 
         {/* Page content area */}
         <main className="flex-1 overflow-y-auto relative">
@@ -42,10 +45,11 @@ export default function AppLayout() {
               <Menu size={20} />
             </button>
           )}
-          <div className={bare ? 'pt-14 lg:pt-0' : 'p-4 md:p-6 max-w-[1600px] mx-auto'}>
+          <div className={bare ? 'pt-14 lg:pt-0 pb-24 lg:pb-0' : 'p-4 md:p-6 pb-28 lg:pb-6 max-w-[1600px] mx-auto'}>
             <Outlet />
           </div>
         </main>
+        <MobileTabBar onMenu={() => setSidebarOpen(true)} />
       </div>
     </div>
     </WorkHoursGate>

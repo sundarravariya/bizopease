@@ -92,7 +92,7 @@ export default function B2BStockAvailability() {
     <button
       onClick={onToggle}
       disabled={isSaving}
-      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${on ? 'bg-[#7367f0]' : isDark ? 'bg-gray-700' : 'bg-gray-200'}`}
+      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${on ? 'bg-[#e8d47a]' : isDark ? 'bg-gray-700' : 'bg-gray-200'}`}
     >
       <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : 'translate-x-0.5'}`} />
     </button>
@@ -129,7 +129,7 @@ export default function B2BStockAvailability() {
         <div className="flex gap-1">
           {(['all', 'published', 'clearance'] as const).map(f => (
             <button key={f} onClick={() => setFilter(f)}
-              className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all capitalize ${filter === f ? 'bg-[#7367f0] text-white' : isDark ? 'text-gray-400 hover:text-white hover:bg-white/5' : 'text-gray-500 hover:bg-gray-100'}`}>
+              className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all capitalize ${filter === f ? 'bg-[#e8d47a] text-white' : isDark ? 'text-gray-400 hover:text-white hover:bg-white/5' : 'text-gray-500 hover:bg-gray-100'}`}>
               {f}
             </button>
           ))}
@@ -139,7 +139,7 @@ export default function B2BStockAvailability() {
 
       {/* Bulk Action Bar */}
       {selectedIds.size > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 px-4 py-3 rounded-2xl shadow-2xl border border-[#7367f0]/30 bg-[#161b2e]/95 backdrop-blur-sm animate-fade-in">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 px-4 py-3 rounded-2xl shadow-2xl border border-[#e8d47a]/30 bg-[#161b2e]/95 backdrop-blur-sm animate-fade-in">
           <span className="text-xs font-bold text-violet-400 mr-1">{selectedIds.size} selected</span>
           <button onClick={() => handleBulkWrite('website_published', true, 'Published on website')} className="px-3 py-1.5 bg-green-500/10 text-green-400 border border-green-500/20 text-xs font-bold rounded-lg hover:bg-green-500/20 transition-all flex items-center gap-1">
             <Eye size={11} /> Publish

@@ -51,7 +51,7 @@ export default function QrPunchHandler() {
   const colorClass =
     status === 'success' ? 'text-emerald-400' :
     status === 'error' ? 'text-rose-400' :
-    'text-[#7367f0]';
+    'text-[#e8d47a]';
 
   const Icon = status === 'loading' ? RefreshCw : status === 'success' ? CheckCircle2 : AlertCircle;
 
@@ -66,7 +66,7 @@ export default function QrPunchHandler() {
         {status === 'error' && (
           <button
             onClick={() => window.history.back()}
-            className="mt-4 text-sm text-[#7367f0]"
+            className="mt-4 text-sm text-[#e8d47a]"
           >
             Go back
           </button>

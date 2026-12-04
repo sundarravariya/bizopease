@@ -222,7 +222,7 @@ export default function Reordering() {
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {[
-          { label: 'Total Rules', value: rules.length, icon: Settings, color: 'text-[#7367f0]', bg: 'bg-[#7367f0]/10' },
+          { label: 'Total Rules', value: rules.length, icon: Settings, color: 'text-[#e8d47a]', bg: 'bg-[#e8d47a]/10' },
           { label: 'Critical (Below Min)', value: criticalCount, icon: AlertTriangle, color: 'text-red-400', bg: 'bg-red-500/10' },
           { label: 'To Order', value: toOrderCount, icon: Activity, color: 'text-green-400', bg: 'bg-green-500/10' },
         ].map(s => (
@@ -261,7 +261,7 @@ export default function Reordering() {
       <div className="card overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-40 gap-3">
-            <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+            <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
             <span className={`text-sm ${st}`}>Loading rules...</span>
           </div>
         ) : (
@@ -349,7 +349,7 @@ export default function Reordering() {
                 {showProdDrop && products.length > 0 && !form.product_id && (
                   <div className={`absolute z-20 w-full rounded-xl border shadow-xl mt-1 max-h-40 overflow-y-auto ${isDark ? 'bg-[#1e2440] border-[#2a3250]' : 'bg-white border-gray-200'}`}>
                     {products.map(p => (
-                      <button key={p.id} type="button" className={`w-full text-left px-3 py-2 text-xs hover:bg-[#7367f0]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
+                      <button key={p.id} type="button" className={`w-full text-left px-3 py-2 text-xs hover:bg-[#e8d47a]/10 ${isDark ? 'text-white' : 'text-gray-800'}`}
                         onClick={() => { setForm(f => ({ ...f, product_id: p.id, product_name: p.name })); setShowProdDrop(false); }}>
                         <span className="font-semibold">{p.name}</span>
                         {p.default_code && <span className={`ml-1 text-[10px] ${st}`}>[{p.default_code}]</span>}

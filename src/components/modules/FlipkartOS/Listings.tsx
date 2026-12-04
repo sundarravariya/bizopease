@@ -82,7 +82,7 @@ export default function Listings() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: 'Total FSNs', value: total, icon: Layers, color: 'text-[#7367f0]', bg: 'bg-[#7367f0]/10' },
+          { label: 'Total FSNs', value: total, icon: Layers, color: 'text-[#e8d47a]', bg: 'bg-[#e8d47a]/10' },
           { label: 'Loaded', value: items.length, icon: Package, color: 'text-green-400', bg: 'bg-green-500/10' },
           { label: 'With Price', value: items.filter(i => i.selling_price > 0).length, icon: IndianRupee, color: 'text-amber-400', bg: 'bg-amber-500/10' },
           { label: 'With Category', value: items.filter(i => i.category).length, icon: Tag, color: 'text-blue-400', bg: 'bg-blue-500/10' },
@@ -114,7 +114,7 @@ export default function Listings() {
       {/* Table */}
       {loading ? (
         <div className="card h-48 flex items-center justify-center gap-3">
-          <RefreshCw size={18} className="animate-spin text-[#7367f0]" />
+          <RefreshCw size={18} className="animate-spin text-[#e8d47a]" />
           <span className={`text-sm ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>Loading listings...</span>
         </div>
       ) : items.length === 0 ? (
@@ -143,9 +143,9 @@ export default function Listings() {
               </thead>
               <tbody>
                 {items.map(l => (
-                  <tr key={l.id} className={selIds.has(l.id) ? (isDark ? 'bg-[#7367f0]/5' : 'bg-violet-50') : ''}>
+                  <tr key={l.id} className={selIds.has(l.id) ? (isDark ? 'bg-[#e8d47a]/5' : 'bg-violet-50') : ''}>
                     {isAdmin && <td><input type="checkbox" className="rounded" checked={selIds.has(l.id)} onChange={() => setSelIds(prev => { const n = new Set(prev); n.has(l.id) ? n.delete(l.id) : n.add(l.id); return n; })} /></td>}
-                    <td className="font-mono text-xs text-[#7367f0]">{l.fsn || '—'}</td>
+                    <td className="font-mono text-xs text-[#e8d47a]">{l.fsn || '—'}</td>
                     <td className={`text-xs font-medium ${isDark ? 'text-[#8897b5]' : 'text-gray-600'}`}>{l.sku || '—'}</td>
                     <td className={`font-medium max-w-[200px] truncate ${isDark ? 'text-white' : 'text-gray-900'}`}>{l.name || '—'}</td>
                     <td className={`text-xs ${isDark ? 'text-[#8897b5]' : 'text-gray-500'}`}>{l.category || '—'}</td>

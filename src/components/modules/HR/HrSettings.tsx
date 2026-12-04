@@ -166,12 +166,12 @@ export default function HrSettings() {
 
       <div className={`card border ${card} p-5 rounded-2xl space-y-5`}>
         {loading ? (
-          <div className="py-8 flex justify-center"><RefreshCw size={20} className="animate-spin text-[#7367f0]" /></div>
+          <div className="py-8 flex justify-center"><RefreshCw size={20} className="animate-spin text-[#e8d47a]" /></div>
         ) : (
           <>
             {/* Work hours */}
             <div className="space-y-3">
-              <h3 className={`font-bold text-sm flex items-center gap-2 ${txt}`}><Clock size={15} className="text-[#7367f0]" /> Work Hours</h3>
+              <h3 className={`font-bold text-sm flex items-center gap-2 ${txt}`}><Clock size={15} className="text-[#e8d47a]" /> Work Hours</h3>
               <p className={`text-xs ${sub}`}>Employees can use the app only inside this window and after checking in. Admins are never restricted.</p>
               <div className="grid grid-cols-2 gap-4">
                 <div><label className="label">Work Start</label><input type="time" value={start} onChange={e => setStart(e.target.value)} className={inp} /></div>
@@ -185,7 +185,7 @@ export default function HrSettings() {
 
             {/* Weekly off */}
             <div className={`border-t pt-4 space-y-2 ${isDark ? 'border-[#2a3250]' : 'border-gray-100'}`}>
-              <h3 className={`font-bold text-sm flex items-center gap-2 ${txt}`}><CalendarOff size={15} className="text-[#7367f0]" /> Weekly Off</h3>
+              <h3 className={`font-bold text-sm flex items-center gap-2 ${txt}`}><CalendarOff size={15} className="text-[#e8d47a]" /> Weekly Off</h3>
               <select value={weeklyOff} onChange={e => setWeeklyOff(e.target.value)} className={inp}>
                 {DAYS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
@@ -194,12 +194,12 @@ export default function HrSettings() {
 
             {/* Attendance method */}
             <div className={`border-t pt-4 space-y-3 ${isDark ? 'border-[#2a3250]' : 'border-gray-100'}`}>
-              <h3 className={`font-bold text-sm flex items-center gap-2 ${txt}`}><MapPin size={15} className="text-[#7367f0]" /> Attendance Method</h3>
+              <h3 className={`font-bold text-sm flex items-center gap-2 ${txt}`}><MapPin size={15} className="text-[#e8d47a]" /> Attendance Method</h3>
               <p className={`text-xs ${sub}`}>Only one method can be active at a time.</p>
               <div className="grid grid-cols-3 gap-2">
                 {([['gps_selfie', 'GPS + Selfie', MapPin], ['nfc', 'NFC Tag Scan', Nfc], ['qr', 'QR Code', QrCode]] as const).map(([val, lbl, Icon]) => (
                   <button key={val} type="button" onClick={() => { setMode(val); if (val === 'qr' && !qrData) loadQr(); }}
-                    className={`flex flex-col items-center gap-1.5 px-2 py-3 rounded-xl border text-xs font-bold transition-all ${mode === val ? 'border-[#7367f0] bg-[#7367f0]/10 text-[#7367f0]' : isDark ? 'border-white/10 text-gray-400' : 'border-gray-200 text-gray-500'}`}>
+                    className={`flex flex-col items-center gap-1.5 px-2 py-3 rounded-xl border text-xs font-bold transition-all ${mode === val ? 'border-[#e8d47a] bg-[#e8d47a]/10 text-[#e8d47a]' : isDark ? 'border-white/10 text-gray-400' : 'border-gray-200 text-gray-500'}`}>
                     <Icon size={18} /> {lbl}
                   </button>
                 ))}
@@ -213,7 +213,7 @@ export default function HrSettings() {
                     <span className={`text-xs ${sub}`}>Use fixed QR — same code forever, no daily rotation</span>
                   </label>
                   {qrLoading ? (
-                    <div className="flex justify-center py-4"><RefreshCw size={18} className="animate-spin text-[#7367f0]" /></div>
+                    <div className="flex justify-center py-4"><RefreshCw size={18} className="animate-spin text-[#e8d47a]" /></div>
                   ) : qrData ? (
                     <div className="flex flex-col items-center gap-3">
                       <div className="rounded-xl bg-white p-3">
@@ -221,7 +221,7 @@ export default function HrSettings() {
                       </div>
                       <p className={`text-[11px] ${sub}`}>{qrFixed ? 'Fixed QR — does not rotate' : `Valid: ${qrData.date} · Rotates at midnight`}</p>
                       <button type="button" onClick={loadQr} disabled={qrLoading}
-                        className="text-xs text-[#7367f0] flex items-center gap-1.5">
+                        className="text-xs text-[#e8d47a] flex items-center gap-1.5">
                         <RefreshCw size={12} className={qrLoading ? 'animate-spin' : ''} /> Refresh QR
                       </button>
                     </div>
@@ -244,7 +244,7 @@ export default function HrSettings() {
                     <div className="space-y-1.5">
                       {tags.map(t => (
                         <div key={t} className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-mono ${isDark ? 'bg-[#1e2440] text-gray-200' : 'bg-white text-gray-700 border border-gray-200'}`}>
-                          <span className="flex items-center gap-1.5"><Nfc size={12} className="text-[#7367f0]" /> {t}</span>
+                          <span className="flex items-center gap-1.5"><Nfc size={12} className="text-[#e8d47a]" /> {t}</span>
                           <button type="button" onClick={() => removeTag(t)} className="text-rose-400 hover:text-rose-500"><Trash2 size={13} /></button>
                         </div>
                       ))}
@@ -256,7 +256,7 @@ export default function HrSettings() {
 
             {/* Work-location geofence */}
             <div className={`border-t pt-4 space-y-3 ${isDark ? 'border-[#2a3250]' : 'border-gray-100'}`}>
-              <h3 className={`font-bold text-sm flex items-center gap-2 ${txt}`}><LocateFixed size={15} className="text-[#7367f0]" /> Work Location (Geofence)</h3>
+              <h3 className={`font-bold text-sm flex items-center gap-2 ${txt}`}><LocateFixed size={15} className="text-[#e8d47a]" /> Work Location (Geofence)</h3>
               <label className="flex items-center gap-3 cursor-pointer">
                 <input type="checkbox" checked={geoEnabled} onChange={e => setGeoEnabled(e.target.checked)} className="w-4 h-4 rounded text-brand-violet" />
                 <span className={`text-xs ${sub}`}>Lock attendance to the workplace — reject any check-in / check-out done outside the radius below.</span>
@@ -290,7 +290,7 @@ export default function HrSettings() {
 
             {/* Kiosk fallback + employee badges */}
             <div className={`border-t pt-4 space-y-3 ${isDark ? 'border-[#2a3250]' : 'border-gray-100'}`}>
-              <h3 className={`font-bold text-sm flex items-center gap-2 ${txt}`}><CreditCard size={15} className="text-[#7367f0]" /> Kiosk &amp; Employee Badges</h3>
+              <h3 className={`font-bold text-sm flex items-center gap-2 ${txt}`}><CreditCard size={15} className="text-[#e8d47a]" /> Kiosk &amp; Employee Badges</h3>
               <label className="flex items-center gap-3 cursor-pointer">
                 <input type="checkbox" checked={kioskEnabled} onChange={e => setKioskEnabled(e.target.checked)} className="w-4 h-4 rounded text-brand-violet" />
                 <span className={`text-xs ${sub}`}>Enable Kiosk — an admin phone scans an employee's personal NFC badge to mark them (for staff whose own phone has no NFC).</span>
@@ -323,7 +323,7 @@ export default function HrSettings() {
 
             {/* Push Notifications (FCM v1) */}
             <div className={`border-t pt-4 space-y-3 ${isDark ? 'border-[#2a3250]' : 'border-gray-100'}`}>
-              <h3 className={`font-bold text-sm flex items-center gap-2 ${txt}`}><Bell size={15} className="text-[#7367f0]" /> Push Notifications (FCM)</h3>
+              <h3 className={`font-bold text-sm flex items-center gap-2 ${txt}`}><Bell size={15} className="text-[#e8d47a]" /> Push Notifications (FCM)</h3>
               <p className={`text-xs ${sub}`}>Paste your Firebase Service Account JSON to enable server-side task push notifications. Get it from Firebase Console → Project Settings → Service Accounts → Generate new private key.</p>
               {fcmServiceAccountSet && !fcmServiceAccount && (
                 <p className="text-[11px] text-emerald-500 flex items-center gap-1"><Check size={11} /> Service account configured — push is active. Paste again to replace.</p>
