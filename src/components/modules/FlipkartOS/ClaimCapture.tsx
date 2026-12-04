@@ -42,7 +42,7 @@ const blobToBase64 = (b: Blob) => new Promise<string>((res, rej) => {
   const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(b);
 });
 
-export default function ClaimCapture({ start, resolve, issues, drafts, onSave, onSkip, onClose }: {
+export default function ClaimCapture({ start, resolve, issues, drafts, onSave, onSkip, onClose, onAiWrite }: {
   start: Claim | null;                                   // open straight on a claim (from the list), or null to scan
   resolve: (code: string) => Promise<Claim | null>;      // code -> claim (Odoo first, then Flipkart live)
   issues: Record<string, string[]>;
@@ -50,6 +50,7 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
   onSave: (c: Claim, p: SavePayload, queue: boolean) => Promise<void>;
   onSkip: (c: Claim) => Promise<void>;
   onClose: () => void;
+  onAiWrite?: (c: Claim, form: SavePayload['form'], photos: number, hasVideo: boolean) => Promise<string>;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -68,6 +69,7 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
   const [code, setCode] = useState('');
   const [form, setForm] = useState({ product_type: '', issue_type: '', quantity_affected: 1, description: '' });
   const [busy, setBusy] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
 
   const hasLabel = !!(label || claim?.label);
   const photoCount = photos.length + (claim?.photos.length || 0);
@@ -315,8 +317,15 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
                   </div>
                 </div>
                 <div className="grid gap-2">
-                  <span className="text-xs text-white/70">Description · pick a draft, then edit</span>
-                  <div className="flex flex-wrap gap-2">{drafts.map(d => (
+                  <span className="text-xs text-white/70">Description · type what you saw and let AI write it, or pick a draft</span>
+                  <div className="flex flex-wrap gap-2">{onAiWrite && (
+                    <button type="button" disabled={!form.issue_type || aiBusy}
+                      onClick={async () => { setAiBusy(true); setNote(null);
+                        try { const text = await onAiWrite(claim, form, photoCount + (label ? 1 : 0), !!clip); setForm(f => ({ ...f, description: text })); }
+                        catch (err: any) { setNote({ ok: false, text: err?.message || 'AI could not write it' }); }
+                        setAiBusy(false); }}
+                      className="h-9 px-3 rounded-xl text-[13px] font-medium bg-[#e8d47a] text-[#111] disabled:opacity-40">{aiBusy ? 'Writing' : 'Write with AI'}</button>
+                  )}{drafts.map(d => (
                     <button key={d.name + d.text.slice(0, 10)} type="button" disabled={!form.issue_type}
                       onClick={() => setForm(f => ({ ...f, description: fillDraft(d.text, claim, f.product_type, f.issue_type, f.quantity_affected) }))}
                       className="h-9 px-3 rounded-xl text-[13px] border border-white/25 disabled:opacity-40">{d.name || 'Draft'}</button>))}

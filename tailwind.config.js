@@ -8,23 +8,11 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: {
-          50: '#fdf6ea', 100: '#faead0', 200: '#f4d39d', 300: '#efbd6c', 400: '#e9ad4f',
-          500: '#e3a03a', 600: '#c9851f', 700: '#a66a14', 800: '#7f5112', 900: '#5c3b0f',
-        },
-        violet: {
-          50: '#fdf6ea', 100: '#faead0', 200: '#f4d39d', 300: '#efbd6c', 400: '#e9ad4f',
-          500: '#e3a03a', 600: '#c9851f', 700: '#a66a14', 800: '#7f5112', 900: '#5c3b0f',
-        },
-        purple: {
-          50: '#fdf6ea', 100: '#faead0', 200: '#f4d39d', 300: '#efbd6c', 400: '#e9ad4f',
-          500: '#e3a03a', 600: '#c9851f', 700: '#a66a14', 800: '#7f5112', 900: '#5c3b0f',
-        },
-        fuchsia: { 400: '#e9ad4f', 500: '#e3a03a', 600: '#c9851f' },
-        indigo: {
-          50: '#ecf8f7', 100: '#d2efec', 200: '#a6dfd9', 300: '#6fc8bf', 400: '#3fb0a6',
-          500: '#24968c', 600: '#1b7a72', 700: '#18625c', 800: '#164f4b', 900: '#123f3c',
-        },
+        primary: { 50: '#fbf8ea', 100: '#f6efcf', 200: '#efe3a6', 300: '#e8d47a', 400: '#dcc35a', 500: '#cdb54f', 600: '#a8912f', 700: '#7a6618', 800: '#5c4c12', 900: '#3f340c' },
+        violet: { 50: '#fbf8ea', 100: '#f6efcf', 200: '#efe3a6', 300: '#e8d47a', 400: '#dcc35a', 500: '#cdb54f', 600: '#a8912f', 700: '#7a6618', 800: '#5c4c12', 900: '#3f340c' },
+        purple: { 50: '#fbf8ea', 100: '#f6efcf', 200: '#efe3a6', 300: '#e8d47a', 400: '#dcc35a', 500: '#cdb54f', 600: '#a8912f', 700: '#7a6618', 800: '#5c4c12', 900: '#3f340c' },
+        fuchsia: { 400: '#dcc35a', 500: '#cdb54f', 600: '#a8912f' },
+        indigo: { 50: '#eef3f8', 100: '#dbe6f1', 200: '#bccfe3', 300: '#93b1cf', 400: '#6c91b6', 500: '#4f749a', 600: '#3e5d7d', 700: '#324b65', 800: '#283c51', 900: '#1f2f40' },
         surface: {
           // Light mode
           light: '#f8f9fc',
@@ -49,9 +37,9 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['Outfit', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['Outfit', 'Plus Jakarta Sans', 'Inter', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+        sans: ['Geist', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['Geist', 'system-ui', 'sans-serif'],
+        mono: ['Geist Mono', 'ui-monospace', 'monospace'],
       },
       boxShadow: {
         'glow-violet': '0 0 20px rgba(139, 92, 246, 0.3)',

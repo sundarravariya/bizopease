@@ -83,7 +83,7 @@ export default function ReturnsManagement() {
   useEffect(() => {
     sync();
     searchRead<Account>('flipkart.account', { fields: ['id', 'name'], limit: 50 })
-      .then(r => { if (Array.isArray(r) && r.length) { setAccounts(r); setAccountId(r[0].id); } })
+      .then(r => { if (Array.isArray(r) && r.length) { setAccounts(r); if (r.length === 1) setAccountId(r[0].id); } })
       .catch(() => {});
   }, []);
 

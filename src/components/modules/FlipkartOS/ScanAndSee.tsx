@@ -3,7 +3,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import { odooCall } from '../../../services/odoo';
 import { isNative, scanBarcode } from '../../../services/native';
 import { askAgent } from '../../../services/agent';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Camera, CameraOff, ScanLine, AlertTriangle, PackageCheck, Undo2 } from 'lucide-react';
 
 // Scan & See: a tracking ID / AWB, shipment or order ID -> the product photos, quantity and kit contents.
@@ -74,6 +74,12 @@ export default function ScanAndSee() {
       inputRef.current?.focus();
     }
   }, []);
+  // Opened from search with ?code=: look it up straight away.
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    const c = params.get('code');
+    if (c) { setParams({}, { replace: true }); lookup(c); }
+  }, [params, setParams, lookup]);
 
   // Camera scanning (Android Chrome and other browsers with BarcodeDetector).
   useEffect(() => {

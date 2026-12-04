@@ -65,6 +65,7 @@ export default function SpfClaims() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [find, setFind] = useState('');
+  const [aiBusy, setAiBusy] = useState(false);
   const [capture, setCapture] = useState<{ start: Claim | null } | null>(null);
   const [send, setSend] = useState<SendSettings | null>(null);
   const [editSend, setEditSend] = useState<SendSettings | null>(null);
@@ -244,7 +245,7 @@ export default function SpfClaims() {
                     {r.product_image && <img src={r.product_image} alt="" className="w-full h-full object-contain" referrerPolicy="no-referrer" loading="lazy" />}
                   </div>
                   <div className="min-w-0 grid gap-0.5">
-                    <span className={`text-sm font-medium truncate ${t.ink}`}>{r.title || r.sku}</span>
+                    <span className={`text-sm font-medium font-mono truncate ${t.ink}`}>{r.sku || r.title}</span>
                     <span className={`text-xs truncate ${t.ink3}`}><span className="font-mono">{r.order_id}</span> · {r.return_reason || 'Return'}{r.account_id ? ` · ${r.account_id[1]}` : ''}</span>
                   </div>
                   <div className="grid justify-items-end gap-1">
@@ -279,7 +280,7 @@ export default function SpfClaims() {
                   <dt className={t.ink3}>Return</dt><dd>{open.return_reason || open.return_type}</dd>
                   <dt className={t.ink3}>Tracking</dt><dd className="font-mono">{open.tracking_id || '—'}</dd>
                   <dt className={t.ink3}>Claim by</dt><dd>{open.deadline} ({open.days_left} days)</dd>
-                  <dt className={t.ink3}>Status</dt><dd>{open.claim_status || STATE_LABEL[open.state]}{open.approved_amount ? ` · ${rupees(open.approved_amount)} approved` : ''}</dd>
+                  <dt className={t.ink3}>Status</dt><dd>{open.claim_status || STATE_LABEL[open.state as State]}{open.approved_amount ? ` · ${rupees(open.approved_amount)} approved` : ''}</dd>
                 </dl>
               </div>
               {open.send_error && <p className="text-sm text-[#b3402f]">Last send failed: {open.send_error}</p>}
@@ -350,7 +351,12 @@ export default function SpfClaims() {
                   )}
                   <label className={`grid gap-1.5 text-xs ${t.ink3}`}>
                     <span className="flex items-center justify-between gap-2">Description
-                      <span className="flex flex-wrap gap-1.5 justify-end">{(send?.drafts || []).map(d => (
+                      <span className="flex flex-wrap gap-1.5 justify-end"><button type="button" disabled={!form.issue_type || aiBusy}
+                          onClick={async () => { setAiBusy(true); setMsg(null);
+                            try { const text = await odooCall<string>('flipkart.spf.claim', 'ai_describe', [open.id, form.product_type, form.issue_type, form.quantity_affected, form.description, photos.length + (label ? 1 : 0), !!open.video], {}); setForm(f => ({ ...f, description: text })); }
+                            catch (e: any) { setMsg({ ok: false, text: e?.message || 'AI could not write it' }); }
+                            setAiBusy(false); }}
+                          className={`h-7 px-2 rounded-md text-[12px] font-medium disabled:opacity-40`} style={{ background: 'var(--primary-bg)', color: 'var(--primary-ink)' }}>{aiBusy ? 'Writing' : 'Write with AI'}</button>{(send?.drafts || []).map(d => (
                         <button key={d.name + d.text.slice(0, 8)} type="button" disabled={!form.issue_type}
                           onClick={() => setForm(f => ({ ...f, description: fillDraft(d.text, open, f.product_type, f.issue_type, f.quantity_affected) }))}
                           className={`h-7 px-2 rounded-md border text-[12px] ${t.line} ${t.ink2} disabled:opacity-40`}>{d.name || 'Draft'}</button>))}</span>
@@ -397,6 +403,7 @@ export default function SpfClaims() {
       {capture && (
         <ClaimCapture start={capture.start} resolve={resolve} issues={issues} drafts={send?.drafts || []}
           onSave={saveCapture}
+          onAiWrite={(c, f, photoCount, hasVideo) => odooCall<string>('flipkart.spf.claim', 'ai_describe', [c.id, f.product_type, f.issue_type, f.quantity_affected, f.description, photoCount, hasVideo], {})}
           onSkip={async c => { await odooCall('flipkart.spf.claim', 'action_skip', [[c.id]], {}); load(); }}
           onClose={() => { setCapture(null); load(); }} />
       )}

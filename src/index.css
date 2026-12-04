@@ -130,24 +130,20 @@ body {
   /* Gradient text */
   .gradient-text {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #e8d47a, #3d5af1);
+    background-image: none; color: var(--ink);
   }
 
   .gradient-text-cyan {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #06b6d4, #e8d47a);
+    background-image: none; color: var(--ink);
   }
 
   /* Gradient buttons */
   .btn-primary {
-    @apply px-4 py-2 rounded-xl font-semibold text-sm text-white transition-all duration-200 flex items-center gap-2;
-    background: linear-gradient(135deg, #e8d47a, #3d5af1);
-    box-shadow: 0 4px 12px rgba(232, 212, 122, 0.4);
+    @apply px-4 py-2 rounded-xl font-medium text-sm flex items-center gap-2;
+    background: var(--primary-bg); color: var(--primary-ink);
+    transition: transform 120ms cubic-bezier(.22,1,.36,1), opacity 150ms;
   }
-  .btn-primary:hover {
-    @apply brightness-110 scale-[1.02];
-    box-shadow: 0 6px 20px rgba(232, 212, 122, 0.5);
-  }
+  .btn-primary:hover { opacity: .9; }
   .btn-primary:active {
     @apply scale-[0.98];
   }
@@ -163,7 +159,7 @@ body {
   }
   .btn-secondary:hover {
     color: var(--text-primary);
-    border-color: #e8d47a;
+    border-color: color-mix(in srgb, var(--ink) 20%, transparent);
   }
 
   .btn-ghost {
@@ -177,8 +173,7 @@ body {
 
   .btn-danger {
     @apply px-4 py-2 rounded-xl font-semibold text-sm text-white transition-all duration-200 flex items-center gap-2;
-    background: linear-gradient(135deg, #ef4444, #dc2626);
-    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    background: var(--bad);
   }
   .btn-danger:hover {
     @apply brightness-110;
@@ -396,7 +391,7 @@ input[type=range]::-webkit-slider-thumb {
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  background: linear-gradient(135deg, rgba(232, 212, 122, 0.4), rgba(61, 90, 241, 0.2), transparent);
+  background: none;
   z-index: -1;
   opacity: 0;
   transition: opacity 0.3s;
@@ -507,7 +502,7 @@ textarea.input {
   border: 1px solid rgba(255,255,255,0.15);
 }
 .toggle-track.on {
-  background: linear-gradient(135deg, #e8d47a, #3d5af1);
+  background: var(--accent);
   border-color: transparent;
 }
 .toggle-thumb {
@@ -548,88 +543,79 @@ textarea.input {
 .recharts-wrapper *:focus-visible { outline: none !important; }
 
 /* =====================================================================
-   Glass theme — "packing floor at night": ink backdrop with teal (thermal
-   screen) and amber (parcel tape) light; every panel is frosted glass.
-   One accent: parcel amber (#e8d47a). Hairlines from the ink ramp.
+   bizopease design system (Dec 2026): quiet stone chrome by day, night by dark.
+   Colour lives in the data (mint dispatch, sand sales, peach claims, sky stock);
+   one butter accent; primary actions are ink. No blur, glow or hue gradients.
    ===================================================================== */
 :root {
-  --accent: #e8d47a;
-  --accent-ink: #1a1206;           /* text on amber */
-  --accent-text: #6b5a12;          /* amber as text on light glass (contrast) */
-  --good: #1b7a72;
-  --glass: rgba(255, 255, 255, 0.55);
-  --glass-strong: rgba(255, 255, 255, 0.72);
-  --glass-soft: rgba(255, 255, 255, 0.34);
-  --glass-line: rgba(14, 22, 32, 0.10);
-  --glass-edge: rgba(255, 255, 255, 0.75);
-  --glass-blur: blur(22px) saturate(160%);
-  --glass-shadow: 0 1px 0 rgba(255,255,255,0.6) inset, 0 8px 32px rgba(15, 30, 45, 0.10);
-  --backdrop:
-    radial-gradient(60% 50% at 12% 8%, rgba(36, 150, 140, 0.20), transparent 70%),
-    radial-gradient(55% 45% at 92% 18%, rgba(232, 212, 122, 0.20), transparent 70%),
-    radial-gradient(70% 60% at 50% 110%, rgba(36, 150, 140, 0.14), transparent 70%),
-    linear-gradient(180deg, #eef2f4 0%, #e6ecef 100%);
+  --desk: #ecebe7; --page: #f7f6f3; --card: #ffffff; --raised: #f1f0ec; --line: rgba(20, 20, 20, 0.08);
+  --ink: #141414; --ink-2: #5b5b58; --ink-3: #8a8a86;
+  --accent: #e8d47a; --accent-ink: #141414; --accent-text: #6b5a12;
+  --primary-bg: #141414; --primary-ink: #ffffff;
+  --good: #2f7a4f; --bad: #b5452f; --warn: #a46a12;
+  --mint: #cfe6d2; --sand: #ddd1ae; --peach: #f5c9a4; --sky: #d3e2f2;
+  --card-shadow: 0 1px 2px rgba(20, 20, 20, 0.04);
+  /* names older screens use */
+  --glass: var(--card); --glass-strong: var(--card); --glass-soft: var(--raised); --glass-line: var(--line);
+  --glass-edge: transparent; --glass-blur: none; --glass-shadow: var(--card-shadow); --backdrop: var(--page);
+  --bg: var(--page); --bg-card: var(--card); --bg-hover: var(--raised); --border: var(--line);
+  --text-primary: var(--ink); --text-secondary: var(--ink-2); --text-muted: var(--ink-3);
+  --sidebar-bg: var(--card); --sidebar-active: var(--raised); --header-bg: rgba(247, 246, 243, 0.9);
+  --shadow-card: var(--card-shadow); --scrollbar-track: transparent; --scrollbar-thumb: #d6d4cd;
 }
 .dark {
-  --accent-text: #e8d47a;
-  --glass: rgba(18, 26, 36, 0.52);
-  --glass-strong: rgba(16, 23, 32, 0.74);
-  --glass-soft: rgba(255, 255, 255, 0.05);
-  --glass-line: rgba(220, 235, 245, 0.09);
-  --glass-edge: rgba(255, 255, 255, 0.10);
-  --glass-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 12px 40px rgba(0, 0, 0, 0.35);
-  --backdrop:
-    radial-gradient(55% 45% at 10% 0%, rgba(36, 150, 140, 0.28), transparent 70%),
-    radial-gradient(50% 40% at 95% 12%, rgba(232, 212, 122, 0.18), transparent 70%),
-    radial-gradient(70% 55% at 50% 115%, rgba(24, 98, 92, 0.30), transparent 70%),
-    linear-gradient(180deg, #0a0f15 0%, #0c1218 100%);
-  --bg: #0b1016;
-  --bg-card: rgba(18, 26, 36, 0.52);
-  --border: rgba(220, 235, 245, 0.09);
-  --sidebar-bg: rgba(12, 18, 26, 0.6);
-  --sidebar-active: rgba(232, 212, 122, 0.12);
-  --header-bg: rgba(12, 18, 26, 0.55);
+  --desk: #0a0a09; --page: #0e0e0d; --card: #181816; --raised: #222120; --line: rgba(244, 241, 232, 0.09);
+  --ink: #f4f1e8; --ink-2: #b9b4a8; --ink-3: #8a867c;
+  --accent: #e8d47a; --accent-ink: #141414; --accent-text: #e8d47a;
+  --primary-bg: #f4f1e8; --primary-ink: #0e0e0d;
+  --good: #8fc9a0; --bad: #f0a08f; --warn: #e0b45a;
+  --mint: #23392b; --sand: #3a3424; --peach: #43301f; --sky: #23303e;
+  --card-shadow: none;
+  --header-bg: rgba(14, 14, 13, 0.88); --scrollbar-thumb: #34322e;
 }
-html, body, #root { background: var(--backdrop) fixed !important; background-color: var(--bg) !important; }
+html, body, #root { background: var(--page) !important; color: var(--ink); font-family: 'Geist', system-ui, sans-serif; }
+.font-mono, code, kbd { font-family: 'Geist Mono', ui-monospace, monospace !important; }
 
-/* Panels and cards (the colours pages hard-code) become frosted glass */
+/* Cards: the colours pages hard-code become plain cards with a hairline */
 .dark .bg-\[\#161b2e\], .dark .bg-\[\#12172a\], .dark .bg-\[\#161d33\], .dark .bg-\[\#1f2937\], .dark .bg-\[\#111827\],
-.dark .bg-\[\#0f1422\], .dark .bg-\[\#1d2540\], .dark\:bg-\[\#161b2e\], .dark .dark\:bg-\[\#161b2e\], .dark .dark\:bg-\[\#12172a\],
+.dark .bg-\[\#1d2540\], .dark\:bg-\[\#161b2e\], .dark .dark\:bg-\[\#161b2e\], .dark .dark\:bg-\[\#12172a\], .dark .bg-gray-800, .dark .bg-gray-900,
 html:not(.dark) .bg-white, html:not(.dark) .bg-white\/80, html:not(.dark) .bg-surface-light-card {
-  background: var(--glass) !important;
-  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  background: var(--card) !important; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--card-shadow);
 }
-.dark .bg-\[\#161b2e\], .dark .bg-\[\#12172a\], .dark .bg-\[\#161d33\], html:not(.dark) .bg-white { box-shadow: var(--glass-shadow); }
-/* Page grounds stay clear so the backdrop shows through */
-.dark .bg-\[\#0f1422\], html:not(.dark) .bg-\[\#f8f9fc\], html:not(.dark) .bg-surface-light { background: transparent !important; backdrop-filter: none; box-shadow: none; }
-/* Inputs, hovers, inner surfaces: a lighter frost */
-.dark .bg-\[\#1e2440\], .dark .bg-\[\#2a3250\], .dark .bg-\[\#1e2440\]\/60, .dark .bg-white\/5, .dark .bg-white\/10,
-html:not(.dark) .bg-gray-50, html:not(.dark) .bg-gray-100 { background: var(--glass-soft) !important; }
-/* Hairlines from the ink ramp, never coloured */
-.dark .border-\[\#2a3250\], .border-\[\#283046\], html:not(.dark) .border-gray-200, html:not(.dark) .border-gray-100 { border-color: var(--glass-line) !important; }
-/* Amber accent: dark text on amber, darker amber when used as text on light glass */
-.bg-\[\#e8d47a\].text-white, .bg-violet-500.text-white, .bg-violet-600.text-white, .bg-primary-500.text-white { color: var(--accent-ink) !important; }
-html:not(.dark) .text-\[\#e8d47a\], html:not(.dark) .text-violet-600, html:not(.dark) .text-violet-700 { color: var(--accent-text) !important; }
-/* Gradients that were violet→indigo become one quiet amber surface (no hue gradients) */
-.bg-gradient-to-r.from-violet-500, .bg-gradient-to-br.from-violet-500, .bg-gradient-to-r.from-indigo-500 { background: var(--accent) !important; color: var(--accent-ink) !important; }
+.dark .bg-\[\#0f1422\], html:not(.dark) .bg-\[\#f8f9fc\], html:not(.dark) .bg-surface-light, html:not(.dark) .bg-gray-50\/50 { background: transparent !important; box-shadow: none; }
+.dark .bg-\[\#1e2440\], .dark .bg-\[\#2a3250\], .dark .bg-\[\#1e2440\]\/60, .dark .bg-white\/5, .dark .bg-white\/10, .dark .bg-gray-700,
+html:not(.dark) .bg-gray-50, html:not(.dark) .bg-gray-100 { background: var(--raised) !important; }
+.dark .border-\[\#2a3250\], .border-\[\#283046\], .dark .border-gray-700, .dark .border-gray-800, html:not(.dark) .border-gray-200, html:not(.dark) .border-gray-100 { border-color: var(--line) !important; }
+html:not(.dark) .text-gray-900, html:not(.dark) .text-slate-900, html:not(.dark) .text-gray-800 { color: var(--ink) !important; }
+html:not(.dark) .text-gray-500, html:not(.dark) .text-gray-600 { color: var(--ink-2) !important; }
+html:not(.dark) .text-gray-400 { color: var(--ink-3) !important; }
+.dark .text-\[\#6a7a9a\], .dark .text-\[\#4a5a7a\], .dark .text-\[\#4a5580\], .dark .text-gray-400, .dark .text-gray-500 { color: var(--ink-3) !important; }
+.dark .text-white { color: var(--ink) !important; }
 
-/* Shared glass utilities for the redesigned shell */
-.glass { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow); }
-.glass-strong { background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-line); }
-.chip-awb { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--glass-soft); border: 1px solid var(--glass-line); letter-spacing: 0.01em; }
+/* Primary actions are ink; the butter accent is kept for one highlight per screen */
+.bg-\[\#e8d47a\], .bg-violet-500, .bg-violet-600, .bg-primary-500, .bg-primary-600, .bg-indigo-600 { background: var(--primary-bg) !important; color: var(--primary-ink) !important; }
+.bg-\[\#e8d47a\] *, .bg-violet-600 *, .bg-primary-500 * { color: inherit; }
+.text-\[\#e8d47a\], .text-violet-400, .text-violet-500, .text-violet-600, .text-violet-700, .text-primary-500, .text-primary-600 { color: var(--accent-text) !important; }
+.bg-\[\#e8d47a\]\/10, .bg-\[\#e8d47a\]\/15, .bg-\[\#e8d47a\]\/20, .bg-violet-50, .bg-violet-100, .bg-violet-500\/20, .bg-primary-50 { background: color-mix(in srgb, var(--accent) 22%, transparent) !important; }
+.border-\[\#e8d47a\], .border-violet-500, .border-violet-500\/30 { border-color: color-mix(in srgb, var(--accent) 70%, var(--ink) 10%) !important; }
+.bg-gradient-to-r, .bg-gradient-to-br, .bg-gradient-to-l, .bg-gradient-to-b.from-violet-500, .bg-gradient-brand, .bg-gradient-cyan, .bg-gradient-green, .bg-gradient-gold { background-image: none !important; }
+.bg-gradient-to-r.from-violet-500, .bg-gradient-to-br.from-violet-500, .bg-gradient-to-r.from-indigo-500, .bg-gradient-to-br.from-indigo-500 { background-color: var(--primary-bg) !important; color: var(--primary-ink) !important; }
+.shadow-glow-violet, .shadow-glow-blue, .shadow-glow-green, [class*="shadow-violet"], [class*="shadow-indigo"] { box-shadow: none !important; }
+.animate-pulse-glow, .animate-shimmer { animation: none !important; }
 
-/* Accessibility: frosted surfaces become solid when the system asks for less transparency / more contrast */
-@media (prefers-reduced-transparency: reduce) {
-  .glass, .glass-strong, .dark .bg-\[\#161b2e\], .dark .bg-\[\#12172a\], html:not(.dark) .bg-white { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-  :root { --glass: #f4f6f8; --glass-strong: #ffffff; }
-  .dark { --glass: #121a24; --glass-strong: #0f1620; }
-}
-@media (prefers-contrast: more) {
-  :root { --glass-line: rgba(14, 22, 32, 0.35); }
-  .dark { --glass-line: rgba(230, 240, 248, 0.35); }
-}
+/* Shell utilities */
+.glass, .surface { background: var(--card); border: 1px solid var(--line); box-shadow: var(--card-shadow); }
+.glass-strong { background: var(--card); border: 1px solid var(--line); }
+.chip-awb { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--raised); border: 1px solid var(--line); }
+.tile-mint { background: var(--mint); } .tile-sand { background: var(--sand); } .tile-peach { background: var(--peach); } .tile-sky { background: var(--sky); }
 
-/* unslop: sentence-case labels, no heavy display weights, quiet icons inside stat cards */
+@media (prefers-contrast: more) { :root { --line: rgba(20, 20, 20, 0.35); } .dark { --line: rgba(244, 241, 232, 0.35); } }
+
+/* Sentence-case labels, no heavy display weights */
 .uppercase.tracking-wider, .uppercase.tracking-widest, .uppercase.tracking-wide { text-transform: none !important; letter-spacing: 0 !important; }
 .font-black, .font-extrabold { font-weight: 600 !important; }
+.font-bold { font-weight: 600 !important; }
 [data-tone="quiet"] svg { color: currentColor !important; }
+
+/* Inline hue gradients some screens set in style="" become the ink primary */
+[style*="linear-gradient(135deg"] { background-image: none !important; background-color: var(--primary-bg) !important; color: var(--primary-ink) !important; }

@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import AppLayout from './components/layout/AppLayout';
+import { isModuleInstalled } from './services/odoo';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import { AppLockProvider } from './components/AppLock';
@@ -43,6 +44,9 @@ class ErrorBoundary extends Component<{ children: ReactNode }, EBState> {
 
 // ─── Lazy load modules for code splitting ──────────────────────────────────
 const Dashboard         = lazy(() => import('./components/modules/Dashboard'));
+const Overview          = lazy(() => import('./components/modules/Overview'));
+const Catalog           = lazy(() => import('./components/modules/Catalog'));
+const PriceWatch        = lazy(() => import('./components/modules/FlipkartOS/PriceWatch'));
 const SalesOrders       = lazy(() => import('./components/modules/Sales/SalesOrders'));
 const Quotations        = lazy(() => import('./components/modules/Sales/Quotations'));
 const Customers         = lazy(() => import('./components/modules/Sales/Customers'));
@@ -112,6 +116,14 @@ const BizMoneyManager    = lazy(() => import('./components/modules/BusinessOS/Bi
 const BizExpenses        = lazy(() => import('./components/modules/BusinessOS/BizExpenses'));
 
 // ─── Loading fallback ───────────────────────────────────────────────────────
+// Flipkart workspaces open on the new Overview; native Business OS workspaces keep their dashboard.
+function HomeSwitch() {
+  const [fk, setFk] = React.useState<boolean | null>(null);
+  React.useEffect(() => { isModuleInstalled('flipkart_os').then(setFk).catch(() => setFk(false)); }, []);
+  if (fk === null) return <PageLoader />;
+  return fk ? <Overview /> : <Dashboard />;
+}
+
 function PageLoader() {
   return (
     <div className="flex items-center justify-center h-full min-h-[50vh]">
@@ -187,7 +199,9 @@ function InnerApp() {
           <Route path="qr" element={<Suspense fallback={null}><QrPunchHandler /></Suspense>} />
 
           {/* ─── Dashboard ─── */}
-          <Route path="dashboard" element={<Suspense fallback={<PageLoader />}><Dashboard /></Suspense>} />
+          <Route path="dashboard" element={<Suspense fallback={<PageLoader />}><HomeSwitch /></Suspense>} />
+          <Route path="catalog" element={<Suspense fallback={<PageLoader />}><Catalog /></Suspense>} />
+          <Route path="flipkart/price-watch" element={<Suspense fallback={<PageLoader />}><PriceWatch /></Suspense>} />
 
           {/* ─── Tasks ─── */}
           <Route path="tasks" element={<Suspense fallback={<PageLoader />}><Tasks /></Suspense>} />
