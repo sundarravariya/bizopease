@@ -619,3 +619,25 @@ html:not(.dark) .text-gray-400 { color: var(--ink-3) !important; }
 
 /* Inline hue gradients some screens set in style="" become the ink primary */
 [style*="linear-gradient(135deg"] { background-image: none !important; background-color: var(--primary-bg) !important; color: var(--primary-ink) !important; }
+
+/* Gradient avatar tiles (initials) become calm tiles with ink initials */
+[class*="bg-gradient-to-"][class*="from-"]:not(.from-violet-500):not(.from-indigo-500):not(.from-primary-500) { background-image: none !important; background-color: var(--raised) !important; }
+[class*="bg-gradient-to-"][class*="from-"]:not(.from-violet-500):not(.from-indigo-500):not(.from-primary-500) .text-white,
+[class*="bg-gradient-to-"][class*="from-"]:not(.from-violet-500):not(.from-indigo-500):not(.from-primary-500).text-white { color: var(--ink) !important; }
+.tile-mint.bg-gradient-to-br { background-color: var(--mint) !important; } .tile-sand.bg-gradient-to-br { background-color: var(--sand) !important; }
+.tile-peach.bg-gradient-to-br { background-color: var(--peach) !important; } .tile-sky.bg-gradient-to-br { background-color: var(--sky) !important; }
+.tile-mint .text-white, .tile-sand .text-white, .tile-peach .text-white, .tile-sky .text-white { color: #141414 !important; }
+.dark .tile-mint .text-white, .dark .tile-sand .text-white, .dark .tile-peach .text-white, .dark .tile-sky .text-white { color: var(--ink) !important; }
+/* Bright status fills used as big blocks (emerald/rose) are toned down to the palette */
+.bg-emerald-500:not(.w-2):not(.w-1\.5):not(.h-2), .bg-green-500:not(.w-2):not(.h-2) { background-color: var(--good) !important; }
+.bg-rose-500:not(.w-2):not(.h-2), .bg-red-500:not(.w-2):not(.h-2) { background-color: var(--bad) !important; }
+
+/* Old butter "hero" cards (inline background) become plain cards with ink text */
+[style*="background: rgb(232, 212, 122)"], [style*="background:#e8d47a"], [style*="background: #e8d47a"] {
+  background: var(--card) !important; color: var(--ink) !important; border: 1px solid var(--line); box-shadow: none !important;
+}
+:is([style*="background: rgb(232, 212, 122)"], [style*="background: #e8d47a"]) :is(.text-white, .text-white\/90, .text-white\/80) { color: var(--ink) !important; }
+:is([style*="background: rgb(232, 212, 122)"], [style*="background: #e8d47a"]) :is(.text-white\/70, .text-white\/60, .text-white\/50) { color: var(--ink-2) !important; }
+:is([style*="background: rgb(232, 212, 122)"], [style*="background: #e8d47a"]) :is(.bg-white\/10, .bg-white\/15, .bg-white\/20, .bg-white\/25) { background: var(--raised) !important; }
+:is([style*="background: rgb(232, 212, 122)"], [style*="background: #e8d47a"]) .rounded-full.absolute { display: none; }
+:is([style*="background: rgb(232, 212, 122)"], [style*="background: #e8d47a"]) .bg-white { background: var(--ink) !important; }

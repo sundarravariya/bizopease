@@ -53,8 +53,7 @@ const TXN_STATE: Record<string, { label: string; cls: string }> = {
 };
 
 const AVATAR_GRADIENTS = [
-  'from-violet-500 to-indigo-600', 'from-blue-500 to-cyan-600', 'from-emerald-500 to-teal-600',
-  'from-amber-500 to-orange-600', 'from-rose-500 to-pink-600', 'from-fuchsia-500 to-violet-600',
+  'tile-mint', 'tile-sand', 'tile-peach', 'tile-sky', 'tile-mint', 'tile-sand',
 ];
 
 const inr = (n: number) => `₹${Math.abs(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -254,40 +253,31 @@ export default function SettlementStudio() {
     <div className="max-w-5xl mx-auto pb-28 animate-fade-in">
       {toast && (
         <div className={`fixed top-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 text-sm font-medium
-          ${toast.ok ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'}`}>
+          ${toast.ok ? 'bg-[var(--ink)] text-[var(--page)]' : 'bg-[var(--bad)] text-white'}`}>
           {toast.ok ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />} {toast.msg}
         </div>
       )}
 
-      {/* ── Hero net balance ───────────────────────────────────────── */}
-      <div className="px-3 pt-3">
-        <div className="rounded-3xl p-4 text-white shadow-xl relative overflow-hidden"
-          style={{ background: '#e8d47a' }}>
-          <div className="absolute -right-8 -top-10 w-40 h-40 rounded-full bg-white/10" />
-          <div className="absolute -right-2 top-16 w-24 h-24 rounded-full bg-white/10" />
-          <div className="relative">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-white/80 text-xs font-semibold">
-                <Wallet size={14} /> Net {TABS.find(t => t.key === tab)?.label} Balance
-              </div>
-              <button onClick={fetchAll} className="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition-colors">
-                <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
-              </button>
+      {/* ── Net balance: a plain card; colour only on the two figures ───────── */}
+      <div className="px-3 pt-3 max-w-[960px] mx-auto w-full">
+        <div className="rounded-[20px] p-5" style={{ background: 'var(--card)', border: '1px solid var(--line)' }}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-[13px]" style={{ color: 'var(--ink-2)' }}>
+              <Wallet size={15} strokeWidth={1.6} /> Net {(TABS.find(t => t.key === tab)?.label || '').toLowerCase()} balance
             </div>
-            <p className="text-3xl font-black mt-2 tracking-tight">{inr(net)}</p>
-            <div className="flex gap-3 mt-4">
-              <div className="flex-1 rounded-2xl bg-emerald-500 px-3 py-2.5">
-                <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-white/80">
-                  <ArrowDownLeft size={11} /> To Collect
-                </div>
-                <p className="text-base font-black mt-0.5 text-white">{inr(toCollect)}</p>
-              </div>
-              <div className="flex-1 rounded-2xl bg-rose-500 px-3 py-2.5">
-                <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-white/80">
-                  <ArrowUpRight size={11} /> To Pay
-                </div>
-                <p className="text-base font-black mt-0.5 text-white">{inr(toPay)}</p>
-              </div>
+            <button onClick={fetchAll} aria-label="Refresh" className="w-9 h-9 rounded-full grid place-items-center" style={{ border: '1px solid var(--line)', color: 'var(--ink-2)' }}>
+              <RefreshCw size={14} strokeWidth={1.6} className={loading ? 'animate-spin' : ''} />
+            </button>
+          </div>
+          <p className="text-[36px] font-medium tracking-[-0.02em] tabular-nums mt-1" style={{ color: 'var(--ink)' }}>{inr(net)}</p>
+          <div className="grid grid-cols-2 gap-3 mt-4">
+            <div className="rounded-2xl px-4 py-3" style={{ background: 'var(--raised)' }}>
+              <div className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--ink-2)' }}><ArrowDownLeft size={13} strokeWidth={1.6} /> To collect</div>
+              <p className="text-[20px] font-medium tabular-nums mt-0.5" style={{ color: 'var(--good)' }}>{inr(toCollect)}</p>
+            </div>
+            <div className="rounded-2xl px-4 py-3" style={{ background: 'var(--raised)' }}>
+              <div className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--ink-2)' }}><ArrowUpRight size={13} strokeWidth={1.6} /> To pay</div>
+              <p className="text-[20px] font-medium tabular-nums mt-0.5" style={{ color: 'var(--bad)' }}>{inr(toPay)}</p>
             </div>
           </div>
         </div>
@@ -301,7 +291,7 @@ export default function SettlementStudio() {
             return (
               <button key={t.key} onClick={() => { setTab(t.key); setSearch(''); }}
                 className={`flex-1 flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-all
-                  ${active ? 'bg-[#e8d47a] text-white shadow-md' : sub}`}>
+                  ${active ? 'bg-[var(--card)] text-[var(--ink)] shadow-sm' : sub}`}>
                 <t.icon size={12} />
                 <span className="truncate">{t.label}</span>
                 <span className={`text-[9px] px-1 rounded-full flex-shrink-0 ${active ? 'bg-white/25' : isDark ? 'bg-[#2a3250]' : 'bg-gray-200'}`}>{parties[t.key].length}</span>
@@ -827,7 +817,7 @@ function CreateEntrySheet({ isDark, activeTab, vendors, associates, agents, part
   );
 
   const tabBtnCls = (key: string) =>
-    `flex-1 py-2 rounded-xl text-xs font-bold border transition-all ${entryType === key ? 'border-[#e8d47a] bg-[#e8d47a]/10 text-[#e8d47a]' : isDark ? 'border-[#2a3250] text-[#6a7a9a]' : 'border-gray-200 text-gray-500'}`;
+    `flex-1 py-2 rounded-xl text-xs font-bold border transition-all ${entryType === key ? 'border-[var(--ink)] bg-[var(--raised)] text-[var(--ink)]' : isDark ? 'border-[#2a3250] text-[#6a7a9a]' : 'border-gray-200 text-gray-500'}`;
 
   return (
     <Sheet isDark={isDark} title={`New Entry — ${TABS.find(t => t.key === activeTab)?.label}`} onClose={onClose}>
@@ -873,7 +863,7 @@ function CreateEntrySheet({ isDark, activeTab, vendors, associates, agents, part
               <div className="space-y-1.5 max-h-40 overflow-y-auto">
                 {vendorTxns.map(txn => (
                   <button key={txn.id} onClick={() => { setF('transaction_id', txn.id); if (!form.payment_received) setF('payment_received', String(txn.remaining)); }}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left text-xs transition-all ${form.transaction_id === txn.id ? 'border-[#e8d47a] bg-[#e8d47a]/10' : isDark ? 'border-[#2a3250] bg-[#12172a]' : 'border-gray-200 bg-gray-50'}`}>
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left text-xs transition-all ${form.transaction_id === txn.id ? 'border-[var(--ink)] bg-[var(--raised)]' : isDark ? 'border-[#2a3250] bg-[#12172a]' : 'border-gray-200 bg-gray-50'}`}>
                     <span className={isDark ? 'text-white' : 'text-gray-900'}>{txn.name}</span>
                     <span className="flex flex-col items-end ml-2 flex-shrink-0 text-right">
                       <span className="font-black text-emerald-500">{inr(txn.remaining)} left</span>
@@ -896,7 +886,7 @@ function CreateEntrySheet({ isDark, activeTab, vendors, associates, agents, part
               <div className="space-y-1.5 max-h-36 overflow-y-auto">
                 {vendorTxns.map(txn => (
                   <button key={txn.id} onClick={() => setF('transaction_id', txn.id)}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left text-xs transition-all ${form.transaction_id === txn.id ? 'border-[#e8d47a] bg-[#e8d47a]/10' : isDark ? 'border-[#2a3250] bg-[#12172a]' : 'border-gray-200 bg-gray-50'}`}>
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left text-xs transition-all ${form.transaction_id === txn.id ? 'border-[var(--ink)] bg-[var(--raised)]' : isDark ? 'border-[#2a3250] bg-[#12172a]' : 'border-gray-200 bg-gray-50'}`}>
                     <span className={isDark ? 'text-white' : 'text-gray-900'}>{txn.name}</span>
                     <span className="flex flex-col items-end ml-2 flex-shrink-0 text-right">
                       <span className="font-black text-emerald-500">{inr(txn.remaining)} left</span>

@@ -3,7 +3,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import { odooCall, searchRead } from '../../../services/odoo';
 import { askAgent } from '../../../services/agent';
 import { useSearchParams } from 'react-router-dom';
-import { Camera, ScanLine, X, Send, Ban, ImagePlus, RefreshCw, SlidersHorizontal, Plus, Trash2 } from 'lucide-react';
+import { Camera, ScanLine, X, Send, Ban, ImagePlus, RefreshCw, SlidersHorizontal, Plus, Trash2, MoreHorizontal } from 'lucide-react';
 import ClaimCapture, { fillDraft, type Claim, type Draft, type SavePayload } from './ClaimCapture';
 
 // SPF claims: Flipkart Sync syncs every claimable return into Odoo; staff prepare the claim here
@@ -66,6 +66,9 @@ export default function SpfClaims() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [find, setFind] = useState('');
   const [aiBusy, setAiBusy] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [shown, setShown] = useState(50);
+  useEffect(() => setShown(50), [tab]);
   const [capture, setCapture] = useState<{ start: Claim | null } | null>(null);
   const [send, setSend] = useState<SendSettings | null>(null);
   const [editSend, setEditSend] = useState<SendSettings | null>(null);
@@ -87,6 +90,12 @@ export default function SpfClaims() {
     setLoading(false);
   }, [tab]);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const again = () => { if (document.visibilityState === 'visible') load(); };
+    const t = window.setInterval(again, 60000);
+    document.addEventListener('visibilitychange', again);
+    return () => { window.clearInterval(t); document.removeEventListener('visibilitychange', again); };
+  }, [load]);
   useEffect(() => { odooCall<Record<string, string[]>>('flipkart.spf.claim', 'issue_options', [], {}).then(setIssues).catch(() => {}); }, []);
   const loadSend = useCallback(() => odooCall<SendSettings>('flipkart.spf.claim', 'send_settings', [], {}).then(setSend).catch(() => {}), []);
   useEffect(() => { loadSend(); }, [loadSend]);
@@ -174,60 +183,75 @@ export default function SpfClaims() {
   const fieldCls = `w-full h-10 px-3 rounded-lg border text-sm ${t.field}`;
 
   return (
-    <div className={`-m-4 md:-m-6 min-h-[calc(100vh-64px)] ${t.bg} px-4 py-5 md:px-8 md:py-8`}>
-      <div className="mx-auto max-w-6xl grid gap-5">
-        <header className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className={`text-[22px] font-semibold tracking-[-0.01em] ${t.ink}`}>SPF claims</h1>
-            <p className={`text-sm ${t.ink3}`}>Returns Flipkart allows a claim on, up to 135 days after they reach you</p>
+    <div className="grid gap-5">
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div className="grid gap-1">
+            <span className="text-[13px]" style={{ color: 'var(--ink-3)' }}>Flipkart</span>
+            <h1 className="text-[32px] font-medium tracking-[-0.02em]" style={{ color: 'var(--ink)' }}>SPF claims</h1>
+            <p className="text-sm" style={{ color: 'var(--ink-2)' }}>Returns you can claim on, up to 135 days after they reach you</p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex items-center gap-2">
             <button type="button" onClick={() => setCapture({ start: null })}
-              className="inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-ink)] text-sm font-medium active:scale-[0.97] transition-transform">
-              <Camera size={15} strokeWidth={1.5} />Scan returns
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl text-sm font-medium active:scale-[0.97] transition-transform"
+              style={{ background: 'var(--primary-bg)', color: 'var(--primary-ink)' }}>
+              <Camera size={16} strokeWidth={1.6} />Scan returns
             </button>
-            <button type="button" onClick={() => send && setEditSend({ ...send, times: [...send.times], drafts: send.drafts.map(d => ({ ...d })) })}
-              className={`inline-flex items-center gap-2 h-9 px-3 rounded-lg border text-sm ${t.card} ${t.ink2}`}>
-              <SlidersHorizontal size={15} strokeWidth={1.5} />Send settings
-            </button>
-            <button type="button" onClick={async () => {
-                try { await askAgent('run', { task: 'spf_claims' }); setMsg({ ok: true, text: 'Flipkart Sync is fetching all claimable returns and claim statuses; this takes 2–3 minutes' }); }
-                catch (e: any) { setMsg({ ok: false, text: e?.message || 'Could not reach Flipkart Sync' }); }
-              }} className={`inline-flex items-center gap-2 h-9 px-3 rounded-lg border text-sm ${t.card} ${t.ink2}`}>
-              <RefreshCw size={15} strokeWidth={1.5} />Sync from Flipkart
-            </button>
-            <button type="button" onClick={load} className={`h-9 px-3 rounded-lg border text-sm ${t.card} ${t.ink2}`}>Reload</button>
+            <div className="relative">
+              <button type="button" aria-label="More actions" aria-expanded={menu} onClick={() => setMenu(m => !m)}
+                className="w-11 h-11 rounded-xl grid place-items-center" style={{ background: 'var(--card)', border: '1px solid var(--line)', color: 'var(--ink)' }}>
+                <MoreHorizontal size={18} strokeWidth={1.6} />
+              </button>
+              {menu && (
+                <div role="menu" className="absolute right-0 top-12 z-30 w-72 rounded-2xl p-2 grid gap-0.5" style={{ background: 'var(--card)', border: '1px solid var(--line)', boxShadow: '0 12px 40px rgba(0,0,0,.12)' }}>
+                  <button type="button" role="menuitem" onClick={() => { setMenu(false); if (send) setEditSend({ ...send, times: [...send.times], drafts: send.drafts.map(d => ({ ...d })) }); }}
+                    className="flex items-start gap-3 px-3 py-2.5 rounded-lg text-left hover:bg-[var(--raised)]">
+                    <SlidersHorizontal size={16} strokeWidth={1.6} className="mt-0.5" style={{ color: 'var(--ink-2)' }} />
+                    <span className="grid gap-0.5"><span className="text-sm" style={{ color: 'var(--ink)' }}>Send settings</span>
+                      <span className="text-xs" style={{ color: 'var(--ink-3)' }}>{send ? `${send.per_run} a run, ${send.daily_max} a day, at ${send.times.join(', ')}` : 'Claims per run, gaps, times, drafts'}</span></span>
+                  </button>
+                  <button type="button" role="menuitem" onClick={async () => {
+                      setMenu(false);
+                      try { await askAgent('run', { task: 'spf_claims' }); setMsg({ ok: true, text: 'Flipkart Sync is fetching claimable returns and claim statuses; the list updates in 2 to 3 minutes' }); }
+                      catch (e: any) { setMsg({ ok: false, text: e?.message || 'Could not reach Flipkart Sync' }); }
+                    }} className="flex items-start gap-3 px-3 py-2.5 rounded-lg text-left hover:bg-[var(--raised)]">
+                    <RefreshCw size={16} strokeWidth={1.6} className="mt-0.5" style={{ color: 'var(--ink-2)' }} />
+                    <span className="grid gap-0.5"><span className="text-sm" style={{ color: 'var(--ink)' }}>Sync from Flipkart now</span>
+                      <span className="text-xs" style={{ color: 'var(--ink-3)' }}>Runs by itself at the send times too</span></span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 
         {summary && (
-          <div className={`grid grid-cols-2 sm:grid-cols-4 rounded-2xl border ${t.card} divide-x ${isDark ? 'divide-white/[0.08]' : 'divide-black/[0.08]'}`}>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
-              ['To check', summary.new.count + summary.draft.count, rupees(summary.new.value + summary.draft.value) + ' in returns'],
-              ['Due in 15 days', summary.due_15_days, 'claim before the deadline'],
-              ['Waiting on Flipkart', summary.queued.count + summary.submitted.count, `${summary.queued.count} queued`],
-              ['Approved', rupees(summary.approved.approved), `${summary.approved.count} claims`],
-            ].map(([k, v, s]) => (
-              <div key={String(k)} className="px-4 py-3.5 grid gap-0.5">
-                <span className={`text-xs ${t.ink3}`}>{k}</span>
-                <span className={`text-[22px] font-semibold tabular-nums tracking-[-0.01em] ${t.ink}`}>{v}</span>
-                <span className={`text-xs ${t.ink3}`}>{s}</span>
+              ['To check', summary.new.count + summary.draft.count, rupees(summary.new.value + summary.draft.value) + ' in returns', false],
+              ['Due in 15 days', summary.due_15_days, 'claim before the deadline', summary.due_15_days > 0],
+              ['With Flipkart', summary.queued.count + summary.submitted.count, `${summary.queued.count} queued to send`, false],
+              ['Approved', rupees(summary.approved.approved), `${summary.approved.count} claims`, false],
+            ].map(([k, v, sub, urgent]) => (
+              <div key={String(k)} className="rounded-2xl p-4 grid gap-0.5" style={{ background: 'var(--card)', border: '1px solid var(--line)' }}>
+                <span className="text-xs" style={{ color: 'var(--ink-3)' }}>{k}</span>
+                <span className="text-[24px] font-medium tabular-nums tracking-[-0.01em]" style={{ color: urgent ? 'var(--bad)' : 'var(--ink)' }}>{v}</span>
+                <span className="text-xs" style={{ color: 'var(--ink-3)' }}>{sub}</span>
               </div>
             ))}
           </div>
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5" role="tablist">
+          <div role="tablist" className="flex flex-wrap rounded-[12px] p-[3px] gap-0.5" style={{ background: 'var(--raised)' }}>
             {TABS.map(x => (
               <button key={x.key} type="button" role="tab" aria-selected={tab === x.key} onClick={() => setTab(x.key)}
-                className={`h-8 px-3 rounded-lg text-[13px] font-medium transition-colors ${tab === x.key ? (isDark ? 'bg-white text-black' : 'bg-[#15171a] text-white') : `${t.ink2} hover:${t.sunk}`}`}>{x.label}</button>
+                className="h-9 px-3.5 rounded-[9px] text-[13px] font-medium transition-colors"
+                style={tab === x.key ? { background: 'var(--card)', color: 'var(--ink)', boxShadow: '0 1px 2px rgba(0,0,0,.08)' } : { color: 'var(--ink-2)' }}>{x.label}</button>
             ))}
           </div>
-          <form onSubmit={e => { e.preventDefault(); jump(find); }} className={`flex items-center gap-2 h-9 px-3 rounded-lg border ${t.card}`}>
-            <ScanLine size={15} strokeWidth={1.5} className={t.ink3} />
-            <input value={find} onChange={e => setFind(e.target.value)} placeholder="Return tracking ID or order" className={`w-44 bg-transparent outline-none text-sm font-mono ${t.ink}`} />
-            <button type="button" aria-label="Scan with camera" onClick={() => setCapture({ start: null })}><Camera size={16} strokeWidth={1.5} className={t.ink2} /></button>
+          <form onSubmit={e => { e.preventDefault(); jump(find); }} className="flex items-center gap-2 h-11 px-3 rounded-xl min-w-[240px]" style={{ background: 'var(--card)', border: '1px solid var(--line)' }}>
+            <ScanLine size={16} strokeWidth={1.6} style={{ color: 'var(--ink-3)' }} />
+            <input value={find} onChange={e => setFind(e.target.value)} placeholder="Return AWB, order or SKU" aria-label="Find a return" className="flex-1 bg-transparent outline-none text-sm font-mono" style={{ color: 'var(--ink)' }} />
           </form>
         </div>
 
@@ -236,7 +260,7 @@ export default function SpfClaims() {
         <div className={`rounded-2xl border overflow-hidden ${t.card}`}>
           {loading ? <div className={`p-6 text-sm ${t.ink3}`}>Loading claims</div>
             : rows.length === 0 ? <div className={`p-10 text-center text-sm ${t.ink3}`}>Nothing here. Flipkart Sync adds new claimable returns twice a day.</div>
-            : rows.map(r => {
+            : rows.slice(0, shown).map(r => {
               const left = daysLeft(r.deadline);
               return (
                 <button key={r.id} type="button" onClick={() => openClaim(r.id)}
@@ -257,8 +281,12 @@ export default function SpfClaims() {
                 </button>
               );
             })}
+          {!loading && rows.length > shown && (
+            <button type="button" onClick={() => setShown(n => n + 50)} className="w-full h-12 text-sm font-medium" style={{ borderTop: '1px solid var(--line)', color: 'var(--ink-2)' }}>
+              Show 50 more · {rows.length - shown} left
+            </button>
+          )}
         </div>
-      </div>
 
       {open && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/30 backdrop-blur-[2px]" onClick={() => setOpen(null)}>
