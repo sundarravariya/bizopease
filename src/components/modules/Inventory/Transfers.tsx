@@ -148,7 +148,7 @@ export default function Transfers() {
     setBusyId(t.id);
     try {
       await validatePicking(t.id);
-      showMsg(true, t.name + ' validated -- stock moved.');
+      showMsg(true, t.name + ' validated · stock moved.');
       await syncData();
       if (detailItem?.id === t.id) closeDetail();
     } catch (e: any) { showMsg(false, 'Validate failed: ' + e.message); }
@@ -159,7 +159,7 @@ export default function Transfers() {
     setBusyId(t.id);
     try {
       await odooCall('stock.picking', 'action_assign', [[t.id]], {});
-      showMsg(true, t.name + ' -- stock reserved.');
+      showMsg(true, t.name + ' · stock reserved.');
       await syncData();
     } catch (e: any) { showMsg(false, 'Reserve failed: ' + e.message); }
     finally { setBusyId(null); }

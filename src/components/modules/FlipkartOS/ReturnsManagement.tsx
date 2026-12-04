@@ -3,6 +3,7 @@ import { searchRead, odooCall } from '../../../services/odoo';
 import { useTheme } from '../../../context/ThemeContext';
 import { scanBarcode, isNative } from '../../../services/native';
 import BulkDeleteBar from '../../ui/BulkDeleteBar';
+import { PageHeader } from '../../ui/Page';
 import {
   RefreshCw, Scan, CheckCircle2, AlertCircle,
   Upload, RotateCcw, PackageSearch, X, Search, ScanLine, Package, Ban, Camera,
@@ -297,41 +298,24 @@ export default function ReturnsManagement() {
         </div>
       )}
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className={`text-xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>Returns Management</h1>
-          <p className={`text-xs mt-0.5 ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>
-            {items.length} total &mdash; {items.filter(r => r.state === 'draft').length} pending &mdash; {items.filter(r => r.state === 'processed').length} inwarded
-          </p>
-        </div>
-        <div className="flex gap-2 flex-wrap items-center">
-          <button onClick={openWizard} className="btn-primary text-xs px-3 py-2">
-            <ScanLine size={13} /> Scan Wizard
+      {/* Header: one main action (scan), the rest in More */}
+      <PageHeader eyebrow="Flipkart" title="Returns"
+        subtitle={`${items.length} returns · ${items.filter(r => r.state === 'draft').length} waiting to be received · ${items.filter(r => r.state === 'processed').length} back in stock`}
+        primary={{ label: 'Scan returns', icon: ScanLine, onClick: openWizard }}
+        actions={[
+          { label: 'Sync returns', hint: 'Bring in returns Flipkart Sync uploaded', icon: RefreshCw, onClick: sync, disabled: loading },
+          { label: 'Upload return report (CSV)', hint: accountId ? 'Manual import for the chosen account' : 'Choose an account in the filter first', icon: Upload, onClick: () => fileRef.current?.click(), disabled: uploading || !accountId },
+        ]}>
+        {selectedIds.length > 0 && (<>
+          <button onClick={() => doAction('action_confirm_inward', selectedIds, `${selectedIds.length} returns inwarded`)} className="btn-primary">
+            <CheckCircle2 size={15} /> Receive {selectedIds.length}
           </button>
-          <button onClick={sync} disabled={loading} className="btn-secondary text-xs px-3 py-2">
-            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} /> Sync
+          <button onClick={() => doAction('action_reject', selectedIds, `${selectedIds.length} returns rejected`)} className="btn-secondary" style={{ color: 'var(--bad)' }}>
+            <X size={15} /> Reject
           </button>
-          <button onClick={() => fileRef.current?.click()} disabled={uploading || !accountId}
-            className="btn-secondary text-xs px-3 py-2">
-            <Upload size={13} className={uploading ? 'animate-spin' : ''} /> Upload CSV
-          </button>
-          <input ref={fileRef} type="file" accept=".csv" className="hidden"
-            onChange={e => e.target.files?.[0] && handleUpload(e.target.files[0])} />
-          {selectedIds.length > 0 && (
-            <>
-              <button onClick={() => doAction('action_confirm_inward', selectedIds, `${selectedIds.length} returns inwarded`)}
-                className="btn-primary text-xs px-3 py-2">
-                <CheckCircle2 size={13} /> Inward ({selectedIds.length})
-              </button>
-              <button onClick={() => doAction('action_reject', selectedIds, `${selectedIds.length} returns rejected`)}
-                className="btn-secondary text-xs px-3 py-2 text-red-400 border-red-400/30">
-                <X size={13} /> Reject
-              </button>
-            </>
-          )}
-        </div>
-      </div>
+        </>)}
+      </PageHeader>
+      <input ref={fileRef} type="file" accept=".csv" className="hidden" onChange={e => e.target.files?.[0] && handleUpload(e.target.files[0])} />
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -367,8 +351,8 @@ export default function ReturnsManagement() {
       </div>
 
       {/* Tabs + Account filter + Search — single account dropdown */}
-      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-        <div className={`flex gap-1 border-b flex-1 min-w-0 ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
+      <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
+        <div className={`flex gap-1 border-b flex-1 min-w-0 overflow-x-auto no-scrollbar ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
           {TABS.map(t => (
             <button key={t} onClick={() => setTab(t)}
               className={`px-3 py-2 text-xs font-semibold capitalize border-b-2 transition-all whitespace-nowrap ${tab === t

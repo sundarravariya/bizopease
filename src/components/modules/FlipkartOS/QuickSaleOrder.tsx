@@ -278,7 +278,7 @@ export default function QuickSaleOrder() {
       setLastOrderName(soName);
       showMsg(
         true,
-        soName + ' confirmed -- delivery auto-validated from MAIN warehouse + invoice auto-posted.'
+        soName + ' confirmed · delivery auto-validated from MAIN warehouse + invoice auto-posted.'
       );
       setPartnerId('');
       setPartnerName('');
@@ -327,7 +327,7 @@ export default function QuickSaleOrder() {
         <div>
           <h1 className={`text-xl font-black ${pt}`}>Quick Sale</h1>
           <p className={`text-xs mt-0.5 ${st}`}>
-            Create and confirm a sale in one shot -- delivery auto-validates, invoice auto-posts.
+            Create and confirm a sale in one shot · delivery auto-validates, invoice auto-posts.
           </p>
         </div>
         <button
@@ -453,7 +453,7 @@ export default function QuickSaleOrder() {
               </label>
               {lines.length > 0 && (
                 <span className="text-[10px] font-semibold text-[#e8d47a]">
-                  Total: Rs.{fmt(grandTotal)}
+                  Total: ₹{fmt(grandTotal)}
                 </span>
               )}
             </div>
@@ -526,7 +526,7 @@ export default function QuickSaleOrder() {
 
                         {/* Subtotal */}
                         <td className={`px-3 py-2 text-right text-sm font-semibold ${pt}`}>
-                          Rs.{fmt(line.qty * line.price)}
+                          ₹{fmt(line.qty * line.price)}
                         </td>
 
                         {/* Remove */}
@@ -547,7 +547,7 @@ export default function QuickSaleOrder() {
                     <tr className={`border-t ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
                       <td colSpan={3} className={`px-3 py-3 text-sm font-bold text-right ${st}`}>Grand Total:</td>
                       <td className="px-3 py-3 text-right text-base font-black text-[#e8d47a]">
-                        Rs.{fmt(grandTotal)}
+                        ₹{fmt(grandTotal)}
                       </td>
                       <td></td>
                     </tr>
@@ -591,7 +591,7 @@ export default function QuickSaleOrder() {
                         )}
                       </span>
                       <span className="font-semibold text-[#e8d47a] ml-4 flex-shrink-0">
-                        Rs.{fmt(p.list_price)}
+                        ₹{fmt(p.list_price)}
                       </span>
                     </button>
                   ))}
@@ -617,11 +617,11 @@ export default function QuickSaleOrder() {
             <button
               type="submit"
               disabled={submitting || !partnerId || lines.filter(l => l.product_id).length === 0}
-              className="btn-primary flex-1 py-3 text-sm font-bold justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn-primary flex-1 min-w-0 py-3 text-sm font-bold justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {submitting
                 ? <><RefreshCw size={15} className="animate-spin" /> Processing...</>
-                : <><ShoppingCart size={15} /> Create &amp; Confirm Sale -- Rs.{fmt(grandTotal)}</>
+                : <><ShoppingCart size={15} /> Confirm sale · ₹{fmt(grandTotal)}</>
               }
             </button>
           </div>
@@ -680,7 +680,7 @@ export default function QuickSaleOrder() {
                       {o.date_order ? String(o.date_order).split(' ')[0] : '--'}
                     </td>
                     <td className={`text-right font-semibold ${pt}`}>
-                      Rs.{fmt(o.amount_total)}
+                      ₹{fmt(o.amount_total)}
                     </td>
                     <td className="text-center">
                       <span className={`badge ${DELIVERY_BADGE[o.delivery_status] || 'badge-gray'}`}>

@@ -654,7 +654,7 @@ export default function Customers() {
                 />
               </div>
               <div>
-                <label className="label">Credit Limit (Rs.)</label>
+                <label className="label">Credit Limit (₹)</label>
                 <input
                   type="number"
                   value={newCreditLimit}

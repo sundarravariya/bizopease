@@ -80,12 +80,12 @@ export default function B2BLedgerSummary({ onDrillDown }: Props) {
         ))}
       </div>
 
-      <div className={`card p-3 rounded-2xl flex items-center gap-3 ${glassClass}`}>
-        <div className="relative">
+      <div className={`card p-3 rounded-2xl flex flex-wrap items-center gap-3 ${glassClass}`}>
+        <div className="relative flex-1 min-w-[180px] sm:flex-none">
           <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input type="text" value={search} onChange={e => setSearch(e.target.value)}
             placeholder="Search partner..."
-            className={`pl-8 pr-3 py-1.5 text-xs rounded-lg border outline-none w-52 ${isDark ? 'bg-[#1f2937] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-800'}`} />
+            className={`pl-8 pr-3 py-1.5 text-xs rounded-lg border outline-none w-full sm:w-52 ${isDark ? 'bg-[#1f2937] border-white/10 text-white' : 'bg-gray-50 border-gray-200 text-gray-800'}`} />
         </div>
         <button onClick={fetchSummary} className="btn-secondary text-xs px-3 py-1.5 flex items-center gap-1">
           <RefreshCw size={12} className={loading ? 'animate-spin' : ''} /> Refresh

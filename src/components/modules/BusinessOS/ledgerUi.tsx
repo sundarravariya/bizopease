@@ -5,7 +5,7 @@
 import { RefreshCw, Filter } from 'lucide-react';
 
 export function fmt(n: number) {
-  return `Rs.${(n ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  return `₹${(n ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 }
 
 export function fmtBalance(n: number, _isDark: boolean) {

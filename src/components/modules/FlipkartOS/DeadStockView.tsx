@@ -156,7 +156,7 @@ export default function DeadStockView() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className={`card p-5 space-y-1 ${glassClass}`}>
             <span className={`text-[10px] uppercase tracking-wider font-semibold ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>Tied Up Capital</span>
-            <p className={`text-2xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>Rs. {totalValue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+            <p className={`text-2xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>₹{totalValue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
           </div>
           <div className={`card p-5 space-y-1 ${glassClass}`}>
             <span className="text-[10px] uppercase tracking-wider text-red-400 font-semibold">Dead Stock Items</span>
@@ -254,7 +254,7 @@ export default function DeadStockView() {
                   </div>
                   <div>
                     <span className={`text-[9px] uppercase tracking-wider ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>Value</span>
-                    <p className="font-bold text-amber-400 text-sm mt-0.5">Rs. {item.stock_value.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
+                    <p className="font-bold text-amber-400 text-sm mt-0.5">₹{item.stock_value.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
                   </div>
                 </div>
 
@@ -299,7 +299,7 @@ export default function DeadStockView() {
                       {(Number(item.sell_through_rate) || 0).toFixed(1)} %
                     </td>
                     <td className="py-4 px-6 text-right text-amber-500 font-bold">
-                      Rs. {item.stock_value.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      ₹{item.stock_value.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </td>
                     <td className="py-4 px-6 text-center">
                       <span className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${

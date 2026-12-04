@@ -1,6 +1,7 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { useTheme } from '../../../context/ThemeContext';
 import { searchRead, createRecord, writeRecord, odooCall } from '../../../services/odoo';
+import { PageHeader } from '../../ui/Page';
 import {
   Plus, RefreshCw, Search, X, Play, ShoppingCart,
   AlertTriangle, Activity, CheckCircle, Settings, Trash2
@@ -113,7 +114,7 @@ export default function Reordering() {
     try {
       // Global procurement scheduler -- computes needs and generates draft POs / moves
       await odooCall('procurement.group', 'run_scheduler', [], {});
-      showMsg(true, 'Scheduler run complete -- procurements generated for rules below minimum.');
+      showMsg(true, 'Scheduler run complete · procurements generated for rules below minimum.');
       await syncData();
     } catch (e: any) { showMsg(false, 'Scheduler failed: ' + e.message); }
     finally { setSchedulerRunning(false); }
@@ -201,23 +202,12 @@ export default function Reordering() {
       )}
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className={`text-xl font-black ${pt}`}>Reordering Rules</h1>
-          <p className={`text-xs mt-0.5 ${st}`}>Automated min/max replenishment linked to the Odoo scheduler</p>
-        </div>
-        <div className="flex gap-2">
-          <button onClick={syncData} disabled={loading} className="btn-secondary text-xs px-3 py-2">
-            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} /> Sync
-          </button>
-          <button onClick={runScheduler} disabled={schedulerRunning} className="btn-secondary text-xs px-3 py-2">
-            <Play size={13} className={schedulerRunning ? 'animate-pulse' : ''} /> Run Scheduler
-          </button>
-          <button onClick={() => { resetForm(); setShowCreate(true); }} className="btn-primary text-xs px-3 py-2">
-            <Plus size={13} /> Add Rule
-          </button>
-        </div>
-      </div>
+      <PageHeader eyebrow="Stock" title="Reordering rules" subtitle="Minimum and maximum stock per product; Odoo's scheduler creates the orders"
+        primary={{ label: 'Add rule', icon: Plus, onClick: () => { resetForm(); setShowCreate(true); } }}
+        actions={[
+          { label: 'Run the scheduler now', hint: 'Creates purchase orders for rules below their minimum', icon: Play, onClick: runScheduler, disabled: schedulerRunning },
+          { label: 'Refresh', icon: RefreshCw, onClick: syncData, disabled: loading },
+        ]} />
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -289,12 +279,12 @@ export default function Reordering() {
                       <td className="text-right">
                         <input type="number" min={0} defaultValue={r.product_min_qty}
                           onBlur={e => saveQty(r, 'product_min_qty', Number(e.target.value))}
-                          className={qtyInp} title="Editable -- saves on blur" />
+                          className={qtyInp} title="Editable · saves on blur" />
                       </td>
                       <td className="text-right">
                         <input type="number" min={0} defaultValue={r.product_max_qty}
                           onBlur={e => saveQty(r, 'product_max_qty', Number(e.target.value))}
-                          className={qtyInp} title="Editable -- saves on blur" />
+                          className={qtyInp} title="Editable · saves on blur" />
                       </td>
                       <td className={`text-right text-xs font-bold ${r.qty_to_order > 0 ? 'text-red-400' : 'text-green-400'}`}>
                         {r.qty_to_order > 0 ? r.qty_to_order : '--'}

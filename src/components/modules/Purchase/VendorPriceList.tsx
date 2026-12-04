@@ -328,7 +328,7 @@ export default function VendorPriceList() {
         <div>
           <h1 className={`text-xl font-black ${pt}`}>Vendor Price List</h1>
           <p className={`text-xs mt-0.5 ${st}`}>
-            {filtered.length} price entries -- supplier pricebook (product.supplierinfo)
+            {filtered.length} price entries · supplier pricebook (product.supplierinfo)
           </p>
         </div>
         <div className="flex gap-2 self-start sm:self-auto">
@@ -430,7 +430,7 @@ export default function VendorPriceList() {
                         {currCode ? currCode + ' ' : ''}{fmtNum(item.price || 0)}
                       </td>
                       <td className={`text-right font-semibold text-xs ${(item.price_inr || 0) > 0 ? 'text-amber-400' : st}`}>
-                        {(item.price_inr || 0) > 0 ? 'Rs.' + fmtL(item.price_inr) : '--'}
+                        {(item.price_inr || 0) > 0 ? '₹' + fmtL(item.price_inr) : '--'}
                       </td>
                       <td className={`text-right text-xs ${st}`}>
                         {(item.exchange_rate_used || 0) > 0 ? fmtNum(item.exchange_rate_used, 4) : '--'}
@@ -641,7 +641,7 @@ export default function VendorPriceList() {
                 <h2 className={`text-base font-black ${pt}`}>Edit Price Entry</h2>
                 <p className={`text-xs mt-0.5 ${st}`}>
                   {Array.isArray(editItem.partner_id) ? editItem.partner_id[1] : '--'}
-                  {' -- '}
+                  {' · '}
                   {Array.isArray(editItem.product_id)
                     ? editItem.product_id[1]
                     : (Array.isArray(editItem.product_tmpl_id) ? editItem.product_tmpl_id[1] : (editItem.product_name || '--'))}
@@ -698,7 +698,7 @@ export default function VendorPriceList() {
               <div className={`p-3 rounded-xl border ${isDark ? 'bg-[#12172a] border-[#2a3250]' : 'bg-gray-50 border-gray-100'}`}>
                 <p className={`text-[10px] font-semibold uppercase tracking-wider mb-1 ${st}`}>Computed Price (INR)</p>
                 <p className={`text-sm font-black text-amber-400`}>
-                  Rs.{fmtNum(ef.price * (ef.exchange_rate_used || 1))}
+                  ₹{fmtNum(ef.price * (ef.exchange_rate_used || 1))}
                 </p>
                 <p className={`text-[10px] mt-0.5 ${st}`}>
                   = price x exchange rate (Odoo recomputes on save)

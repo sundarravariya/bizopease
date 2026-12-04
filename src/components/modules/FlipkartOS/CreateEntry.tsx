@@ -184,7 +184,7 @@ export default function CreateEntry() {
             </select>
           </div>
           <div>
-            <label className={lbl}>Transfer Amount (Rs.) *</label>
+            <label className={lbl}>Transfer Amount (₹) *</label>
             <input type="number" placeholder="0.00" value={form.transfer_amount || ''} onChange={e => setF('transfer_amount', e.target.value)} className={inp} />
           </div>
           <div>
@@ -194,7 +194,7 @@ export default function CreateEntry() {
           {expectedCash && (
             <div className={`p-3 rounded-xl border ${isDark ? 'bg-[#e8d47a]/8 border-[#e8d47a]/25' : 'bg-violet-50 border-violet-200'}`}>
               <p className={`text-xs ${st}`}>Expected Cash Received:</p>
-              <p className="text-lg font-bold text-[#e8d47a]">Rs.{expectedCash}</p>
+              <p className="text-lg font-bold text-[#e8d47a]">₹{expectedCash}</p>
             </div>
           )}
           <div>
@@ -227,7 +227,7 @@ export default function CreateEntry() {
                 <option value="">— Select Transaction —</option>
                 {vendorTxns.map(t => {
                   const remaining = t.expected_cash_amount - (t.actual_cash_received || 0);
-                  const tag = t.state === 'partial' ? ` [PARTIAL — Rs.${remaining.toLocaleString('en-IN', { maximumFractionDigits: 2 })} remaining]` : ` [Rs.${t.expected_cash_amount.toLocaleString('en-IN', { maximumFractionDigits: 2 })} pending]`;
+                  const tag = t.state === 'partial' ? ` [PARTIAL — ₹${remaining.toLocaleString('en-IN', { maximumFractionDigits: 2 })} remaining]` : ` [₹${t.expected_cash_amount.toLocaleString('en-IN', { maximumFractionDigits: 2 })} pending]`;
                   return <option key={t.id} value={t.id}>{t.name}{tag}</option>;
                 })}
               </select>
@@ -241,9 +241,9 @@ export default function CreateEntry() {
               <div className={`p-3 rounded-xl border ${isDark ? 'bg-amber-500/8 border-amber-500/25' : 'bg-amber-50 border-amber-200'}`}>
                 <p className="text-xs text-amber-500 font-semibold">Partial Payment</p>
                 <p className={`text-[11px] mt-0.5 ${isDark ? 'text-amber-400/70' : 'text-amber-600'}`}>
-                  Expected: Rs.{txn.expected_cash_amount.toLocaleString('en-IN', { maximumFractionDigits: 2 })} &nbsp;|&nbsp;
-                  Already received: Rs.{(txn.actual_cash_received || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })} &nbsp;|&nbsp;
-                  <strong>Remaining: Rs.{remaining.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</strong>
+                  Expected: ₹{txn.expected_cash_amount.toLocaleString('en-IN', { maximumFractionDigits: 2 })} &nbsp;|&nbsp;
+                  Already received: ₹{(txn.actual_cash_received || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })} &nbsp;|&nbsp;
+                  <strong>Remaining: ₹{remaining.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</strong>
                 </p>
               </div>
             );
@@ -256,7 +256,7 @@ export default function CreateEntry() {
             </select>
           </div>
           <div>
-            <label className={lbl}>Cash Received Now (Rs.) *</label>
+            <label className={lbl}>Cash Received Now (₹) *</label>
             <input type="number" placeholder="0.00" value={form.payment_received || ''} onChange={e => setF('payment_received', e.target.value)} className={inp} />
           </div>
           <div>
@@ -307,7 +307,7 @@ export default function CreateEntry() {
             </select>
           </div>
           <div>
-            <label className={lbl}>Agent Payment Amount (Rs.) *</label>
+            <label className={lbl}>Agent Payment Amount (₹) *</label>
             <input type="number" placeholder="0.00" value={form.agent_payment_amount || ''} onChange={e => setF('agent_payment_amount', e.target.value)} className={inp} />
           </div>
           <div>
@@ -326,7 +326,7 @@ export default function CreateEntry() {
             </select>
           </div>
           <div>
-            <label className={lbl}>Expense Amount (Rs.) *</label>
+            <label className={lbl}>Expense Amount (₹) *</label>
             <input type="number" placeholder="0.00" value={form.expense_amount || ''} onChange={e => setF('expense_amount', e.target.value)} className={inp} />
           </div>
           <div>
@@ -352,7 +352,7 @@ export default function CreateEntry() {
             </select>
           </div>
           <div>
-            <label className={lbl}>Transfer Amount (Rs.) *</label>
+            <label className={lbl}>Transfer Amount (₹) *</label>
             <input type="number" placeholder="0.00" value={form.transfer_amount || ''} onChange={e => setF('transfer_amount', e.target.value)} className={inp} />
           </div>
         </>)}
@@ -375,7 +375,7 @@ export default function CreateEntry() {
             </select>
           </div>
           <div>
-            <label className={lbl}>Amount (Rs.) *</label>
+            <label className={lbl}>Amount (₹) *</label>
             <input type="number" placeholder="0.00" value={form.amount || ''} onChange={e => setF('amount', e.target.value)} className={inp} />
           </div>
           <div>

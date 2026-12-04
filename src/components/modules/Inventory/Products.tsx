@@ -406,11 +406,11 @@ export default function Products() {
                   </div>
                 )}
                 <div>
-                  <label className={lbl}>Sales Price (Rs.)</label>
+                  <label className={lbl}>Sales Price (₹)</label>
                   <input type="number" min="0" step="0.01" value={f.list_price} onChange={e => setF(p => ({ ...p, list_price: Number(e.target.value) }))} className={fieldInp} />
                 </div>
                 <div>
-                  <label className={lbl}>Cost (Rs.)</label>
+                  <label className={lbl}>Cost (₹)</label>
                   <input type="number" min="0" step="0.01" value={f.standard_price} onChange={e => setF(p => ({ ...p, standard_price: Number(e.target.value) }))} className={fieldInp} />
                 </div>
               </div>
@@ -536,7 +536,7 @@ export default function Products() {
         <div>
           <h1 className={`text-xl font-black ${pt}`}>Products</h1>
           <p className={`text-xs mt-0.5 ${st}`}>
-            {filtered.length} products -- {outOfStock} out of stock -- {lowStock} low stock
+            {filtered.length} products · {outOfStock} out of stock · {lowStock} low stock
           </p>
         </div>
         <div className="flex gap-2">
@@ -609,7 +609,7 @@ export default function Products() {
                       <div className="truncate">{product.name}</div>
                       {product.default_code && <div className="font-mono text-[10px] text-[#e8d47a]">{product.default_code}</div>}
                     </td>
-                    <td className={`text-right text-xs ${st}`}>Rs.{(product.standard_price || 0).toLocaleString('en-IN')}</td>
+                    <td className={`text-right text-xs ${st}`}>₹{(product.standard_price || 0).toLocaleString('en-IN')}</td>
                     <td className={`text-right text-xs ${product.qty_available < 10 ? 'text-amber-400 font-bold' : isDark ? 'text-gray-300' : 'text-gray-700'}`}>{product.qty_available || 0}</td>
                     <td className={`text-right text-xs ${st}`}>{product.virtual_available || 0}</td>
                     <td className="text-center"><StockBadge qty={product.qty_available || 0} /></td>
@@ -644,7 +644,7 @@ export default function Products() {
                 <p className={`text-[10px] mt-0.5 font-mono ${st}`}>{product.default_code || '--'}</p>
               </div>
               <div className="flex items-center justify-between">
-                <p className={`text-sm font-black ${pt}`}>Rs.{(product.list_price || 0).toLocaleString('en-IN')}</p>
+                <p className={`text-sm font-black ${pt}`}>₹{(product.list_price || 0).toLocaleString('en-IN')}</p>
                 <StockBadge qty={product.qty_available || 0} />
               </div>
               <p className={`text-[10px] ${st}`}>On Hand: {product.qty_available || 0} units</p>
@@ -672,8 +672,8 @@ export default function Products() {
                 {[
                   { label: 'Category', value: Array.isArray(viewProduct.categ_id) ? viewProduct.categ_id[1] : '--' },
                   { label: 'Type', value: PRODUCT_TYPES.find(t => t.value === viewProduct.type)?.label || viewProduct.type },
-                  { label: 'Sales Price', value: `Rs.${(viewProduct.list_price || 0).toLocaleString('en-IN')}` },
-                  { label: 'Cost', value: `Rs.${(viewProduct.standard_price || 0).toLocaleString('en-IN')}` },
+                  { label: 'Sales Price', value: `₹${(viewProduct.list_price || 0).toLocaleString('en-IN')}` },
+                  { label: 'Cost', value: `₹${(viewProduct.standard_price || 0).toLocaleString('en-IN')}` },
                   { label: 'On Hand', value: `${viewProduct.qty_available || 0} units` },
                   { label: 'Forecasted', value: `${viewProduct.virtual_available || 0} units` },
                   { label: 'Can be Sold', value: viewProduct.sale_ok ? 'Yes' : 'No' },

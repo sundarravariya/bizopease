@@ -464,7 +464,7 @@ export default function B2BOrders() {
               <th className="py-4 px-5">Order</th>
               <th className="py-4 px-5">Partner</th>
               <th className="py-4 px-5">Date</th>
-              <th className="py-4 px-5 text-right">Total (Rs.)</th>
+              <th className="py-4 px-5 text-right">Total (₹)</th>
               <th className="py-4 px-5 text-center">Pricing</th>
               <th className="py-4 px-5 text-center">State</th>
               <th className="py-4 px-5 text-center">Invoice</th>
@@ -498,7 +498,7 @@ export default function B2BOrders() {
                   <td className={`py-3.5 px-5 font-semibold ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>{partnerName}</td>
                   <td className={`py-3.5 px-5 text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{order.date_order?.split(' ')[0] || '--'}</td>
                   <td className={`py-3.5 px-5 text-right font-bold ${isDark ? 'text-white' : 'text-gray-800'}`}>
-                    Rs. {order.amount_total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    ₹{order.amount_total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </td>
                   <td className="py-3.5 px-5 text-center">
                     <span className={`inline-block text-[9px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
@@ -663,7 +663,7 @@ export default function B2BOrders() {
               <div className={`p-4 rounded-xl border flex items-start gap-2 bg-amber-500/5 ${isDark ? 'border-amber-500/10' : 'border-amber-500/20'}`}>
                 <AlertCircle className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
                 <span className={`text-xs leading-relaxed ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-                  Items priced at Rs. 1.00 or less are unpriced request items. Enter valid wholesale prices below.
+                  Items priced at ₹ 1.00 or less are unpriced request items. Enter valid wholesale prices below.
                 </span>
               </div>
 
@@ -673,8 +673,8 @@ export default function B2BOrders() {
                     <tr className={`text-xs font-semibold uppercase ${isDark ? 'bg-[#111827]/30 text-gray-400 border-b border-white/5' : 'bg-gray-50 text-gray-500 border-b border-gray-100'}`}>
                       <th className="py-2.5 px-4">Product</th>
                       <th className="py-2.5 px-4 text-center">Qty</th>
-                      <th className="py-2.5 px-4 text-right">Cost (Rs.)</th>
-                      <th className="py-2.5 px-4">Sale Price (Rs.)</th>
+                      <th className="py-2.5 px-4 text-right">Cost (₹)</th>
+                      <th className="py-2.5 px-4">Sale Price (₹)</th>
                     </tr>
                   </thead>
                   <tbody className={`divide-y text-xs ${isDark ? 'divide-white/5 text-gray-300' : 'divide-gray-100 text-gray-700'}`}>
@@ -812,7 +812,7 @@ export default function B2BOrders() {
                   />
                 </div>
                 <div>
-                  <label className="label text-[#5a6a8a]">Wholesale Price (Rs.)</label>
+                  <label className="label text-[#5a6a8a]">Wholesale Price (₹)</label>
                   <input
                     type="number" min="0" step="0.01" value={form.price_unit}
                     onChange={e => setForm(f => ({ ...f, price_unit: Number(e.target.value) }))}

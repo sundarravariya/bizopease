@@ -51,7 +51,7 @@ function StatusBadge({ state }: { state: string }) {
   const s = TXN_STATE[state] || { label: state || '--', cls: 'bg-gray-500/15 text-gray-400 border border-gray-500/25' };
   return <span className={`inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${s.cls}`}>{s.label}</span>;
 }
-function fmt(n: number) { return `Rs.${(n ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`; }
+function fmt(n: number) { return `₹${(n ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`; }
 function fmtBalance(n: number, isDark: boolean) {
   const cls = n >= 0 ? 'text-green-400' : 'text-red-400';
   return <span className={cls}>{fmt(Math.abs(n))} {n >= 0 ? 'Dr' : 'Cr'}</span>;
@@ -442,7 +442,7 @@ export default function BizLedger() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Transfer Amount (Rs.) *</label>
+                  <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Transfer Amount (₹) *</label>
                   <input type="number" min="0.01" step="0.01" value={entryForm.transfer_amount || ''} onChange={e => setEntryForm(p => ({ ...p, transfer_amount: e.target.value }))} placeholder="0.00" className={`${inp} w-full`} />
                 </div>
                 <div>
@@ -454,7 +454,7 @@ export default function BizLedger() {
                 <div className={`p-3 rounded-xl text-xs ${isDark ? 'bg-[#1e2440]' : 'bg-gray-50'}`}>
                   <span className={isDark ? 'text-[#5a6a8a]' : 'text-gray-500'}>Expected Cash: </span>
                   <span className="font-bold text-[#e8d47a]">
-                    Rs.{(parseFloat(entryForm.transfer_amount) * (1 - parseFloat(entryForm.deduction_percent) / 100)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    ₹{(parseFloat(entryForm.transfer_amount) * (1 - parseFloat(entryForm.deduction_percent) / 100)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
               )}
@@ -490,7 +490,7 @@ export default function BizLedger() {
                 </select>
               </div>
               <div>
-                <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Actual Cash Received (Rs.) *</label>
+                <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Actual Cash Received (₹) *</label>
                 <input type="number" min="0.01" step="0.01" value={entryForm.payment_received || ''} onChange={e => setEntryForm(p => ({ ...p, payment_received: e.target.value }))} placeholder="0.00" className={`${inp} w-full`} />
               </div>
               <div>
@@ -541,7 +541,7 @@ export default function BizLedger() {
                 </select>
               </div>
               <div>
-                <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Agent Payment Amount (Rs.) *</label>
+                <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Agent Payment Amount (₹) *</label>
                 <input type="number" min="0.01" step="0.01" value={entryForm.agent_payment_amount || ''} onChange={e => setEntryForm(p => ({ ...p, agent_payment_amount: e.target.value }))} placeholder="0.00" className={`${inp} w-full`} />
               </div>
               <div>
@@ -560,7 +560,7 @@ export default function BizLedger() {
                 </select>
               </div>
               <div>
-                <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Expense Amount (Rs.) *</label>
+                <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Expense Amount (₹) *</label>
                 <input type="number" min="0.01" step="0.01" value={entryForm.expense_amount || ''} onChange={e => setEntryForm(p => ({ ...p, expense_amount: e.target.value }))} placeholder="0.00" className={`${inp} w-full`} />
               </div>
               <div>
@@ -586,7 +586,7 @@ export default function BizLedger() {
                 </select>
               </div>
               <div>
-                <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Transfer Amount (Rs.) *</label>
+                <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Transfer Amount (₹) *</label>
                 <input type="number" min="0.01" step="0.01" value={entryForm.transfer_amount || ''} onChange={e => setEntryForm(p => ({ ...p, transfer_amount: e.target.value }))} placeholder="0.00" className={`${inp} w-full`} />
               </div>
               <div>
@@ -606,7 +606,7 @@ export default function BizLedger() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Amount (Rs.) *</label>
+                  <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Amount (₹) *</label>
                   <input type="number" min="0.01" step="0.01" value={entryForm.amount || ''} onChange={e => setEntryForm(p => ({ ...p, amount: e.target.value }))} placeholder="0.00" className={`${inp} w-full`} />
                 </div>
                 <div>
@@ -678,7 +678,7 @@ export default function BizLedger() {
             onDateFrom={setAgentFrom} onDateTo={setAgentTo}
             onApply={loadAgentLines} loading={loading}
             onExport={() => exportCsv('agent-ledger',
-              ['Date', 'Agent', 'Type', 'Reference', 'Amount (Rs.)', 'Notes'],
+              ['Date', 'Agent', 'Type', 'Reference', 'Amount (₹)', 'Notes'],
               agentLines.map(r => [r.date, Array.isArray(r.agent_id) ? r.agent_id[1] : '', r.entry_type || '', r.reference || '', r.amount_inr || 0, r.notes || '']))}
           />
           <LedgerTable loading={loading} isDark={isDark} cardBg={cardBg} thCls={thCls} tdCls={tdCls}
@@ -902,7 +902,7 @@ function EditAgentLineModal({ isDark, entry, onClose, onSaved, onError }: { isDa
     <EditModal isDark={isDark} title="Edit Agent Entry" onClose={onClose}>
       <div className="space-y-3">
         <div><label className={lbl}>Date</label><input type="date" value={f.date} onChange={e => setF(p => ({ ...p, date: e.target.value }))} className={cls} /></div>
-        <div><label className={lbl}>Amount (Rs.)</label><input type="number" step="0.01" value={f.amount_inr} onChange={e => setF(p => ({ ...p, amount_inr: Number(e.target.value) }))} className={cls} /></div>
+        <div><label className={lbl}>Amount (₹)</label><input type="number" step="0.01" value={f.amount_inr} onChange={e => setF(p => ({ ...p, amount_inr: Number(e.target.value) }))} className={cls} /></div>
         <div><label className={lbl}>Reference</label><input value={f.reference} onChange={e => setF(p => ({ ...p, reference: e.target.value }))} className={cls} /></div>
         <div><label className={lbl}>Notes</label><input value={f.notes} onChange={e => setF(p => ({ ...p, notes: e.target.value }))} className={cls} /></div>
         <button onClick={save} disabled={saving} className="w-full mt-2 py-2.5 rounded-xl text-white font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2" style={{ background: '#e8d47a' }}>{saving ? <RefreshCw size={14} className="animate-spin" /> : null} Save</button>
@@ -921,7 +921,7 @@ function EditVendorLineModal({ isDark, entry, onClose, onSaved, onError }: { isD
     <EditModal isDark={isDark} title="Edit Vendor Transaction" onClose={onClose}>
       <div className="space-y-3">
         <div><label className={lbl}>Date</label><input type="date" value={f.date} onChange={e => setF(p => ({ ...p, date: e.target.value }))} className={cls} /></div>
-        <div><label className={lbl}>Transfer Amount (Rs.)</label><input type="number" step="0.01" value={f.transfer_amount} onChange={e => setF(p => ({ ...p, transfer_amount: Number(e.target.value) }))} className={cls} /></div>
+        <div><label className={lbl}>Transfer Amount (₹)</label><input type="number" step="0.01" value={f.transfer_amount} onChange={e => setF(p => ({ ...p, transfer_amount: Number(e.target.value) }))} className={cls} /></div>
         <button onClick={save} disabled={saving} className="w-full mt-2 py-2.5 rounded-xl text-white font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2" style={{ background: '#e8d47a' }}>{saving ? <RefreshCw size={14} className="animate-spin" /> : null} Save</button>
       </div>
     </EditModal>
@@ -938,7 +938,7 @@ function EditAssocLineModal({ isDark, entry, onClose, onSaved, onError }: { isDa
     <EditModal isDark={isDark} title="Edit Associate Entry" onClose={onClose}>
       <div className="space-y-3">
         <div><label className={lbl}>Date</label><input type="date" value={f.date} onChange={e => setF(p => ({ ...p, date: e.target.value }))} className={cls} /></div>
-        <div><label className={lbl}>Amount (Rs.)</label><input type="number" step="0.01" value={f.amount} onChange={e => setF(p => ({ ...p, amount: Number(e.target.value) }))} className={cls} /></div>
+        <div><label className={lbl}>Amount (₹)</label><input type="number" step="0.01" value={f.amount} onChange={e => setF(p => ({ ...p, amount: Number(e.target.value) }))} className={cls} /></div>
         <div><label className={lbl}>Reference</label><input value={f.reference} onChange={e => setF(p => ({ ...p, reference: e.target.value }))} className={cls} /></div>
         <div><label className={lbl}>Note</label><input value={f.note} onChange={e => setF(p => ({ ...p, note: e.target.value }))} className={cls} /></div>
         <button onClick={save} disabled={saving} className="w-full mt-2 py-2.5 rounded-xl text-white font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2" style={{ background: '#e8d47a' }}>{saving ? <RefreshCw size={14} className="animate-spin" /> : null} Save</button>

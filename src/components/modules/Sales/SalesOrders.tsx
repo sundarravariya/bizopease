@@ -301,7 +301,7 @@ export default function SalesOrders() {
       const id = await createRecord('sale.order', vals);
       await odooCall('sale.order', 'action_confirm', [[id]], {});
 
-      showMsg(true, 'Sale Order created & confirmed -- delivery auto-validated, invoice auto-created.');
+      showMsg(true, 'Sale Order created & confirmed · delivery auto-validated, invoice auto-created.');
       setCreateModal(false);
       resetForm();
       syncData();
@@ -408,7 +408,7 @@ export default function SalesOrders() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className={`text-xl font-black ${pt}`}>Sales Orders</h1>
-          <p className={`text-xs mt-0.5 ${st}`}>All orders -- confirmed, done, and drafts</p>
+          <p className={`text-xs mt-0.5 ${st}`}>All orders · confirmed, done, and drafts</p>
         </div>
         <div className="flex gap-2 self-start sm:self-auto">
           <button onClick={syncData} disabled={loading} className="btn-secondary text-xs px-3 py-2">
@@ -426,7 +426,7 @@ export default function SalesOrders() {
           { label: 'Total Orders', val: items.length, icon: ShoppingBag, color: 'text-violet-400', bg: 'bg-violet-500/15' },
           { label: 'Delivered', val: totalDelivered, icon: CheckCircle, color: 'text-green-400', bg: 'bg-green-500/15' },
           { label: 'Pending', val: totalPending, icon: Clock, color: 'text-amber-400', bg: 'bg-amber-500/15' },
-          { label: 'Revenue', val: `Rs.${(totalRevenue / 100000).toFixed(1)}L`, icon: TrendingUp, color: 'text-blue-400', bg: 'bg-blue-500/15' },
+          { label: 'Revenue', val: `₹${(totalRevenue / 100000).toFixed(1)}L`, icon: TrendingUp, color: 'text-blue-400', bg: 'bg-blue-500/15' },
         ].map(s => (
           <div key={s.label} className="card p-5 flex items-center gap-3">
             <div className={`w-9 h-9 rounded-xl ${s.bg} flex items-center justify-center flex-shrink-0`}>
@@ -490,7 +490,7 @@ export default function SalesOrders() {
                     <td><span className="font-mono text-xs font-semibold text-[#e8d47a]">{o.name}</span></td>
                     <td className={`font-medium ${pt}`}>{Array.isArray(o.partner_id) ? o.partner_id[1] : '--'}</td>
                     <td className={`text-xs ${st}`}>{o.date_order ? String(o.date_order).split(' ')[0] : '--'}</td>
-                    <td className={`text-right font-semibold ${pt}`}>Rs.{fmt(o.amount_total)}</td>
+                    <td className={`text-right font-semibold ${pt}`}>₹{fmt(o.amount_total)}</td>
                     <td className="text-center">
                       <span className={STATE_BADGE[o.state] || 'badge-gray'}>{STATE_LABEL[o.state] || o.state}</span>
                     </td>
@@ -779,7 +779,7 @@ export default function SalesOrders() {
                             </td>
                           )}
                           <td className={`px-3 py-2 text-right text-sm font-semibold ${pt}`}>
-                            Rs.{lineUntaxed({ qty: line.product_uom_qty, price: line.price_unit, discount: line.discount, gstRate: line.gst_rate }).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                            ₹{lineUntaxed({ qty: line.product_uom_qty, price: line.price_unit, discount: line.discount, gstRate: line.gst_rate }).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                           </td>
                           <td className="px-2 py-2 text-center">
                             {lines.length > 1 && (
@@ -798,17 +798,17 @@ export default function SalesOrders() {
                   <div className={`w-full sm:w-64 rounded-xl border p-3 space-y-1.5 ${isDark ? 'bg-[#12172a] border-[#2a3250]' : 'bg-gray-50 border-gray-200'}`}>
                     <div className="flex justify-between text-xs">
                       <span className={st}>Untaxed Amount</span>
-                      <span className={`font-semibold ${pt}`}>Rs.{totals.untaxed.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                      <span className={`font-semibold ${pt}`}>₹{totals.untaxed.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                     </div>
                     {form.gst_bill && (
                       <div className="flex justify-between text-xs">
                         <span className={st}>GST</span>
-                        <span className={`font-semibold ${pt}`}>Rs.{totals.tax.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                        <span className={`font-semibold ${pt}`}>₹{totals.tax.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                       </div>
                     )}
                     <div className={`flex justify-between text-sm font-black pt-1.5 border-t ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
                       <span className={pt}>Total</span>
-                      <span className="text-[#e8d47a]">Rs.{totals.total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                      <span className="text-[#e8d47a]">₹{totals.total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                     </div>
                   </div>
                 </div>

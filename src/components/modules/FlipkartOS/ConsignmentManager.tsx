@@ -382,7 +382,7 @@ export default function ConsignmentManager() {
     if (lineErrors === 0) {
       showMsg(true, `Box "${boxEditorForm.name.trim()}" created with ${checkedRows.length} line(s)`);
     } else {
-      showMsg(false, `Box created but ${lineErrors} line(s) failed -- check constraints`);
+      showMsg(false, `Box created but ${lineErrors} line(s) failed · check constraints`);
     }
     setShowBoxEditor(false);
     setSavingBox(false);
@@ -615,7 +615,7 @@ export default function ConsignmentManager() {
       </div>
 
       {/* Tabs */}
-      <div className={`flex gap-1 border-b ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
+      <div className={`flex gap-1 border-b overflow-x-auto no-scrollbar ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
         {TABS.map(t => (
           <button key={t} onClick={() => setActiveTab(t)}
             className={`px-3 py-2 text-xs font-semibold capitalize border-b-2 transition-all ${activeTab === t
@@ -822,7 +822,7 @@ export default function ConsignmentManager() {
               </div>
 
               {/* Tabs: Lines / Boxes */}
-              <div className={`flex gap-1 border-b mb-4 ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
+              <div className={`flex gap-1 border-b mb-4 overflow-x-auto no-scrollbar ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
                 {(['lines', 'boxes'] as const).map(t => (
                   <button key={t} onClick={() => setDetailTab(t)}
                     className={`px-4 py-2 text-xs font-semibold capitalize border-b-2 transition-all ${detailTab === t ? 'border-[#e8d47a] text-[#e8d47a]' : `border-transparent ${isDark ? 'text-[#6a7a9a] hover:text-white' : 'text-gray-500'}`}`}>
@@ -901,7 +901,7 @@ export default function ConsignmentManager() {
                                 : <span className={`text-xs ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>--</span>}
                             </td>
                             <td className={`text-right text-xs ${isDark ? 'text-[#8897b5]' : 'text-gray-600'}`}>
-                              {l.cost_price ? `Rs.${l.cost_price.toLocaleString('en-IN')}` : '--'}
+                              {l.cost_price ? `₹${l.cost_price.toLocaleString('en-IN')}` : '--'}
                             </td>
                           </tr>
                         ))}
@@ -977,7 +977,7 @@ export default function ConsignmentManager() {
                         {/* Products table */}
                         {boxEditorRows.length === 0 ? (
                           <p className={`text-xs text-center py-3 ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>
-                            No pending items -- all SKUs are fully allocated.
+                            No pending items · all SKUs are fully allocated.
                           </p>
                         ) : (
                           <div className={`rounded-lg border overflow-x-auto ${isDark ? 'border-[#2a3250]' : 'border-gray-200'}`}>
@@ -1051,7 +1051,7 @@ export default function ConsignmentManager() {
                         {/* Footer: total + actions */}
                         <div className="flex items-center justify-between gap-3 flex-wrap">
                           <p className={`text-xs ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>
-                            {boxEditorRows.filter(r => r.checked).length} SKU(s) selected -- {totalUnits} unit(s) total
+                            {boxEditorRows.filter(r => r.checked).length} SKU(s) selected · {totalUnits} unit(s) total
                           </p>
                           <div className="flex gap-2">
                             <button

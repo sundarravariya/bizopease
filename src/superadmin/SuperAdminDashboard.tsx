@@ -527,7 +527,7 @@ function CreateWorkspace({ onClose, onDone, notify }: { onClose: () => void; onD
               <option value="starter">Starter</option><option value="pro">Pro</option>
             </select>
           </div>
-          <p className="text-[11px] text-[#6a7a9a]">Provisioning creates a private Odoo database and installs modules -- this can take up to a minute.</p>
+          <p className="text-[11px] text-[#6a7a9a]">Provisioning creates a private Odoo database and installs modules · this can take up to a minute.</p>
           <button type="submit" disabled={busy} className="w-full py-2.5 rounded-xl bg-[#e8d47a] hover:bg-[#cdb54f] font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-60">
             {busy ? <><RefreshCw size={15} className="animate-spin" /> Provisioning...</> : <><Plus size={15} /> Create Workspace</>}
           </button>
@@ -777,7 +777,7 @@ function SettingsTab({ notify }: { notify: (ok: boolean, m: string) => void }) {
                 <div key={k}>
                   <label className="text-[11px] text-[#6a7a9a] font-semibold">{k}</label>
                   <input className={inp} type={isSensitive(k) ? 'password' : 'text'}
-                    value={cfg[k] || ''} placeholder={isSensitive(k) ? '(set -- leave blank to keep)' : ''}
+                    value={cfg[k] || ''} placeholder={isSensitive(k) ? '(set · leave blank to keep)' : ''}
                     onChange={e => setCfg({ ...cfg, [k]: e.target.value })} />
                 </div>
               ))}
@@ -830,7 +830,7 @@ function TwoFactor({ notify }: { notify: (ok: boolean, m: string) => void }) {
 }
 
 function DangerZone({ notify }: { notify: (ok: boolean, m: string) => void }) {
-  const restart = async () => { if (!confirm('Restart the control-plane server now?')) return; try { await sa.restart(); notify(true, 'Restart triggered -- reconnect shortly'); } catch (e: any) { notify(false, e.message); } };
+  const restart = async () => { if (!confirm('Restart the control-plane server now?')) return; try { await sa.restart(); notify(true, 'Restart triggered · reconnect shortly'); } catch (e: any) { notify(false, e.message); } };
   return (
     <div className="rounded-2xl p-5 border border-rose-500/25 bg-rose-500/5">
       <h3 className="font-bold text-sm mb-1 text-rose-400 flex items-center gap-1.5"><Zap size={14} /> Danger Zone</h3>

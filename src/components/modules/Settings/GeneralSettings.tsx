@@ -224,7 +224,7 @@ export default function GeneralSettings() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
         {/* Left Settings Sidebar */}
         <div className={`card p-3 space-y-1 rounded-2xl ${glassClass}`}>
           <button onClick={() => { setActiveTab('general'); setMessage(null); }} className={sidebarTabClass('general')}>
@@ -246,7 +246,7 @@ export default function GeneralSettings() {
         </div>
 
         {/* Right Settings Content */}
-        <div className="md:col-span-3">
+        <div className="lg:col-span-3">
           {/* GENERAL TAB */}
           {activeTab === 'general' && (
             <div className={`card p-6 rounded-2xl space-y-6 ${glassClass}`}>

@@ -501,7 +501,7 @@ export default function Quotations() {
                   />
                 </div>
                 <div>
-                  <label className="label">Unit Price (Rs.)</label>
+                  <label className="label">Unit Price (₹)</label>
                   <input
                     type="number"
                     value={newPrice}

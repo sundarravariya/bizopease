@@ -179,7 +179,7 @@ export default function FbfStock() {
         <div>
           <h1 className={`text-xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>FBF Live Stock</h1>
           <p className={`text-xs mt-0.5 ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>
-            Live inventory per FSN per warehouse -- {total.toLocaleString('en-IN')} records
+            Live inventory per FSN per warehouse · {total.toLocaleString('en-IN')} records
           </p>
         </div>
         <div className="flex gap-2 flex-wrap items-center">

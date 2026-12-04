@@ -641,3 +641,75 @@ html:not(.dark) .text-gray-400 { color: var(--ink-3) !important; }
 :is([style*="background: rgb(232, 212, 122)"], [style*="background: #e8d47a"]) :is(.bg-white\/10, .bg-white\/15, .bg-white\/20, .bg-white\/25) { background: var(--raised) !important; }
 :is([style*="background: rgb(232, 212, 122)"], [style*="background: #e8d47a"]) .rounded-full.absolute { display: none; }
 :is([style*="background: rgb(232, 212, 122)"], [style*="background: #e8d47a"]) .bg-white { background: var(--ink) !important; }
+
+/* ---- Layout safety (audit fixes) ---- */
+.no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar > * { flex-shrink: 0; }
+/* The sidebar is gone: bars that were offset for it start at the edge */
+@media (min-width: 1024px) { .lg\:left-72 { left: 0 !important; } .lg\:pl-72 { padding-left: 0 !important; } }
+/* Phones: floating buttons and bars sit above the tab bar, never on it */
+@media (max-width: 1023px) {
+  .fixed.bottom-4:not(nav), .fixed.bottom-5:not(nav), .fixed.bottom-6:not(nav) { bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; }
+  .fixed.bottom-20:not(nav) { bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+/* Phones: comfortable tap targets for text buttons (icon buttons keep their size) */
+@media (max-width: 640px) {
+  main button:not([class*="w-"]):not([class*="h-"]):not([role="switch"]):not(.no-min),
+  main a[class*="btn"], main select, main input:not([type="checkbox"]):not([type="radio"]) { min-height: 40px; }
+  main button[class*="py-1"]:not([class*="w-"]) { min-height: 36px; }
+}
+/* Long words, IDs and links never push a card wider than the screen */
+main :is(p, li, dd) { overflow-wrap: break-word; }
+main table { overflow-wrap: normal; }
+
+/* ---- Every screen, same anatomy (applies to the 60+ screens that share these classes) ---- */
+/* Screen titles: one size, one weight, ink */
+main h1:is(.text-lg, .text-xl, .text-2xl, .text-3xl) { font-size: clamp(24px, 2.4vw, 32px) !important; line-height: 1.15 !important; font-weight: 500 !important; letter-spacing: -0.02em !important; color: var(--ink) !important; }
+main h1 + p:is(.text-xs, .text-sm) { font-size: 14px !important; color: var(--ink-2) !important; margin-top: 4px !important; }
+main h2:is(.text-lg, .text-xl).font-bold, main h2:is(.text-lg, .text-xl).font-black { font-size: 20px !important; font-weight: 500 !important; color: var(--ink) !important; }
+main :is(h3, h4).font-bold, main :is(h3, h4).font-black { font-weight: 500 !important; }
+/* Buttons: one height, one radius, never wrapping */
+main :is(.btn-primary, .btn-secondary, .btn-ghost, .btn-danger) { min-height: 40px; border-radius: 12px !important; padding-inline: 14px !important; font-size: 13px !important; font-weight: 500 !important; white-space: nowrap; }
+main .btn-secondary { background: var(--card) !important; border: 1px solid var(--line) !important; color: var(--ink) !important; }
+main .btn-secondary:hover { background: var(--raised) !important; }
+/* Cards and stat tiles: hairline cards, quiet icon boxes, ink figures */
+main .card { border-radius: 16px !important; box-shadow: var(--card-shadow) !important; }
+main .card-hover:hover { transform: none !important; box-shadow: var(--card-shadow) !important; background: var(--raised); }
+main :is(.card, .rounded-2xl) > :is(.w-8, .w-9, .w-10, .w-11, .w-12).rounded-xl[class*="bg-"],
+main :is(.card, .rounded-2xl) :is(.w-8, .w-9, .w-10, .w-11, .w-12).rounded-xl[class*="/10"] { background: var(--raised) !important; }
+main :is(.card, .rounded-2xl) :is(.w-8, .w-9, .w-10, .w-11, .w-12).rounded-xl[class*="/10"] svg,
+main :is(.card, .rounded-2xl) > :is(.w-8, .w-9, .w-10, .w-11, .w-12).rounded-xl[class*="bg-"] svg { color: var(--ink-2) !important; }
+main :is(p, span, div).font-black:is(.text-xl, .text-2xl, .text-3xl, .text-lg) { font-weight: 500 !important; letter-spacing: -0.01em; }
+/* Status colours from the old palette, toned to the theme */
+main :is(.text-amber-400, .text-amber-500, .text-yellow-400, .text-orange-400) { color: var(--warn) !important; }
+main :is(.text-green-400, .text-green-500, .text-emerald-400, .text-emerald-500) { color: var(--good) !important; }
+main :is(.text-red-400, .text-red-500, .text-rose-400, .text-rose-500) { color: var(--bad) !important; }
+main :is(.text-blue-400, .text-blue-500, .text-cyan-400, .text-sky-400, .text-indigo-400) { color: var(--ink-2) !important; }
+/* Inputs and selects: same field everywhere */
+main :is(.input, select.input, input.input) { border-radius: 12px !important; background: var(--card) !important; border: 1px solid var(--line) !important; color: var(--ink) !important; min-height: 40px; }
+/* Tables: quiet header row, hairlines, comfortable rows */
+main thead tr { background: transparent !important; }
+main th { font-weight: 400 !important; color: var(--ink-3) !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 12px !important; }
+main tbody tr { border-color: var(--line) !important; }
+
+/* Buttons keep their words on one line; rows of tabs scroll instead of wrapping */
+main button { white-space: nowrap; }
+main button.whitespace-normal, main .whitespace-normal button { white-space: normal; }
+main :is([role="tablist"], .flex.gap-1, .flex.gap-1\.5, .flex.gap-2):has(> button + button + button):not(.flex-wrap):not(.flex-col) { overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+main :is([role="tablist"], .flex.gap-1, .flex.gap-1\.5, .flex.gap-2):has(> button + button + button):not(.flex-wrap):not(.flex-col)::-webkit-scrollbar { display: none; }
+main :is([role="tablist"], .flex.gap-1, .flex.gap-1\.5, .flex.gap-2):has(> button + button + button):not(.flex-wrap):not(.flex-col) > button { flex-shrink: 0; }
+@media (max-width: 640px) {
+  main button.h-7, main button.h-8 { height: 36px !important; min-width: 36px; }
+  main a.text-\[13px\]:not([class*="h-"]), main a.text-xs:not([class*="h-"]):not(.btn-primary):not(.btn-secondary) { display: inline-flex; align-items: center; min-height: 36px; }
+}
+/* Card-like buttons (title + description) wrap normally */
+main button:is(.card, .text-left, .w-full, [class*="flex-col"], [class*="grid"]) { white-space: normal; }
+/* Small switches get a finger-sized hit area */
+main button.w-10.h-5, main button.w-9.h-5, main button.w-11.h-6 { position: relative; }
+main button.w-10.h-5::before, main button.w-9.h-5::before { content: ''; position: absolute; inset: -12px -4px; }
+/* Icon tiles coloured inline (style="background-color: …") become quiet too */
+main :is(.w-8, .w-9, .w-10, .w-11, .w-12):is(.rounded-xl, .rounded-lg, .rounded-2xl)[style*="background"] { background: var(--raised) !important; }
+main :is(.w-8, .w-9, .w-10, .w-11, .w-12):is(.rounded-xl, .rounded-lg, .rounded-2xl)[style*="background"] svg { color: var(--ink-2) !important; }
+/* Labels in sentence case everywhere in screens */
+main .uppercase:not(th):not(.keep-case) { text-transform: none !important; letter-spacing: 0 !important; }
+main p.text-\[10px\], main span.text-\[10px\] { font-size: 12px !important; }

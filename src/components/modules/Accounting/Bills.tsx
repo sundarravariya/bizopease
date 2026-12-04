@@ -228,7 +228,7 @@ export default function Bills() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className={`text-xl font-black ${pt}`}>Vendor Bills</h1>
-          <p className={`text-xs mt-0.5 ${st}`}>Accounts payable -- track vendor invoices and payments</p>
+          <p className={`text-xs mt-0.5 ${st}`}>Accounts payable · track vendor invoices and payments</p>
         </div>
         <div className="flex gap-2">
           <button onClick={syncData} disabled={loading} className="btn-secondary text-xs px-3 py-2">
@@ -244,7 +244,7 @@ export default function Bills() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           { label: 'Total Bills', value: bills.length.toString(), icon: FileText, color: 'text-[#e8d47a]', bg: 'bg-[#e8d47a]/10' },
-          { label: 'Total Payable', value: `Rs.${(totalPayable / 100000).toFixed(1)}L`, icon: DollarSign, color: 'text-amber-400', bg: 'bg-amber-500/10' },
+          { label: 'Total Payable', value: `₹${(totalPayable / 100000).toFixed(1)}L`, icon: DollarSign, color: 'text-amber-400', bg: 'bg-amber-500/10' },
           { label: 'Overdue', value: overdueCount.toString(), icon: AlertTriangle, color: 'text-red-400', bg: 'bg-red-500/10' },
           { label: 'Paid', value: bills.filter(b => b.payment_state === 'paid').length.toString(), icon: CheckCircle, color: 'text-green-400', bg: 'bg-green-500/10' },
         ].map(s => (
@@ -312,9 +312,9 @@ export default function Bills() {
                       <td className={`text-xs font-semibold ${overdue ? 'text-red-400' : st}`}>
                         {b.invoice_date_due || '--'}{overdue && <span className="ml-1 text-[9px] text-red-400">OVERDUE</span>}
                       </td>
-                      <td className={`text-right text-xs font-semibold ${pt}`}>Rs.{b.amount_total.toLocaleString('en-IN')}</td>
+                      <td className={`text-right text-xs font-semibold ${pt}`}>₹{b.amount_total.toLocaleString('en-IN')}</td>
                       <td className={`text-right text-xs font-bold ${b.amount_residual > 0 ? overdue ? 'text-red-400' : 'text-amber-400' : 'text-green-400'}`}>
-                        {b.amount_residual > 0 ? `Rs.${b.amount_residual.toLocaleString('en-IN')}` : '-- Cleared'}
+                        {b.amount_residual > 0 ? `₹${b.amount_residual.toLocaleString('en-IN')}` : 'Cleared'}
                       </td>
                       <td className="text-center">
                         <span className={`badge ${PAY_STATE_BADGE[b.payment_state] || 'badge-gray'}`}>{PAY_STATE_LABEL[b.payment_state] || b.payment_state}</span>
@@ -367,8 +367,8 @@ export default function Bills() {
                   { label: 'Bill Date', value: detailBill.invoice_date || '--' },
                   { label: 'Due Date', value: detailBill.invoice_date_due || '--' },
                   { label: 'Journal', value: Array.isArray(detailBill.journal_id) ? detailBill.journal_id[1] : '--' },
-                  { label: 'Total', value: `Rs.${detailBill.amount_total.toLocaleString('en-IN')}` },
-                  { label: 'Outstanding', value: `Rs.${detailBill.amount_residual.toLocaleString('en-IN')}` },
+                  { label: 'Total', value: `₹${detailBill.amount_total.toLocaleString('en-IN')}` },
+                  { label: 'Outstanding', value: `₹${detailBill.amount_residual.toLocaleString('en-IN')}` },
                   { label: 'Reference', value: detailBill.ref || '--' },
                 ].map(f => (
                   <div key={f.label}>
@@ -399,17 +399,17 @@ export default function Bills() {
             <div className={mh}>
               <div>
                 <h2 className={`text-base font-black ${pt}`}>Register Payment</h2>
-                <p className={`text-xs mt-0.5 ${st}`}>{payBill.name} -- {Array.isArray(payBill.partner_id) ? payBill.partner_id[1] : '--'}</p>
+                <p className={`text-xs mt-0.5 ${st}`}>{payBill.name} · {Array.isArray(payBill.partner_id) ? payBill.partner_id[1] : '--'}</p>
               </div>
               <button onClick={() => setPayBill(null)} className={`p-2 rounded-lg ${isDark ? 'hover:bg-white/5 text-[#5a6a8a]' : 'hover:bg-gray-100 text-gray-400'}`}><X size={16} /></button>
             </div>
             <div className="p-5 space-y-4">
               <div className={`p-3 rounded-xl ${isDark ? 'bg-[#1e2440]' : 'bg-gray-50'}`}>
                 <p className={`text-xs ${st}`}>Outstanding</p>
-                <p className="text-lg font-black text-amber-400">Rs.{payBill.amount_residual.toLocaleString('en-IN')}</p>
+                <p className="text-lg font-black text-amber-400">₹{payBill.amount_residual.toLocaleString('en-IN')}</p>
               </div>
               <div>
-                <label className="label mb-1 block">Payment Amount (Rs.) *</label>
+                <label className="label mb-1 block">Payment Amount (₹) *</label>
                 <input type="number" step="0.01" min="0.01" value={payForm.amount} onChange={e => setPayForm(f => ({ ...f, amount: e.target.value }))} className={`${inp} w-full`} />
               </div>
               <div>
@@ -537,7 +537,7 @@ export default function Bills() {
                             <input type="number" min="0" step="0.01" value={line.price_unit} onChange={e => updateLine(idx, 'price_unit', Number(e.target.value))}
                               className={`input text-sm py-3 text-right w-full ${isDark ? 'bg-[#12172a] border-[#2a3250] text-white' : ''}`} />
                           </td>
-                          <td className={`px-3 py-2 text-right text-sm font-semibold ${pt}`}>Rs.{(line.quantity * line.price_unit).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
+                          <td className={`px-3 py-2 text-right text-sm font-semibold ${pt}`}>₹{(line.quantity * line.price_unit).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
                           <td className="px-3 py-2 text-center">
                             {lines.length > 1 && <button type="button" onClick={() => setLines(p => p.filter((_, i) => i !== idx))} className="text-red-400 hover:text-red-300"><Trash2 size={14} /></button>}
                           </td>
@@ -547,7 +547,7 @@ export default function Bills() {
                     <tfoot>
                       <tr className={`${isDark ? 'border-t border-[#2a3250]' : 'border-t border-gray-200'}`}>
                         <td colSpan={3} className={`px-3 py-3 text-sm font-bold text-right ${st}`}>Total:</td>
-                        <td className="px-3 py-3 text-right text-base font-black text-[#e8d47a]">Rs.{lineTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                        <td className="px-3 py-3 text-right text-base font-black text-[#e8d47a]">₹{lineTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                         <td></td>
                       </tr>
                     </tfoot>

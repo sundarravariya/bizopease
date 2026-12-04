@@ -88,7 +88,7 @@ interface UnifiedLine {
 
 // ---- Helpers ------------------------------------------------------------------------------------------------------------------------------------
 
-const fmt = (n: number) => `Rs.${Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+const fmt = (n: number) => `₹${Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
 
 function BalanceCell({ value }: { value: number }) {
   const cls = value > 0 ? 'text-green-400' : value < 0 ? 'text-red-400' : 'text-gray-400';
@@ -412,7 +412,7 @@ function UnifiedDrillModal({ row, onClose, modelPrefix = 'flipkart' }: UnifiedDr
         <div className={`flex items-center justify-between px-5 py-4 border-b ${isDark ? 'border-[#2a3250]' : 'border-gray-100'}`}>
           <div>
             <h3 className={`font-bold text-sm ${isDark ? 'text-white' : 'text-gray-900'}`}>{row.party_name}</h3>
-            <p className={`text-xs mt-0.5 capitalize ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>{row.party_type} -- Ledger Detail</p>
+            <p className={`text-xs mt-0.5 capitalize ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>{row.party_type} · Ledger Detail</p>
           </div>
           <button onClick={onClose} className={`p-1.5 rounded-lg ${isDark ? 'hover:bg-white/5 text-gray-400' : 'hover:bg-gray-100 text-gray-500'}`}><X size={16} /></button>
         </div>

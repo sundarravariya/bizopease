@@ -287,8 +287,8 @@ export default function Invoices() {
       {/* KPI */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
-          { label: 'Total Invoiced', value: `Rs.${(totalRevenue / 100000).toFixed(1)}L`, icon: TrendingUp, color: 'text-violet-400', bg: 'bg-violet-500/10' },
-          { label: 'Outstanding', value: `Rs.${(totalOutstanding / 100000).toFixed(1)}L`, icon: Clock, color: 'text-amber-400', bg: 'bg-amber-500/10' },
+          { label: 'Total Invoiced', value: `₹${(totalRevenue / 100000).toFixed(1)}L`, icon: TrendingUp, color: 'text-violet-400', bg: 'bg-violet-500/10' },
+          { label: 'Outstanding', value: `₹${(totalOutstanding / 100000).toFixed(1)}L`, icon: Clock, color: 'text-amber-400', bg: 'bg-amber-500/10' },
           { label: 'Overdue', value: overdueCount.toString(), icon: AlertCircle, color: 'text-red-400', bg: 'bg-red-500/10' },
           { label: 'Paid', value: paidCount.toString(), icon: CheckCircle2, color: 'text-green-400', bg: 'bg-green-500/10' },
         ].map(s => (
@@ -344,9 +344,9 @@ export default function Invoices() {
                     <td className={`font-medium ${pt}`}>{Array.isArray(inv.partner_id) ? inv.partner_id[1] : '--'}</td>
                     <td className={`text-xs ${st}`}>{inv.invoice_date}</td>
                     <td className={`text-xs font-semibold ${inv.payment_state === 'overdue' ? 'text-red-400' : st}`}>{inv.invoice_date_due}</td>
-                    <td className={`text-right font-semibold ${pt}`}>Rs.{inv.amount_total.toLocaleString('en-IN')}</td>
+                    <td className={`text-right font-semibold ${pt}`}>₹{inv.amount_total.toLocaleString('en-IN')}</td>
                     <td className={`text-right font-bold ${inv.amount_residual > 0 ? 'text-amber-400' : 'text-green-400'}`}>
-                      {inv.amount_residual > 0 ? `Rs.${inv.amount_residual.toLocaleString('en-IN')}` : '-- Cleared'}
+                      {inv.amount_residual > 0 ? `₹${inv.amount_residual.toLocaleString('en-IN')}` : 'Cleared'}
                     </td>
                     <td className="text-center" onClick={e => e.stopPropagation()}>
                       <span className={PAY_CFG[inv.payment_state]?.badge || 'badge-gray'}>
@@ -427,8 +427,8 @@ export default function Invoices() {
                   { label: 'Invoice Date', value: selectedInv.invoice_date },
                   { label: 'Due Date', value: selectedInv.invoice_date_due },
                   { label: 'Journal', value: Array.isArray(selectedInv.journal_id) ? selectedInv.journal_id[1] : '--' },
-                  { label: 'Total Amount', value: `Rs.${selectedInv.amount_total.toLocaleString('en-IN')}` },
-                  { label: 'Outstanding', value: `Rs.${selectedInv.amount_residual.toLocaleString('en-IN')}` },
+                  { label: 'Total Amount', value: `₹${selectedInv.amount_total.toLocaleString('en-IN')}` },
+                  { label: 'Outstanding', value: `₹${selectedInv.amount_residual.toLocaleString('en-IN')}` },
                   { label: 'State', value: selectedInv.state },
                 ].map(f => (
                   <div key={f.label} className={`p-3 rounded-xl border ${isDark ? 'bg-[#12172a] border-[#2a3250]' : 'bg-gray-50 border-gray-100'}`}>
@@ -464,8 +464,8 @@ export default function Invoices() {
                           <tr key={i} className={`border-t ${isDark ? 'border-[#2a3250]' : 'border-gray-100'}`}>
                             <td className={`px-3 py-2 ${pt}`}>{Array.isArray(ln.product_id) ? ln.product_id[1] : ln.name}</td>
                             <td className={`px-3 py-2 text-right ${st}`}>{ln.quantity}</td>
-                            <td className={`px-3 py-2 text-right ${st}`}>Rs.{ln.price_unit.toLocaleString('en-IN')}</td>
-                            <td className={`px-3 py-2 text-right font-semibold ${pt}`}>Rs.{ln.price_subtotal.toLocaleString('en-IN')}</td>
+                            <td className={`px-3 py-2 text-right ${st}`}>₹{ln.price_unit.toLocaleString('en-IN')}</td>
+                            <td className={`px-3 py-2 text-right font-semibold ${pt}`}>₹{ln.price_subtotal.toLocaleString('en-IN')}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -499,10 +499,10 @@ export default function Invoices() {
             <form onSubmit={handleRegisterPayment} className="p-5 space-y-4">
               <div className={`p-3 rounded-xl ${isDark ? 'bg-[#1e2440]' : 'bg-gray-50'}`}>
                 <p className={`text-xs ${st}`}>Outstanding</p>
-                <p className="text-lg font-black text-amber-400">Rs.{payModal.amount_residual.toLocaleString('en-IN')}</p>
+                <p className="text-lg font-black text-amber-400">₹{payModal.amount_residual.toLocaleString('en-IN')}</p>
               </div>
               <div>
-                <label className={`text-[10px] font-semibold block mb-1 ${st}`}>Payment Amount (Rs.) *</label>
+                <label className={`text-[10px] font-semibold block mb-1 ${st}`}>Payment Amount (₹) *</label>
                 <input type="number" step="0.01" value={payForm.amount} onChange={e => setPayForm(f => ({ ...f, amount: e.target.value }))} required
                   className={`${inp} w-full`} />
               </div>
@@ -660,7 +660,7 @@ export default function Invoices() {
                               <span className={`text-xs ${st}`}>--</span>
                             )}
                           </td>
-                          <td className={`px-3 py-2 text-right text-sm font-semibold ${pt}`}>Rs.{(line.quantity * line.price_unit).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
+                          <td className={`px-3 py-2 text-right text-sm font-semibold ${pt}`}>₹{(line.quantity * line.price_unit).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
                           <td className="px-3 py-2 text-center">
                             {lines.length > 1 && <button type="button" onClick={() => setLines(p => p.filter((_, i) => i !== idx))} className="text-red-400 hover:text-red-300"><Trash2 size={14} /></button>}
                           </td>
@@ -670,7 +670,7 @@ export default function Invoices() {
                     <tfoot>
                       <tr className={`${isDark ? 'border-t border-[#2a3250]' : 'border-t border-gray-200'}`}>
                         <td colSpan={4} className={`px-3 py-3 text-sm font-bold text-right ${st}`}>Total (excl. tax):</td>
-                        <td className="px-3 py-3 text-right text-base font-black text-[#e8d47a]">Rs.{lineTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                        <td className="px-3 py-3 text-right text-base font-black text-[#e8d47a]">₹{lineTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                         <td></td>
                       </tr>
                     </tfoot>

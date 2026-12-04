@@ -145,7 +145,7 @@ export default function Signup() {
           <Loader2 size={44} className="mx-auto text-[#e8d47a] animate-spin" />
           <h2 className={`text-xl font-black mt-5 ${dark ? 'text-white' : 'text-gray-900'}`}>Creating your workspace</h2>
           <p className={`text-sm mt-2 ${dark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>
-            Setting up your private database and installing modules. This can take up to a minute -- please keep this tab open.
+            Setting up your private database and installing modules. This can take up to a minute · please keep this tab open.
           </p>
         </div>
       </Shell>
@@ -187,7 +187,7 @@ export default function Signup() {
           </div>
           <h1 className="text-4xl font-black mb-4 leading-tight">Start your<br/>{BRAND} workspace</h1>
           <p className="text-white/70 text-lg max-w-sm mx-auto leading-relaxed">
-            Your own private Odoo 18 business suite -- inventory, accounting, HR, settlements and more, ready in a minute.
+            Your own private Odoo 18 business suite · inventory, accounting, HR, settlements and more, ready in a minute.
           </p>
         </div>
       </div>

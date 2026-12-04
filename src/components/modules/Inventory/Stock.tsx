@@ -1,6 +1,7 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { useTheme } from '../../../context/ThemeContext';
 import { searchRead } from '../../../services/odoo';
+import { PageHeader } from '../../ui/Page';
 import {
   RefreshCw, Search, Download, AlertTriangle, Package,
   DollarSign, TrendingDown, Plus, X
@@ -135,25 +136,12 @@ export default function Stock() {
   return (
     <div className="space-y-5 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className={`text-xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>Live Stock Positions</h1>
-          <p className={`text-xs mt-0.5 ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>
-            Real-time inventory quants across all warehouse locations
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <button onClick={exportCsv} className="btn-secondary text-xs px-3 py-2">
-            <Download size={13} /> Export CSV
-          </button>
-          <button onClick={syncData} disabled={loading} className="btn-secondary text-xs px-3 py-2">
-            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} /> Sync
-          </button>
-          <button onClick={() => setShowAdjust(true)} className="btn-primary text-xs px-3 py-2">
-            <Plus size={13} /> Adjust Stock
-          </button>
-        </div>
-      </div>
+      <PageHeader eyebrow="Stock" title="Stock levels" subtitle="What is on hand in every warehouse location, live from Odoo"
+        primary={{ label: 'Adjust stock', icon: Plus, onClick: () => setShowAdjust(true) }}
+        actions={[
+          { label: 'Refresh', hint: 'Reload stock from Odoo', icon: RefreshCw, onClick: syncData, disabled: loading },
+          { label: 'Export CSV', hint: 'Everything in the current filter', icon: Download, onClick: exportCsv },
+        ]} />
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

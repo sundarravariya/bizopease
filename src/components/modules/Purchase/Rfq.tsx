@@ -493,7 +493,7 @@ export default function Rfq() {
           { label: 'Total RFQs', value: rfqs.length.toString(), icon: FileText, color: 'text-[#e8d47a]', bg: 'bg-[#e8d47a]/10' },
           { label: 'Draft', value: draftCount.toString(), icon: AlertTriangle, color: 'text-amber-400', bg: 'bg-amber-500/10' },
           { label: 'Sent', value: sentCount.toString(), icon: Send, color: 'text-blue-400', bg: 'bg-blue-500/10' },
-          { label: 'Total Value', value: `Rs.${(totalVal / 100000).toFixed(1)}L`, icon: BarChart2, color: 'text-green-400', bg: 'bg-green-500/10' },
+          { label: 'Total Value', value: `₹${(totalVal / 100000).toFixed(1)}L`, icon: BarChart2, color: 'text-green-400', bg: 'bg-green-500/10' },
         ].map(s => (
           <div key={s.label} className="card p-4 flex items-center gap-3">
             <div className={`w-10 h-10 rounded-xl ${s.bg} flex items-center justify-center`}><s.icon size={18} className={s.color} /></div>
@@ -708,7 +708,7 @@ export default function Rfq() {
 
               {/* Flipkart OS Fields */}
               <div className={`p-3 rounded-xl border space-y-3 ${isDark ? 'border-[#e8d47a]/30 bg-[#e8d47a]/5' : 'border-violet-200 bg-violet-50'}`}>
-                <p className="text-xs font-bold text-[#e8d47a]">Flipkart OS -- Purchase Details</p>
+                <p className="text-xs font-bold text-[#e8d47a]">Flipkart OS · Purchase Details</p>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className={`text-[10px] font-semibold block mb-1 ${st}`}>Carrying Agent</label>
@@ -882,7 +882,7 @@ export default function Rfq() {
                               <td className={`px-3 py-2 text-xs ${st}`}>{l.date_order ? String(l.date_order).split(' ')[0] : '--'}</td>
                               <td className={`px-3 py-2 text-xs text-right ${st}`}>{l.product_qty}</td>
                               <td className={`px-3 py-2 text-xs text-right font-semibold ${l.price_unit === best ? 'text-green-400' : pt}`}>
-                                Rs.{l.price_unit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                ₹{l.price_unit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                 {l.price_unit === best && <span className="ml-1 text-[9px] font-bold uppercase">best</span>}
                               </td>
                             </tr>

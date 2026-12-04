@@ -3,6 +3,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import { getStoredAuth, getWorkspaceSlug } from '../../../config/tenant';
 import { configureQzSecurity } from '../../../utils/qzSign';
 import { Download, FileText, Printer, RefreshCw, CheckCircle2, AlertCircle, Tag } from 'lucide-react';
+import { PageHeader } from '../../ui/Page';
 
 // Label batches uploaded by the Flipkart Sync PC app (control plane keeps today + yesterday).
 interface LabelFile { name: string; size: number; }
@@ -127,21 +128,11 @@ export default function ShippingLabels() {
   const grouped = visible.reduce<Record<string, Batch[]>>((acc, b) => ((acc[b.date] ||= []).push(b), acc), {});
 
   return (
-    <div className="p-4 md:p-6 space-y-5 max-w-5xl">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-[#e8d47a]/10 flex items-center justify-center"><Tag size={18} className="text-[#e8d47a]" /></div>
-        <div className="flex-1">
-          <h2 className={`text-xl font-bold tracking-tight ${strong}`}>Shipping Labels</h2>
-          <p className={`text-xs ${muted}`}>Batches created by Flipkart Sync after Mark RTD · kept for today and yesterday</p>
-        </div>
-        <button onClick={pickPrinter} title="Thermal printer used for direct ZPL printing (via QZ Tray)"
-          className={`btn-secondary text-xs px-3 py-1.5 flex items-center gap-1.5 ${qzPrinter ? '' : 'text-amber-400'}`}>
-          <Printer size={14} /> {qzPrinter || 'Choose printer'}
-        </button>
-        <button onClick={load} className="btn-primary" disabled={loading}>
-          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
-        </button>
-      </div>
+    <div className="space-y-5 max-w-5xl">
+      <PageHeader eyebrow="Flipkart" title="Shipping labels"
+        subtitle="Label batches Flipkart Sync made after each check and Mark RTD · today and yesterday"
+        primary={{ label: qzPrinter ? `Printer: ${qzPrinter}` : 'Choose printer', icon: Printer, onClick: pickPrinter }}
+        actions={[{ label: 'Refresh', hint: 'Look for new batches', icon: RefreshCw, onClick: load, disabled: loading }]} />
 
       {printers && (
         <div className={`rounded-2xl border p-4 space-y-2 ${card}`}>

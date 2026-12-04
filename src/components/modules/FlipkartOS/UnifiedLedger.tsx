@@ -75,7 +75,7 @@ const TABS: { key: MainTab; label: string; icon: any }[] = [
   { key: 'associate', label: 'Associate Ledger',        icon: UserCheck },
 ];
 
-function fmt(n: number) { return `Rs.${(n ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`; }
+function fmt(n: number) { return `₹${(n ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`; }
 
 const TXN_STATE: Record<string, { label: string; cls: string }> = {
   pending: { label: 'Pending Cash', cls: 'bg-red-500/15 text-red-400 border border-red-500/25' },
@@ -482,7 +482,7 @@ export default function UnifiedLedger() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Transfer Amount (Rs.) *</label>
+                  <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Transfer Amount (₹) *</label>
                   <input type="number" min="0.01" step="0.01" value={entryForm.transfer_amount || ''} onChange={e => setEntryForm(p => ({ ...p, transfer_amount: e.target.value }))} placeholder="0.00" className={`${inp} w-full`} />
                 </div>
                 <div>
@@ -494,7 +494,7 @@ export default function UnifiedLedger() {
                 <div className={`p-3 rounded-xl text-xs ${isDark ? 'bg-[#1e2440]' : 'bg-gray-50'}`}>
                   <span className={isDark ? 'text-[#5a6a8a]' : 'text-gray-500'}>Expected Cash: </span>
                   <span className="font-bold text-[#e8d47a]">
-                    Rs.{(parseFloat(entryForm.transfer_amount) * (1 - parseFloat(entryForm.deduction_percent) / 100)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    ₹{(parseFloat(entryForm.transfer_amount) * (1 - parseFloat(entryForm.deduction_percent) / 100)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
               )}
@@ -530,7 +530,7 @@ export default function UnifiedLedger() {
                 </select>
               </div>
               <div>
-                <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Actual Cash Received (Rs.) *</label>
+                <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Actual Cash Received (₹) *</label>
                 <input type="number" min="0.01" step="0.01" value={entryForm.payment_received || ''} onChange={e => setEntryForm(p => ({ ...p, payment_received: e.target.value }))} placeholder="0.00" className={`${inp} w-full`} />
               </div>
               <div>
@@ -581,7 +581,7 @@ export default function UnifiedLedger() {
                 </select>
               </div>
               <div>
-                <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Agent Payment Amount (Rs.) *</label>
+                <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Agent Payment Amount (₹) *</label>
                 <input type="number" min="0.01" step="0.01" value={entryForm.agent_payment_amount || ''} onChange={e => setEntryForm(p => ({ ...p, agent_payment_amount: e.target.value }))} placeholder="0.00" className={`${inp} w-full`} />
               </div>
               <div>
@@ -600,7 +600,7 @@ export default function UnifiedLedger() {
                 </select>
               </div>
               <div>
-                <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Expense Amount (Rs.) *</label>
+                <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Expense Amount (₹) *</label>
                 <input type="number" min="0.01" step="0.01" value={entryForm.expense_amount || ''} onChange={e => setEntryForm(p => ({ ...p, expense_amount: e.target.value }))} placeholder="0.00" className={`${inp} w-full`} />
               </div>
               <div>
@@ -626,7 +626,7 @@ export default function UnifiedLedger() {
                 </select>
               </div>
               <div>
-                <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Transfer Amount (Rs.) *</label>
+                <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Transfer Amount (₹) *</label>
                 <input type="number" min="0.01" step="0.01" value={entryForm.transfer_amount || ''} onChange={e => setEntryForm(p => ({ ...p, transfer_amount: e.target.value }))} placeholder="0.00" className={`${inp} w-full`} />
               </div>
               <div>
@@ -646,7 +646,7 @@ export default function UnifiedLedger() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Amount (Rs.) *</label>
+                  <label className={`text-[10px] font-semibold block mb-1 ${isDark ? 'text-[#6a7a9a]' : 'text-gray-500'}`}>Amount (₹) *</label>
                   <input type="number" min="0.01" step="0.01" value={entryForm.amount || ''} onChange={e => setEntryForm(p => ({ ...p, amount: e.target.value }))} placeholder="0.00" className={`${inp} w-full`} />
                 </div>
                 <div>
@@ -718,7 +718,7 @@ export default function UnifiedLedger() {
             onSelectChange={v => setAgentFilter(v)} dateFrom={agentFrom} dateTo={agentTo}
             onDateFrom={setAgentFrom} onDateTo={setAgentTo}
             onApply={loadAgentLines} loading={loading}
-            onExport={() => exportCsv('agent-ledger', ['Date','Agent','Type','Reference','Amount (Rs.)','Notes'],
+            onExport={() => exportCsv('agent-ledger', ['Date','Agent','Type','Reference','Amount (₹)','Notes'],
               agentLines.map(r => [r.date, Array.isArray(r.agent_id)?r.agent_id[1]:'', r.entry_type||'', r.reference||'', r.amount_inr||0, r.notes||'']))}
           />
           <LedgerTable loading={loading} isDark={isDark} cardBg={cardBg} thCls={thCls} tdCls={tdCls}

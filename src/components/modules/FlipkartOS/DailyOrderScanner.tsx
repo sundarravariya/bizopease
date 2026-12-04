@@ -2,6 +2,7 @@
 import { searchRead, odooCall, createRecord } from '../../../services/odoo';
 import { useTheme } from '../../../context/ThemeContext';
 import BulkDeleteBar from '../../ui/BulkDeleteBar';
+import { PageHeader } from '../../ui/Page';
 import {
   RefreshCw, Upload, CheckCircle2, AlertCircle,
   ShoppingCart, Search, X,
@@ -182,41 +183,16 @@ export default function DailyOrderScanner() {
   return (
     <div className='p-4 max-w-7xl mx-auto space-y-6 animate-fade-in'>
       {/* Header */}
-      <div className='flex flex-col md:flex-row md:items-center justify-between gap-4'>
-        <div>
-          <h1 className={`text-2xl font-black ${textMain}`}>Daily Order Scanner</h1>
-          <p className={`text-xs mt-1 ${textMuted}`}>
-            Import, track, and process Flipkart daily orders by account.
-          </p>
-        </div>
-        <div className='flex items-center gap-3 flex-wrap'>
-          <select
-            value={selectedAccountId}
-            onChange={e => setSelectedAccountId(Number(e.target.value))}
-            className={`input text-xs py-1.5 px-3 ${isDark ? 'bg-[#0f1420] border-[#2a3250] text-white' : ''}`}
-          >
-            <option value=''>-- Select Account --</option>
-            {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-          </select>
-          <button
-            onClick={syncData}
-            disabled={loading || selectedAccountId === ''}
-            className='btn-secondary text-xs px-3 py-1.5 flex items-center gap-1.5'
-          >
-            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
-            Sync
-          </button>
-          <button
-            onClick={() => fileRef.current?.click()}
-            disabled={uploading || selectedAccountId === ''}
-            className='btn-primary text-xs px-3.5 py-1.5 flex items-center gap-1.5'
-          >
-            <Upload size={13} className={uploading ? 'animate-bounce' : ''} />
-            Upload CSV
-          </button>
-          <input ref={fileRef} type='file' accept='.csv' className='hidden' onChange={handleUpload} />
-        </div>
-      </div>
+      <PageHeader eyebrow='Flipkart' title='Daily orders'
+        subtitle='Orders Flipkart Sync brings in each day, with stock taken out for each one'
+        primary={{ label: 'Sync', icon: RefreshCw, onClick: syncData, disabled: loading || selectedAccountId === '', busy: loading }}
+        actions={[{ label: 'Upload order CSV', hint: selectedAccountId === '' ? 'Choose an account first' : 'Manual import for the chosen account', icon: Upload, onClick: () => fileRef.current?.click(), disabled: uploading || selectedAccountId === '' }]}>
+        <select value={selectedAccountId} onChange={e => setSelectedAccountId(Number(e.target.value))} className='input text-sm px-3' aria-label='Account'>
+          <option value=''>Choose account</option>
+          {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+        </select>
+      </PageHeader>
+      <input ref={fileRef} type='file' accept='.csv' className='hidden' onChange={handleUpload} />
 
       {/* Message */}
       {message && (

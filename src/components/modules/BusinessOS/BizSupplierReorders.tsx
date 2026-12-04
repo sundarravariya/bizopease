@@ -143,7 +143,7 @@ export default function BizSupplierReorders() {
         const vid = Number(vidStr);
         const poId = await createRecord('purchase.order', {
           partner_id: vid,
-          origin: 'Supplier Reorder Pipeline -- Portal',
+          origin: 'Supplier Reorder Pipeline · Portal',
           order_line: lines.map(item => {
             const pid = Array.isArray(item.product_id) ? (item.product_id as [number, string])[0] : 0;
             return [0, 0, {

@@ -257,7 +257,7 @@ export default function PurchaseOrders() {
     setBusyId(po.id);
     try {
       await odooCall('purchase.order', 'button_confirm', [[po.id]], {});
-      showMsg(true, po.name + ' confirmed -- now a Purchase Order.');
+      showMsg(true, po.name + ' confirmed · now a Purchase Order.');
       await syncData();
       if (detailItem?.id === po.id) closeDetail();
     } catch (e: any) { showMsg(false, 'Confirm failed: ' + e.message); }
@@ -296,7 +296,7 @@ export default function PurchaseOrders() {
           await odooCall('stock.backorder.confirmation', 'process', [[wid]], {});
         }
       }
-      showMsg(true, 'Products received -- stock updated and agent ledger entry created.');
+      showMsg(true, 'Products received · stock updated and agent ledger entry created.');
       await syncData();
       if (detailItem?.id === po.id) closeDetail();
     } catch (e: any) { showMsg(false, 'Receive failed: ' + e.message); }
@@ -307,7 +307,7 @@ export default function PurchaseOrders() {
     setBusyId(po.id);
     try {
       await odooCall('purchase.order', 'action_create_invoice', [[po.id]], {});
-      showMsg(true, 'Vendor bill created -- see Accounting > Bills to post it.');
+      showMsg(true, 'Vendor bill created · see Accounting > Bills to post it.');
       await syncData();
     } catch (e: any) { showMsg(false, 'Create bill failed: ' + e.message); }
     finally { setBusyId(null); }
@@ -384,7 +384,7 @@ export default function PurchaseOrders() {
       if (form.currency_id) vals.currency_id = form.currency_id;
 
       await createRecord('purchase.order', vals);
-      showMsg(true, 'RFQ created as draft -- confirm it from the list to turn it into a PO.');
+      showMsg(true, 'RFQ created as draft · confirm it from the list to turn it into a PO.');
       setCreateModal(false);
       resetForm();
       syncData();
@@ -559,7 +559,7 @@ export default function PurchaseOrders() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className={`text-xl font-black ${pt}`}>Purchase Orders</h1>
-          <p className={`text-xs mt-0.5 ${st}`}>RFQs and POs -- confirm, receive stock, create vendor bills</p>
+          <p className={`text-xs mt-0.5 ${st}`}>RFQs and POs · confirm, receive stock, create vendor bills</p>
         </div>
         <div className="flex gap-2 self-start sm:self-auto">
           <button onClick={syncData} disabled={loading} className="btn-secondary text-xs px-3 py-2">
@@ -577,7 +577,7 @@ export default function PurchaseOrders() {
           { label: 'Active POs', val: activeCount, icon: Package, color: 'text-violet-400', bg: 'bg-violet-500/15' },
           { label: 'Received', val: receivedCount, icon: CheckCircle, color: 'text-green-400', bg: 'bg-green-500/15' },
           { label: 'Pending Receipt', val: pendingCount, icon: Clock, color: 'text-amber-400', bg: 'bg-amber-500/15' },
-          { label: 'Agent Liability', val: `Rs.${fmtL(totalLiability)}`, icon: IndianRupee, color: 'text-blue-400', bg: 'bg-blue-500/15' },
+          { label: 'Agent Liability', val: `₹${fmtL(totalLiability)}`, icon: IndianRupee, color: 'text-blue-400', bg: 'bg-blue-500/15' },
         ].map(s => (
           <div key={s.label} className="card p-5 flex items-center gap-3">
             <div className={`w-9 h-9 rounded-xl ${s.bg} flex items-center justify-center flex-shrink-0`}>

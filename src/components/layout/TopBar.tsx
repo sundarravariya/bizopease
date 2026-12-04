@@ -59,7 +59,7 @@ export default function TopBar() {
     <>
       <header ref={barRef} className="sticky top-0 z-40" style={{ background: 'var(--header-bg)', borderBottom: '1px solid var(--line)', WebkitBackdropFilter: 'blur(12px)', backdropFilter: 'blur(12px)' }}>
         <div className="mx-auto max-w-[1600px] h-14 px-4 lg:px-6 flex items-center gap-3" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
-          <NavLink to={prefix('/dashboard')} className="flex items-center gap-2 shrink-0" aria-label="Home">
+          <NavLink to={prefix("/dashboard")} className="flex items-center gap-2 shrink-0 min-h-[40px]" aria-label="Home">
             <Mark />
             <span className="hidden sm:block text-[15px] font-semibold" style={{ color: 'var(--ink)' }}>{companyName(user?.company_name)}</span>
           </NavLink>

@@ -657,7 +657,7 @@ function EditEntrySheet({ isDark, item, type, onClose, onSaved, onError }: {
     <Sheet isDark={isDark} title="Edit Entry" onClose={onClose}>
       <div className="space-y-3">
         <div><label className={lbl}>Date</label><input type="date" value={f.date || ''} onChange={e => setF(p => ({ ...p, date: e.target.value }))} className={field} /></div>
-        <div><label className={lbl}>Amount (Rs.)</label><input type="number" step="0.01" inputMode="decimal" value={f.amount || ''} onChange={e => setF(p => ({ ...p, amount: e.target.value }))} className={field} /></div>
+        <div><label className={lbl}>Amount (₹)</label><input type="number" step="0.01" inputMode="decimal" value={f.amount || ''} onChange={e => setF(p => ({ ...p, amount: e.target.value }))} className={field} /></div>
         {type !== 'vendor' && (
           <div><label className={lbl}>Reference</label><input value={f.reference || ''} onChange={e => setF(p => ({ ...p, reference: e.target.value }))} className={field} /></div>
         )}

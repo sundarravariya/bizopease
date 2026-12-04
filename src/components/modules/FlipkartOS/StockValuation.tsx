@@ -105,7 +105,7 @@ export default function StockValuation() {
   const tickColor = isDark ? '#5a6a8a' : '#9ca3af';
 
   const formatRs = (val: number) =>
-    'Rs. ' + (Number(val) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+    '₹' + (Number(val) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
 
   const formatQty = (val: number) =>
     (Number(val) || 0).toLocaleString('en-IN', { maximumFractionDigits: 3 });
@@ -156,15 +156,15 @@ export default function StockValuation() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className={`card p-5 space-y-1 ${glassClass}`}>
           <span className={`text-[10px] uppercase tracking-wider font-semibold ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>Total Capital At Risk</span>
-          <p className={`text-2xl font-black text-brand-gold`}>Rs. {totalCapitalAtRisk.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+          <p className={`text-2xl font-black text-brand-gold`}>₹{totalCapitalAtRisk.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
         </div>
         <div className={`card p-5 space-y-1 ${glassClass}`}>
           <span className={`text-[10px] uppercase tracking-wider font-semibold ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>Main Warehouse Capital</span>
-          <p className={`text-2xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>Rs. {mainWhValue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+          <p className={`text-2xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>₹{mainWhValue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
         </div>
         <div className={`card p-5 space-y-1 ${glassClass}`}>
           <span className={`text-[10px] uppercase tracking-wider font-semibold ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>FBF Allocated Capital</span>
-          <p className={`text-2xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>Rs. {fbfValue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+          <p className={`text-2xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>₹{fbfValue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
         </div>
       </div>
 
