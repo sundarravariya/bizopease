@@ -457,23 +457,23 @@ export default function SalesDashboard() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className={`text-xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>Flipkart Sales Dashboard</h1>
+          <h1 className={`text-xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>Sales dashboard</h1>
           <p className={`text-xs mt-0.5 ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>
             Real data from uploaded Flipkart sales reports
           </p>
         </div>
         <div className="flex flex-wrap gap-2 items-center">
           <select value={accountId} onChange={e => setAccountId(e.target.value ? Number(e.target.value) : '')}
-            className={`input text-xs py-1.5 px-3 ${isDark ? 'bg-[#1e2440] border-[#2a3250] text-white' : ''}`}>
+            className={`input !w-auto text-xs py-1.5 px-3 ${isDark ? 'bg-[#1e2440] border-[#2a3250] text-white' : ''}`}>
             <option value="">All Accounts</option>
             {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
-          <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
-            className={`input text-xs py-1.5 ${isDark ? 'bg-[#1e2440] border-[#2a3250] text-white' : ''}`} />
+          <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} aria-label="From"
+            className={`input !w-auto text-xs py-1.5 ${isDark ? 'bg-[#1e2440] border-[#2a3250] text-white' : ''}`} />
           <span className={`text-xs ${isDark ? 'text-[#5a6a8a]' : 'text-gray-400'}`}>to</span>
-          <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
-            className={`input text-xs py-1.5 ${isDark ? 'bg-[#1e2440] border-[#2a3250] text-white' : ''}`} />
-          <button onClick={load} disabled={loading} className="btn-secondary text-xs px-3 py-1.5">
+          <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} aria-label="To"
+            className={`input !w-auto text-xs py-1.5 ${isDark ? 'bg-[#1e2440] border-[#2a3250] text-white' : ''}`} />
+          <button onClick={load} disabled={loading} aria-label="Refresh" className="btn-secondary !w-auto text-xs px-3 py-1.5">
             <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
           </button>
         </div>

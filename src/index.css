@@ -726,3 +726,6 @@ main input:not([type="checkbox"]):not([type="radio"]):not([size]) { min-width: 0
   main button.flex-1, main button.w-full { white-space: normal; }
   main h1:is(.text-lg, .text-xl, .text-2xl, .text-3xl) { font-size: 24px !important; }
 }
+
+/* Butter buttons and FABs carry dark ink: white text on butter looks disabled */
+:is(button, a)[style*="232, 212, 122"], :is(button, a)[style*="232, 212, 122"] * { color: #1c1b17 !important; }

@@ -59,7 +59,7 @@ export default function FollowUps() {
       <StatCards items={[
         { label: 'Returns not received', value: data?.counts.returns ?? '–', sub: data ? `${inWindow} still inside ${data.rules.claim_window} days` : undefined, tone: inWindow ? 'bad' : undefined },
         { label: 'Claims without a decision', value: data?.counts.claims ?? '–' },
-        { label: 'Price changes to check', value: data ? <Link to="/flipkart/price-watch" className="underline underline-offset-4">{data.counts.price}</Link> : '–' },
+        { label: 'Price changes to check', value: data ? <Link to="/flipkart/price-watch" className="inline-flex items-center min-h-[44px] underline underline-offset-4">{data.counts.price}</Link> : '–' },
         { label: 'Handled', value: data?.counts.closed ?? '–' },
       ]} />
       <div className="flex flex-wrap items-center gap-2">

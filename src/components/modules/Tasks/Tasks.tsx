@@ -509,9 +509,9 @@ export default function Tasks() {
 
 function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: number }) {
   return (
-    <div className="flex-1 rounded-2xl bg-white/15 backdrop-blur px-3 py-2">
-      <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-white/75">{icon} {label}</div>
-      <p className="text-lg font-black mt-0.5">{value}</p>
+    <div className="flex-1 min-w-0 rounded-2xl px-3 py-2.5" style={{ background: 'var(--raised)' }}>
+      <div className="flex items-center gap-1 text-xs font-medium min-w-0" style={{ color: 'var(--ink-3)' }}><span className="shrink-0">{icon}</span><span className="truncate">{label}</span></div>
+      <p className="text-lg font-medium tabular-nums mt-0.5" style={{ color: 'var(--ink)' }}>{value}</p>
     </div>
   );
 }

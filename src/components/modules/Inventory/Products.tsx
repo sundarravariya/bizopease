@@ -147,7 +147,7 @@ export default function Products() {
     try {
       let quantId = stockModal.quantId;
       if (quantId) {
-        await writeRecord('stock.quant', quantId, { inventory_quantity: qty });
+        await writeRecord('stock.quant', [quantId], { inventory_quantity: qty });
       } else {
         // Prefer the MAIN warehouse stock location; fall back to any internal location
         const mainWh = await searchRead<{ lot_stock_id: [number, string] | false }>('stock.warehouse', {
@@ -568,8 +568,8 @@ export default function Products() {
         ))}
       </div>
 
-      <div className="card p-3 flex gap-3">
-        <div className="relative flex-[3] min-w-0">
+      <div className="card p-3 flex flex-wrap gap-3">
+        <div className="relative flex-[3] min-w-0 basis-full sm:basis-0">
           <Search size={14} className={`absolute left-3 top-1/2 -translate-y-1/2 ${st}`} />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name or SKU..."
             autoComplete="off" autoCorrect="off" spellCheck="false"

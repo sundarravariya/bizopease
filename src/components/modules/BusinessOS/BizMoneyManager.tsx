@@ -236,33 +236,29 @@ export default function BizMoneyManager() {
 
       {/* Hero net balance */}
       <div className="px-3 pt-3">
-        <div className="rounded-3xl p-4 text-white shadow-xl relative overflow-hidden"
-          style={{ background: '#e8d47a' }}>
-          <div className="absolute -right-8 -top-10 w-40 h-40 rounded-full bg-white/10" />
-          <div className="absolute -right-2 top-16 w-24 h-24 rounded-full bg-white/10" />
-          <div className="relative">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-white/80 text-xs font-semibold">
-                <Wallet size={14} /> Net {TABS.find(t => t.key === tab)?.label} Balance
-              </div>
-              <button onClick={fetchAll} className="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition-colors">
-                <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
-              </button>
+        <div className="grid gap-1 pb-4">
+          <span className="text-[13px]" style={{ color: 'var(--ink-3)' }}>Money</span>
+          <h1 className="text-[32px] font-medium tracking-[-0.02em]" style={{ color: 'var(--ink)' }}>Money manager</h1>
+          <p className="text-sm" style={{ color: 'var(--ink-2)' }}>What vendors, associates and agents owe you and what you owe them.</p>
+        </div>
+        <div className="rounded-[20px] p-4 sm:p-5" style={{ background: 'var(--card)', border: '1px solid var(--line)' }}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-[13px]" style={{ color: 'var(--ink-3)' }}>
+              <Wallet size={14} /> Net balance with {(TABS.find(t => t.key === tab)?.label || '').toLowerCase()}
             </div>
-            <p className="text-3xl font-black mt-2 tracking-tight">{inr(net)}</p>
-            <div className="flex gap-3 mt-4">
-              <div className="flex-1 rounded-2xl bg-emerald-500 px-3 py-2.5">
-                <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-white/80">
-                  <ArrowDownLeft size={11} /> To Collect
-                </div>
-                <p className="text-base font-black mt-0.5 text-white">{inr(toCollect)}</p>
-              </div>
-              <div className="flex-1 rounded-2xl bg-rose-500 px-3 py-2.5">
-                <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-white/80">
-                  <ArrowUpRight size={11} /> To Pay
-                </div>
-                <p className="text-base font-black mt-0.5 text-white">{inr(toPay)}</p>
-              </div>
+            <button onClick={fetchAll} aria-label="Refresh" className="no-min w-9 h-9 grid place-items-center rounded-lg" style={{ background: 'var(--raised)', color: 'var(--ink-2)' }}>
+              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+            </button>
+          </div>
+          <p className="text-[32px] font-medium tabular-nums tracking-[-0.02em] mt-1" style={{ color: 'var(--ink)' }}>{inr(net)}</p>
+          <div className="grid grid-cols-2 gap-3 mt-3">
+            <div className="rounded-2xl px-3 py-2.5 min-w-0" style={{ background: 'var(--raised)' }}>
+              <div className="flex items-center gap-1 text-xs" style={{ color: 'var(--ink-3)' }}><ArrowDownLeft size={12} /> To collect</div>
+              <p className="text-base font-medium tabular-nums mt-0.5 truncate" style={{ color: 'var(--good)' }}>{inr(toCollect)}</p>
+            </div>
+            <div className="rounded-2xl px-3 py-2.5 min-w-0" style={{ background: 'var(--raised)' }}>
+              <div className="flex items-center gap-1 text-xs" style={{ color: 'var(--ink-3)' }}><ArrowUpRight size={12} /> To pay</div>
+              <p className="text-base font-medium tabular-nums mt-0.5 truncate" style={{ color: 'var(--bad)' }}>{inr(toPay)}</p>
             </div>
           </div>
         </div>
