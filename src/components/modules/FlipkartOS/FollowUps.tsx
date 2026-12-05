@@ -96,7 +96,7 @@ export default function FollowUps() {
                       <>
                         <span className="text-sm tabular-nums">{rr.age} days since request</span>
                         <span className="text-xs" style={{ color: rr.days_left > 0 ? (rr.days_left <= 15 ? 'var(--bad)' : 'var(--ink-2)') : 'var(--ink-3)' }}>
-                          {rr.days_left > 0 ? `${rr.days_left} days left to claim` : 'Past the 60-day window'}</span>
+                          {rr.days_left > 0 ? `${rr.days_left} day${rr.days_left === 1 ? '' : 's'} left to claim` : 'Past the 60-day window'}</span>
                       </>
                     ) : (
                       <>
