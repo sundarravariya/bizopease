@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { X, Video, SkipForward, ChevronLeft, Check, Keyboard, RotateCcw, ScanLine } from 'lucide-react';
-import { isNative, scanBarcode } from '../../../services/native';
+import { scanBarcode } from '../../../services/native';
 
 // Full-screen claim capture for the phone: scan the return's label -> its order card appears above the shutter ->
 // shoot the shipping label, then product photos, then (optional) an unboxing video, one after another ->
@@ -70,7 +70,7 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
   const [form, setForm] = useState({ product_type: '', issue_type: '', quantity_affected: 1, description: '' });
   const [busy, setBusy] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
-  const native = isNative();                             // Android app: Google's ML Kit scanner instead of the web detector
+  const native = true;                                   // scanning always uses the in-app scanner (camera + red line + beep)
   const [camPaused, setCamPaused] = useState(false);
   const [nativeBusy, setNativeBusy] = useState(false);
 
@@ -113,12 +113,12 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
     window.setTimeout(() => { busyCode.current = ''; }, 2500);
   }, [resolve, reset]);
 
-  // In the app: hand the camera to Google's scanner, then take it back for photos.
+  // Hand the camera to the in-app scanner, then take it back for photos.
   const nativeScan = useCallback(async () => {
     if (nativeBusy) return;
     setNativeBusy(true); setCamPaused(true);
     streamRef.current?.getTracks().forEach(t => t.stop()); streamRef.current = null;
-    try { const v = await scanBarcode(); await open(v); }
+    try { const v = await scanBarcode({ title: 'Scan return label', hint: 'Line the return label barcode up with the red line' }); await open(v); }
     catch (e: any) { const m = String(e?.message || e || ''); if (!/cancel/i.test(m)) setNote({ ok: false, text: m || 'Scan failed' }); }
     setCamPaused(false); setNativeBusy(false);
   }, [nativeBusy, open]);
@@ -132,26 +132,6 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
     const t = window.setTimeout(() => { nativeScan(); }, 350);
     return () => window.clearTimeout(t);
   }, [native, step, claim, typing]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Auto-scan while in the scan step (browser).
-  useEffect(() => {
-    if (native || step !== 'scan' || camError) return;
-    let stopped = false, timer: number | undefined;
-    (async () => {
-      const Detector = (window as any).BarcodeDetector ?? (await import('barcode-detector/ponyfill')).BarcodeDetector;
-      const detector = new Detector({ formats: ['code_128', 'code_39', 'qr_code', 'ean_13', 'data_matrix'] });
-      const tick = async () => {
-        if (stopped) return;
-        const v = videoRef.current;
-        if (v && v.readyState >= 2) {
-          try { const codes = await detector.detect(v); if (codes?.[0]?.rawValue) open(codes[0].rawValue); } catch { /* frame not ready */ }
-        }
-        timer = window.setTimeout(tick, 220);
-      };
-      tick();
-    })();
-    return () => { stopped = true; if (timer) window.clearTimeout(timer); };
-  }, [native, step, camError, open]);
 
   const shoot = () => {
     const v = videoRef.current; if (!v || !v.videoWidth) return;
@@ -226,7 +206,7 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
 
   return (
     <div className="fixed inset-0 z-[70] select-none" style={{ background: C.dark, color: C.ink }}>
-      <video ref={videoRef} playsInline muted className="absolute inset-0 w-full h-full object-cover" />
+      <video ref={videoRef} playsInline muted poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" className="absolute inset-0 w-full h-full object-cover" />
       <div className="absolute inset-0 pointer-events-none transition-opacity duration-150" style={{ background: '#fff', opacity: flash ? 0.4 : 0 }} />
 
       {/* Top: close, title, queued count; then the 4-step progress */}

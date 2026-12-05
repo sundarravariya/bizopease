@@ -3,8 +3,8 @@ import { ScanLine, Loader2 } from 'lucide-react';
 import { isNative, scanBarcode } from '../../services/native';
 
 /**
- * Camera scan button for the Android app: opens Google's native barcode scanner (ML Kit) and hands back the value.
- * Renders nothing in a browser, where a USB/Bluetooth scanner types into the box instead.
+ * Camera scan button for the Android app: opens the in-app scanner (camera, red line, beep) and hands back the value.
+ * Renders nothing in a desktop browser, where a USB/Bluetooth scanner types into the box instead.
  * `inline` places it inside the right edge of a `relative` input wrapper.
  */
 export default function ScanButton({ onScan, label = 'Scan with camera', inline = false, className = '', size = 18 }: {

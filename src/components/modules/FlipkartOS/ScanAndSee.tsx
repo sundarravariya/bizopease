@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTheme } from '../../../context/ThemeContext';
 import { odooCall } from '../../../services/odoo';
 import { isNative, scanBarcode } from '../../../services/native';
+import { preloadScanner } from '../../../services/scanner';
 import { askAgent } from '../../../services/agent';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Camera, CameraOff, ScanLine, AlertTriangle, PackageCheck, Undo2 } from 'lucide-react';
+import { Camera, ScanLine, AlertTriangle, PackageCheck, Undo2 } from 'lucide-react';
 
 // Scan & See: a tracking ID / AWB, shipment or order ID -> the product photos, quantity and kit contents.
-// Works with a USB/Bluetooth scanner (it types + Enter) or the phone camera (BarcodeDetector).
+// Works with a USB/Bluetooth scanner (it types + Enter) or the phone camera (in-app scanner, beeps on a read).
 // Images are Flipkart's own links; Flipkart Sync keeps the index in Odoo up to date.
 
 interface Component { name: string; code: string; qty: number }
@@ -21,7 +22,8 @@ interface ScanResult {
 const qty = (q: number) => (Number.isInteger(q) ? String(q) : q.toFixed(1).replace(/\.0$/, ''));
 const STOP = /cancel|do not pack|already/i;
 
-declare global { interface Window { BarcodeDetector?: any } }
+// Focus the code box only where a hardware scanner or keyboard is used; on phones it would pop the keyboard.
+const fineInput = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches;
 
 export default function ScanAndSee() {
   const { isDark } = useTheme();
@@ -30,12 +32,8 @@ export default function ScanAndSee() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ScanResult | null>(null);
   const [history, setHistory] = useState<ScanResult[]>([]);
-  const [camOn, setCamOn] = useState(false);
   const [camError, setCamError] = useState('');
-  const [flash, setFlash] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
   const lastRef = useRef({ code: '', at: 0 });
 
   const t = {
@@ -71,7 +69,7 @@ export default function ScanAndSee() {
     } finally {
       setBusy(false);
       setCode('');
-      inputRef.current?.focus();
+      if (fineInput()) inputRef.current?.focus();
     }
   }, []);
   // Opened from search with ?code=: look it up straight away.
@@ -81,51 +79,13 @@ export default function ScanAndSee() {
     if (c) { setParams({}, { replace: true }); lookup(c); }
   }, [params, setParams, lookup]);
 
-  // Camera scanning (Android Chrome and other browsers with BarcodeDetector).
-  useEffect(() => {
-    if (!camOn) return;
-    let stopped = false;
-    let timer: number | undefined;
-    (async () => {
-      setCamError('');
-      if (!navigator.mediaDevices?.getUserMedia) {
-        setCamError('The camera needs this page on https. Use a scanner or type the code.'); setCamOn(false); return;
-      }
-      let stream: MediaStream;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
-        });
-      } catch {
-        setCamError('Camera permission was refused. Allow the camera for this site, or use a scanner.');
-        setCamOn(false); return;
-      }
-      if (stopped) { stream.getTracks().forEach(tr => tr.stop()); return; }
-      streamRef.current = stream;
-      if (videoRef.current) { videoRef.current.srcObject = stream; await videoRef.current.play().catch(() => {}); }
-      // The browser's own reader where it exists (Android Chrome); otherwise the same API in WebAssembly
-      // (iPhone Safari, Firefox, desktop), loaded only when the camera is first used.
-      const Detector = window.BarcodeDetector ?? (await import('barcode-detector/ponyfill')).BarcodeDetector;
-      const detector = new Detector({ formats: ['code_128', 'code_39', 'qr_code', 'ean_13', 'data_matrix'] });
-      const tick = async () => {
-        if (stopped || !videoRef.current) return;
-        try {
-          const codes = await detector.detect(videoRef.current);
-          if (codes && codes[0]?.rawValue) { setFlash(true); window.setTimeout(() => setFlash(false), 350); lookup(codes[0].rawValue); }
-        } catch { /* frame not ready */ }
-        timer = window.setTimeout(tick, 200);
-      };
-      tick();
-    })();
-    return () => {
-      stopped = true;
-      if (timer) window.clearTimeout(timer);
-      streamRef.current?.getTracks().forEach(tr => tr.stop());
-      streamRef.current = null;
-    };
-  }, [camOn, lookup]);
+  const camera = async () => {
+    setCamError('');
+    try { lookup(await scanBarcode({ title: 'Scan & See', hint: 'Line the label barcode up with the red line' })); }
+    catch (e: any) { if (!/cancel/i.test(String(e?.message))) setCamError(e?.message || 'Scan failed'); }
+  };
 
-  useEffect(() => { inputRef.current?.focus(); }, []);
+  useEffect(() => { preloadScanner(); if (fineInput()) inputRef.current?.focus(); }, []);
 
   const stop = (result?.warnings || []).filter(w => STOP.test(w));
   const soft = (result?.warnings || []).filter(w => !STOP.test(w));
@@ -138,17 +98,10 @@ export default function ScanAndSee() {
             <h1 className={`text-[22px] font-semibold tracking-[-0.01em] ${t.ink}`}>Scan & See</h1>
             <p className={`text-sm ${t.ink3}`}>Scan a tracking ID, shipment or order ID to see what goes in the box</p>
           </div>
-          <button type="button" onClick={async () => {
-              // In the Android app: Google's native scanner (fast, works in low light). In a browser: the viewfinder below.
-              if (isNative()) {
-                try { lookup(await scanBarcode()); } catch (e: any) { if (!/cancel/i.test(String(e?.message))) setCamError(e?.message || 'Scan failed'); }
-                return;
-              }
-              setCamOn(v => !v);
-            }}
+          <button type="button" onClick={camera}
             className={`inline-flex items-center gap-2 h-10 px-4 rounded-lg border text-sm font-medium transition-colors active:scale-[0.97] ${t.card} ${t.ink}`}>
-            {camOn ? <CameraOff size={16} strokeWidth={1.5} /> : <Camera size={16} strokeWidth={1.5} />}
-            {camOn ? 'Stop camera' : 'Use camera'}
+            <Camera size={16} strokeWidth={1.5} />
+            Scan with camera
           </button>
         </header>
 
@@ -164,31 +117,13 @@ export default function ScanAndSee() {
           </button>
         </form>
 
-        {camOn && (
-          <div className="relative overflow-hidden rounded-2xl bg-black aspect-[4/3] sm:aspect-[16/9] max-h-[360px]">
-            <video ref={videoRef} playsInline muted className="absolute inset-0 w-full h-full object-cover" />
-            {/* Viewfinder: a wide window for shipping-label barcodes, everything around it dimmed */}
-            <div className="pointer-events-none absolute inset-0 grid place-items-center">
-              <div className={`relative w-[78%] max-w-[460px] aspect-[5/2] rounded-xl transition-colors duration-200 ${flash ? 'bg-emerald-400/20' : ''}`}
-                style={{ boxShadow: '0 0 0 100vmax rgba(0,0,0,0.5)' }}>
-                {[['left-0 top-0', 'border-l-[3px] border-t-[3px] rounded-tl-xl'], ['right-0 top-0', 'border-r-[3px] border-t-[3px] rounded-tr-xl'],
-                  ['left-0 bottom-0', 'border-l-[3px] border-b-[3px] rounded-bl-xl'], ['right-0 bottom-0', 'border-r-[3px] border-b-[3px] rounded-br-xl']]
-                  .map(([pos, b]) => <span key={pos} className={`absolute ${pos} w-7 h-7 ${b} ${flash ? 'border-emerald-400' : 'border-white'} transition-colors`} />)}
-                <span className="absolute inset-x-4 top-1/2 h-[2px] -translate-y-1/2 rounded-full bg-red-500/80 shadow-[0_0_8px_rgba(239,68,68,0.6)] motion-safe:animate-pulse" />
-              </div>
-              <span className="absolute bottom-3 text-[13px] text-white/85">Fit the label barcode inside the frame</span>
-            </div>
-          </div>
-        )}
         {camError && <p className={`text-sm ${t.ink2}`}>{camError}</p>}
 
         <div className="grid gap-5 lg:grid-cols-[1fr_280px] items-start">
           <section aria-live="polite" className="min-w-0">
             {!result && (
               <div className={`rounded-2xl border ${t.card} px-6 py-14 grid justify-items-center gap-2 text-center`}>
-                <div className="flex gap-[3px] h-9 opacity-30 mb-2" aria-hidden="true">
-                  {[3, 1.5, 5, 1.5, 3, 1.5, 4, 2].map((w, i) => <span key={i} style={{ width: w }} className={isDark ? 'bg-white' : 'bg-black'} />)}
-                </div>
+                <ScanArt />
                 <h2 className={`text-base font-semibold ${t.ink}`}>Ready for the first scan</h2>
                 <p className={`text-sm max-w-sm ${t.ink3}`}>Orders appear after their labels are printed. Kit orders list every item to put in the box.</p>
               </div>
@@ -307,5 +242,26 @@ export default function ScanAndSee() {
         )}
       </div>
     </div>
+  );
+}
+
+/** Empty state: a shipping label with its barcode under the scanner's red line. */
+function ScanArt() {
+  return (
+    <svg width="168" height="112" viewBox="0 0 168 112" fill="none" aria-hidden="true" className="mb-3">
+      <rect x="30" y="10" width="108" height="92" rx="10" fill="var(--card)" stroke="var(--line)" strokeWidth="1.5" />
+      <rect x="42" y="22" width="40" height="5" rx="2.5" fill="var(--ink-3)" opacity=".45" />
+      <rect x="42" y="31" width="58" height="4" rx="2" fill="var(--ink-3)" opacity=".25" />
+      <rect x="110" y="20" width="16" height="16" rx="3" fill="var(--accent)" />
+      <g fill="var(--ink)">
+        {[0, 4, 7, 12, 15, 18, 23, 26, 31, 33, 38, 42, 45, 50, 53, 58, 61, 66, 69, 72, 77].map((x, i) => (
+          <rect key={i} x={44 + x} y="48" width={i % 3 === 0 ? 2.6 : 1.4} height="30" />
+        ))}
+      </g>
+      <rect x="44" y="84" width="34" height="4" rx="2" fill="var(--ink-3)" opacity=".35" />
+      <path d="M22 40v-8a6 6 0 0 1 6-6h8M146 40v-8a6 6 0 0 0-6-6h-8M22 84v8a6 6 0 0 0 6 6h8M146 84v8a6 6 0 0 1-6 6h-8"
+        stroke="var(--ink-2)" strokeWidth="2.5" strokeLinecap="round" />
+      <rect x="30" y="62" width="108" height="2.5" rx="1.25" fill="#ff2d2d" />
+    </svg>
   );
 }

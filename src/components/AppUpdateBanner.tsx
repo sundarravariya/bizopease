@@ -1,17 +1,38 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Download, X } from 'lucide-react';
 
 // Android app only: compare the installed app's build with /download/version.json and offer the new APK.
 // The app loads the live site, so screens update on their own; this is for the native shell (camera,
-// scanner, notifications) when a new APK is published.
+// notifications, icon) when a new APK is published. From 2.4 the APK downloads and opens Android's
+// installer from inside the app; older shells hand the download to Chrome.
 interface Remote { versionCode: number; versionName: string; url: string; notes?: string }
 
 const DISMISS_KEY = 'apk_update_dismissed';
 
+async function installInApp(url: string, onProgress: (pct: number) => void) {
+  const { Filesystem, Directory } = await import('@capacitor/filesystem');
+  const { FileTransfer } = await import('@capacitor/file-transfer');
+  const { FileOpener } = await import('@capacitor-community/file-opener');
+  const { uri } = await Filesystem.getUri({ directory: Directory.Cache, path: 'BizOpease-update.apk' });
+  const sub = await FileTransfer.addListener('progress', p => {
+    if (p.type === 'download' && p.contentLength > 0) onProgress(Math.min(99, Math.round((p.bytes / p.contentLength) * 100)));
+  });
+  try {
+    const res = await FileTransfer.downloadFile({ url, path: uri, progress: true });
+    onProgress(100);
+    await FileOpener.open({ filePath: res.path || uri, contentType: 'application/vnd.android.package-archive', openWithDefault: true });
+  } finally {
+    sub.remove();
+  }
+}
+
 export default function AppUpdateBanner() {
   const [remote, setRemote] = useState<Remote | null>(null);
   const [current, setCurrent] = useState('');
+  const [pct, setPct] = useState<number | null>(null);
+  const [error, setError] = useState('');
+  const busy = useRef(false);
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') return;
@@ -28,7 +49,7 @@ export default function AppUpdateBanner() {
         if (!stop && Number(v.versionCode) > Number(info.build) && dismissed !== String(v.versionCode)) {
           setCurrent(info.version); setRemote(v);
         }
-      } catch { /* offline or old shell: try again later */ }
+      } catch { /* offline: try again later */ }
     };
     check();
     const id = window.setInterval(check, 6 * 3600e3);
@@ -37,10 +58,25 @@ export default function AppUpdateBanner() {
 
   if (!remote) return null;
   const abs = new URL(remote.url, window.location.origin).href;
-  const update = () => {
-    // The app keeps robifel.in pages inside itself and can't save files; Chrome downloads the APK and
-    // Android then offers to install it over the current app (settings and sign-in are kept).
-    window.location.href = `googlechrome://navigate?url=${encodeURIComponent(abs)}`;
+  const inApp = Capacitor.isPluginAvailable('FileTransfer') && Capacitor.isPluginAvailable('FileOpener');
+
+  const update = async () => {
+    if (busy.current) return;
+    setError('');
+    if (!inApp) {
+      // Older app: it can't save files, so Chrome downloads the APK and Android offers to install it.
+      window.location.href = `googlechrome://navigate?url=${encodeURIComponent(abs)}`;
+      return;
+    }
+    busy.current = true; setPct(0);
+    try { await installInApp(abs, setPct); }
+    catch (e: any) {
+      const m = String(e?.message || e || '');
+      setError(/permission|unknown sources|install/i.test(m)
+        ? 'Allow BizOpease to install apps (Android asks once), then tap Update again.'
+        : 'The download stopped. Check the internet and tap Update again.');
+    }
+    busy.current = false; setPct(null);
   };
   const later = () => {
     try { localStorage.setItem(DISMISS_KEY, String(remote.versionCode)); } catch { /* storage blocked */ }
@@ -48,15 +84,38 @@ export default function AppUpdateBanner() {
   };
 
   return (
-    <div className="mx-3 mt-3 md:mx-6 flex flex-wrap items-center gap-3 rounded-xl border border-[#2153c7]/25 bg-[#2153c7]/[0.08] px-4 py-3 text-sm">
-      <Download size={18} strokeWidth={1.5} className="text-[#2153c7] dark:text-[#7aa2ff] shrink-0" />
-      <div className="flex-1 min-w-[180px]">
-        <div className="font-medium">BizOpease {remote.versionName} is available</div>
-        <div className="text-xs opacity-70">You have {current}. {remote.notes || 'Update to get the latest camera and scanner improvements.'}</div>
-        <div className="text-xs opacity-60 break-all">If Chrome doesn't open: {abs}</div>
+    <div role="status" className="mx-3 mt-3 md:mx-6 rounded-2xl px-4 py-3 text-sm grid gap-2.5"
+      style={{ background: 'var(--card)', border: '1px solid var(--line)', color: 'var(--ink)' }}>
+      <div className="flex items-center gap-3">
+        <span className="w-9 h-9 shrink-0 rounded-xl grid place-items-center" style={{ background: 'var(--ink)' }} aria-hidden="true">
+          <Download size={16} strokeWidth={1.8} color="#e8d47a" />
+        </span>
+        <div className="flex-1 min-w-0">
+          <div className="font-medium">New app version {remote.versionName}</div>
+          <div className="text-xs" style={{ color: 'var(--ink-3)' }}>
+            You have {current}. {remote.notes || 'Faster camera scanning and the new look.'}
+          </div>
+        </div>
+        {pct === null && (
+          <>
+            <button type="button" onClick={update} className="no-min h-10 px-4 rounded-xl text-[13px] font-medium active:scale-[0.97] transition-transform"
+              style={{ background: '#e8d47a', color: '#141414' }}>Update</button>
+            <button type="button" onClick={later} aria-label="Remind me later" className="no-min w-9 h-9 grid place-items-center rounded-lg" style={{ color: 'var(--ink-3)' }}><X size={16} /></button>
+          </>
+        )}
       </div>
-      <button type="button" onClick={update} className="h-9 px-4 rounded-lg bg-[#2153c7] text-white font-medium active:scale-[0.97] transition-transform">Update</button>
-      <button type="button" onClick={later} aria-label="Later" className="w-9 h-9 grid place-items-center rounded-lg opacity-70"><X size={16} /></button>
+      {pct !== null && (
+        <div className="grid gap-1">
+          <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--raised)' }}
+            role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Downloading update">
+            <div className="h-full rounded-full transition-[width] duration-200" style={{ width: `${pct}%`, background: '#e8d47a' }} />
+          </div>
+          <span className="text-xs tabular-nums" style={{ color: 'var(--ink-3)' }}>
+            {pct < 100 ? `Downloading ${pct}%` : 'Opening the installer. Tap Update on the next screen'}
+          </span>
+        </div>
+      )}
+      {error && <p className="text-xs" style={{ color: 'var(--bad)' }}>{error}</p>}
     </div>
   );
 }

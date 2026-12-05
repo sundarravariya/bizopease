@@ -19,11 +19,13 @@
     "deploy": "npm run build:web && scp -r dist/assets root@82.180.144.9:/var/www/bizopease/portal/ && scp dist/index.html root@82.180.144.9:/var/www/bizopease/index.html"
   },
   "dependencies": {
-    "@capacitor-mlkit/barcode-scanning": "^8.1.0",
+    "@capacitor-community/file-opener": "^8.0.1",
     "@capacitor/android": "^8.4.0",
     "@capacitor/app": "^8.1.0",
     "@capacitor/camera": "^8.2.0",
     "@capacitor/core": "^8.4.0",
+    "@capacitor/file-transfer": "^2.0.7",
+    "@capacitor/filesystem": "^8.1.6",
     "@capacitor/geolocation": "^8.2.0",
     "@capacitor/ios": "^8.4.0",
     "@capacitor/keyboard": "^8.0.3",

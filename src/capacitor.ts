@@ -7,11 +7,7 @@ export const platform = Capacitor.getPlatform(); // 'ios' | 'android' | 'web'
 export async function initCapacitor(): Promise<void> {
   if (!isNative) return;
 
-  try {
-    const { StatusBar, Style } = await import('@capacitor/status-bar');
-    await StatusBar.setStyle({ style: Style.Dark });
-    await StatusBar.setBackgroundColor({ color: '#0f1422' });
-  } catch (_) {}
+  await setStatusBarTheme(document.documentElement.classList.contains('dark'));
 
   try {
     const { SplashScreen } = await import('@capacitor/splash-screen');
@@ -20,6 +16,16 @@ export async function initCapacitor(): Promise<void> {
 
   // Initialise push + local notification channels (FCM registration happens here)
   initPushNotifications().catch(() => {});
+}
+
+/** Status bar in the page colour: stone with dark icons by day, near-black with light icons at night. */
+export async function setStatusBarTheme(dark: boolean): Promise<void> {
+  if (!isNative) return;
+  try {
+    const { StatusBar, Style } = await import('@capacitor/status-bar');
+    await StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light });
+    if (platform === 'android') await StatusBar.setBackgroundColor({ color: dark ? '#0e0e0d' : '#f7f6f3' });
+  } catch (_) {}
 }
 
 export function setupBackButtonHandler(onBack: () => void): void {
