@@ -1,4 +1,5 @@
 ﻿import React, { useState, useEffect, useRef, useCallback } from 'react';
+import ScanButton, { scanPad } from '../../ui/ScanButton';
 import { useTheme } from '../../../context/ThemeContext';
 import { searchRead, createRecord, odooCall } from '../../../services/odoo';
 import {
@@ -571,9 +572,10 @@ export default function QuickSaleOrder() {
                     }
                   }}
                   placeholder="Type product name or SKU to add a line... (Enter to add first result)"
-                  className={`${inp} pl-9 w-full border-dashed`}
+                  className={`${inp} pl-9 w-full border-dashed${scanPad()}`}
                   autoComplete="off"
                 />
+                <ScanButton inline size={16} onScan={handleAddSearch} label="Scan product barcode" />
               </div>
               {addResults.length > 0 && (
                 <div className={`absolute z-20 w-full rounded-xl border shadow-2xl mt-1 max-h-48 overflow-y-auto ${isDark ? 'bg-[#1e2440] border-[#2a3250]' : 'bg-white border-gray-200'}`}>

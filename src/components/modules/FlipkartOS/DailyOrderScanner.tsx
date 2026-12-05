@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect, useRef } from 'react';
+import ScanButton, { scanPad } from '../../ui/ScanButton';
 import { searchRead, odooCall, createRecord } from '../../../services/odoo';
 import { useTheme } from '../../../context/ThemeContext';
 import BulkDeleteBar from '../../ui/BulkDeleteBar';
@@ -256,9 +257,10 @@ export default function DailyOrderScanner() {
               type='text'
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder='Search FSN / Order ID--'
-              className={`input text-xs pl-8 py-1.5 w-52 ${isDark ? 'bg-[#0f1420] border-[#2a3250] text-white' : ''}`}
+              placeholder='Search FSN / Order ID'
+              className={`input text-xs pl-8 py-1.5 w-52${scanPad()} ${isDark ? 'bg-[#0f1420] border-[#2a3250] text-white' : ''}`}
             />
+            <ScanButton inline size={16} onScan={setSearch} label="Scan order barcode" />
           </div>
           {selected().length > 0 && tab === 'draft' && (
             <>

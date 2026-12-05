@@ -1,4 +1,5 @@
 ﻿import { useState } from 'react';
+import ScanButton, { scanPad } from '../../ui/ScanButton';
 import { useTheme } from '../../../context/ThemeContext';
 import { useAuth } from '../../../context/AuthContext';
 import { useOdooModel } from '../../../hooks/useOdooModel';
@@ -470,6 +471,7 @@ export default function Products() {
                 <div key={idx} className="flex gap-2 items-center">
                   <input value={b.name} onChange={e => setF(p => ({ ...p, barcodes: p.barcodes.map((x, i) => i === idx ? { ...x, name: e.target.value } : x) }))}
                     placeholder="Barcode value" className={fieldInp} />
+                  <ScanButton size={16} onScan={v => setF(p => ({ ...p, barcodes: p.barcodes.map((x, i) => i === idx ? { ...x, name: v } : x) }))} label="Scan barcode" />
                   <button type="button" onClick={() => setF(p => ({ ...p, barcodes: p.barcodes.filter((_, i) => i !== idx) }))} className="text-red-400 hover:text-red-300 flex-shrink-0"><Trash2 size={13} /></button>
                 </div>
               ))}
@@ -571,7 +573,8 @@ export default function Products() {
           <Search size={14} className={`absolute left-3 top-1/2 -translate-y-1/2 ${st}`} />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name or SKU..."
             autoComplete="off" autoCorrect="off" spellCheck="false"
-            className={`input w-full pl-9 text-xs py-2 ${isDark ? 'bg-[#1e2440] border-[#2a3250] text-white' : ''}`} />
+            className={`input w-full pl-9 text-xs py-2${scanPad()} ${isDark ? 'bg-[#1e2440] border-[#2a3250] text-white' : ''}`} />
+          <ScanButton inline size={16} onScan={setSearch} label="Scan product barcode" />
         </div>
         <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)} className={`input w-auto text-xs py-2 ${isDark ? 'bg-[#1e2440] border-[#2a3250] text-white' : ''}`}>
           <option value="all">All Types</option>

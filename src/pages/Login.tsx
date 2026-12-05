@@ -18,6 +18,16 @@ interface FoundWorkspace {
   isQueenTenant?: boolean;
 }
 
+// The heading says what actually happened, not always "Workspace not found".
+function errorTitle(msg: string | null | undefined, fallback: string) {
+  const m = (msg || '').toLowerCase();
+  if (/too many|rate limit|try again (in|later)|429/.test(m)) return 'Too many attempts';
+  if (/network|fetch|timeout|unreachable/.test(m)) return 'Cannot reach the server';
+  if (/password|credential|wrong|invalid login|access denied/.test(m)) return 'Wrong email or password';
+  if (/no workspace|not found|unknown/.test(m)) return 'Workspace not found';
+  return fallback;
+}
+
 export default function Login() {
   const { login, isLoading, error, clearError, setAuthUser, persistCredentials } = useAuth();
   const { isDark, toggleTheme } = useTheme();
@@ -291,7 +301,7 @@ export default function Login() {
                 <div className="mb-5 p-3.5 rounded-xl bg-red-500/10 border border-red-500/25 flex items-start gap-2.5">
                   <AlertCircle size={16} className="text-red-400 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-xs font-semibold text-red-400">Workspace not found</p>
+                    <p className="text-xs font-semibold text-red-400">{errorTitle(lookupError, 'Workspace not found')}</p>
                     <p className="text-xs text-red-400/80 mt-0.5">{lookupError}</p>
                   </div>
                 </div>
@@ -347,7 +357,7 @@ export default function Login() {
                 <div className="mb-5 p-3.5 rounded-xl bg-red-500/10 border border-red-500/25 flex items-start gap-2.5">
                   <AlertCircle size={16} className="text-red-400 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-xs font-semibold text-red-400">Authentication failed</p>
+                    <p className="text-xs font-semibold text-red-400">{errorTitle(error || lookupError, 'Sign-in failed')}</p>
                     <p className="text-xs text-red-400/80 mt-0.5">{error || lookupError}</p>
                   </div>
                 </div>

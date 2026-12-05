@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import ScanButton, { scanPad } from '../../ui/ScanButton';
 import { searchRead, searchCount } from '../../../services/odoo';
 import { useTheme } from '../../../context/ThemeContext';
 import { RefreshCw, Upload, Search, Package, AlertTriangle, TrendingUp, Zap } from 'lucide-react';
@@ -236,7 +237,8 @@ export default function FbfStock() {
             <input value={search} onChange={e => setSearch(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleSearch()}
               placeholder="FSN / SKU / title..."
-              className={`input pl-9 text-xs py-2 w-48 ${isDark ? 'bg-[#1e2440] border-[#2a3250] text-white' : ''}`} />
+              className={`input pl-9 text-xs py-2 w-48${scanPad()} ${isDark ? 'bg-[#1e2440] border-[#2a3250] text-white' : ''}`} />
+            <ScanButton inline size={16} onScan={setSearch} label="Scan product barcode" />
           </div>
 
           {/* Brand text search */}

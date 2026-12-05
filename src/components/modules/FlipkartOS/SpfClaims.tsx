@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import ScanButton from '../../ui/ScanButton';
 import { useTheme } from '../../../context/ThemeContext';
-import { odooCall, searchRead } from '../../../services/odoo';
+import { odooCall, searchRead, searchCount } from '../../../services/odoo';
 import { askAgent } from '../../../services/agent';
 import { useSearchParams } from 'react-router-dom';
 import { Camera, ScanLine, X, Send, Ban, ImagePlus, RefreshCw, SlidersHorizontal, Plus, Trash2, MoreHorizontal } from 'lucide-react';
@@ -68,28 +69,38 @@ export default function SpfClaims() {
   const [find, setFind] = useState('');
   const [aiBusy, setAiBusy] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [shown, setShown] = useState(50);
-  useEffect(() => setShown(50), [tab]);
+  const [moreBusy, setMoreBusy] = useState(false);
   const [capture, setCapture] = useState<{ start: Claim | null } | null>(null);
   const [send, setSend] = useState<SendSettings | null>(null);
   const [editSend, setEditSend] = useState<SendSettings | null>(null);
   const labelInput = useRef<HTMLInputElement>(null);
   const photoInput = useRef<HTMLInputElement>(null);
 
+  // 50 at a time from the server; "Show more" fetches the next page, so every return can be reached.
+  const PAGE = 50;
+  const [total, setTotal] = useState(0);
   const load = useCallback(async () => {
     setLoading(true);
     const states = TABS.find(x => x.key === tab)!.states;
     try {
-      const [r, s] = await Promise.all([
-        searchRead<Row>('flipkart.spf.claim', { domain: [['state', 'in', states]], limit: 300, order: 'deadline asc',
-          fields: ['id', 'order_id', 'sku', 'title', 'total_price', 'product_image', 'return_reason', 'deadline', 'state', 'tracking_id',
-            'claim_status', 'approved_amount', 'account_id', 'expectation'] }),
+      const [r, s, n] = await Promise.all([
+        searchRead<Row>('flipkart.spf.claim', { domain: [['state', 'in', states]], limit: PAGE, offset: 0, order: 'deadline asc, id asc', fields: ['id', 'order_id', 'sku', 'title', 'total_price', 'product_image', 'return_reason', 'deadline', 'state', 'tracking_id', 'claim_status', 'approved_amount', 'account_id', 'expectation'] }),
         odooCall<any>('flipkart.spf.claim', 'summary', [], {}),
+        searchCount('flipkart.spf.claim', [['state', 'in', states]]),
       ]);
-      setRows(Array.isArray(r) ? r : []); setSummary(s);
+      setRows(Array.isArray(r) ? r : []); setSummary(s); setTotal(n || 0);
     } catch (e: any) { setMsg({ ok: false, text: e?.message || 'Could not load claims' }); }
     setLoading(false);
   }, [tab]);
+  const loadMore = async () => {
+    const states = TABS.find(x => x.key === tab)!.states;
+    setMoreBusy(true);
+    try {
+      const r = await searchRead<Row>('flipkart.spf.claim', { domain: [['state', 'in', states]], limit: PAGE, offset: rows.length, order: 'deadline asc, id asc', fields: ['id', 'order_id', 'sku', 'title', 'total_price', 'product_image', 'return_reason', 'deadline', 'state', 'tracking_id', 'claim_status', 'approved_amount', 'account_id', 'expectation'] });
+      setRows(prev => [...prev, ...(r || []).filter(x => !prev.some(p => p.id === x.id))]);
+    } catch (e: any) { setMsg({ ok: false, text: e?.message || 'Could not load more' }); }
+    setMoreBusy(false);
+  };
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
     const again = () => { if (document.visibilityState === 'visible') load(); };
@@ -234,7 +245,8 @@ export default function SpfClaims() {
           </div>
           <form onSubmit={e => { e.preventDefault(); jump(find); }} className="flex items-center gap-2 h-11 px-3 rounded-xl w-full sm:w-auto sm:min-w-[260px]" style={{ background: 'var(--card)', border: '1px solid var(--line)' }}>
             <ScanLine size={16} strokeWidth={1.6} style={{ color: 'var(--ink-3)' }} />
-            <input value={find} onChange={e => setFind(e.target.value)} placeholder="Return AWB, order or SKU" aria-label="Find a return" className="flex-1 bg-transparent outline-none text-sm font-mono" style={{ color: 'var(--ink)' }} />
+            <input value={find} onChange={e => setFind(e.target.value)} placeholder="Return AWB, order or SKU" aria-label="Find a return" className="flex-1 min-w-0 bg-transparent outline-none text-sm font-mono" style={{ color: 'var(--ink)' }} />
+            <ScanButton inline={false} className="!w-9 !h-9 -mr-1.5" size={16} onScan={v => { setFind(v); jump(v); }} label="Scan a return label" />
           </form>
         </div>
 
@@ -243,7 +255,7 @@ export default function SpfClaims() {
         <div className={`rounded-2xl border overflow-hidden ${t.card}`}>
           {loading ? <div className={`p-6 text-sm ${t.ink3}`}>Loading claims</div>
             : rows.length === 0 ? <div className={`p-10 text-center text-sm ${t.ink3}`}>Nothing here. Flipkart Sync adds new claimable returns twice a day.</div>
-            : rows.slice(0, shown).map(r => {
+            : rows.map(r => {
               const left = daysLeft(r.deadline);
               return (
                 <button key={r.id} type="button" onClick={() => openClaim(r.id)}
@@ -264,9 +276,9 @@ export default function SpfClaims() {
                 </button>
               );
             })}
-          {!loading && rows.length > shown && (
-            <button type="button" onClick={() => setShown(n => n + 50)} className="w-full h-12 text-sm font-medium" style={{ borderTop: '1px solid var(--line)', color: 'var(--ink-2)' }}>
-              Show 50 more · {rows.length - shown} left
+          {!loading && rows.length < total && (
+            <button type="button" disabled={moreBusy} onClick={loadMore} className="w-full h-12 text-sm font-medium disabled:opacity-50" style={{ borderTop: '1px solid var(--line)', color: 'var(--ink-2)' }}>
+              {moreBusy ? 'Loading' : `Show ${Math.min(PAGE, total - rows.length)} more · ${rows.length} of ${total}`}
             </button>
           )}
         </div>

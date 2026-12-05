@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import ScanButton from '../ui/ScanButton';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Search, Sun, Moon, LogOut, UserCheck, ChevronDown, X, CornerDownLeft } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -138,6 +139,7 @@ export default function TopBar() {
                   if (e.key === 'Enter' && results[sel]) go(results[sel].path);
                 }}
                 className="flex-1 bg-transparent outline-none text-[15px]" style={{ color: 'var(--ink)' }} />
+              <ScanButton onScan={v => go(`/flipkart/scan?code=${encodeURIComponent(v)}`)} label="Scan an AWB" />
               <button type="button" aria-label="Close search" onClick={() => setSearch(false)} style={{ color: 'var(--ink-3)' }}><X size={18} /></button>
             </div>
             <ul className="max-h-[50vh] overflow-y-auto p-2">

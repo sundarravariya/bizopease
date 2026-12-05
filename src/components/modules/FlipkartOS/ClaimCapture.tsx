@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { X, Video, SkipForward, ChevronLeft, Check, Keyboard, RotateCcw } from 'lucide-react';
+import { X, Video, SkipForward, ChevronLeft, Check, Keyboard, RotateCcw, ScanLine } from 'lucide-react';
+import { isNative, scanBarcode } from '../../../services/native';
 
 // Full-screen claim capture for the phone: scan the return's label -> its order card appears above the shutter ->
 // shoot the shipping label, then product photos, then (optional) an unboxing video, one after another ->
@@ -69,6 +70,9 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
   const [form, setForm] = useState({ product_type: '', issue_type: '', quantity_affected: 1, description: '' });
   const [busy, setBusy] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
+  const native = isNative();                             // Android app: Google's ML Kit scanner instead of the web detector
+  const [camPaused, setCamPaused] = useState(false);
+  const [nativeBusy, setNativeBusy] = useState(false);
 
   const hasLabel = !!(label || claim?.label);
   const photoCount = photos.length + (claim?.photos.length || 0);
@@ -80,8 +84,9 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
   }, []);
   useEffect(() => { if (start) reset(start); }, [start, reset]);
 
-  // Camera: one stream for scanning, photos and video.
+  // Camera: one stream for scanning, photos and video (released while the native scanner is open).
   useEffect(() => {
+    if (camPaused) return;
     let stopped = false;
     (async () => {
       if (!navigator.mediaDevices?.getUserMedia) { setCamError('The camera needs this page on https'); return; }
@@ -93,8 +98,8 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
         if (videoRef.current) { videoRef.current.srcObject = s; await videoRef.current.play().catch(() => {}); }
       } catch { setCamError('Camera permission was refused. Allow the camera for this app and try again'); }
     })();
-    return () => { stopped = true; recRef.current?.state === 'recording' && recRef.current.stop(); streamRef.current?.getTracks().forEach(t => t.stop()); };
-  }, []);
+    return () => { stopped = true; recRef.current?.state === 'recording' && recRef.current.stop(); streamRef.current?.getTracks().forEach(t => t.stop()); streamRef.current = null; };
+  }, [camPaused]);
 
   const open = useCallback(async (raw: string) => {
     const c = raw.trim(); if (!c || busyCode.current === c) return;
@@ -108,9 +113,29 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
     window.setTimeout(() => { busyCode.current = ''; }, 2500);
   }, [resolve, reset]);
 
-  // Auto-scan while in the scan step.
+  // In the app: hand the camera to Google's scanner, then take it back for photos.
+  const nativeScan = useCallback(async () => {
+    if (nativeBusy) return;
+    setNativeBusy(true); setCamPaused(true);
+    streamRef.current?.getTracks().forEach(t => t.stop()); streamRef.current = null;
+    try { const v = await scanBarcode(); await open(v); }
+    catch (e: any) { const m = String(e?.message || e || ''); if (!/cancel/i.test(m)) setNote({ ok: false, text: m || 'Scan failed' }); }
+    setCamPaused(false); setNativeBusy(false);
+  }, [nativeBusy, open]);
+  // Opens by itself once each time the scan step is waiting for a return; Cancel leaves the Scan button.
+  const autoScanned = useRef(false);
   useEffect(() => {
-    if (step !== 'scan' || camError) return;
+    if (!native) return;
+    if (step !== 'scan' || claim || typing) { autoScanned.current = false; return; }
+    if (autoScanned.current) return;
+    autoScanned.current = true;
+    const t = window.setTimeout(() => { nativeScan(); }, 350);
+    return () => window.clearTimeout(t);
+  }, [native, step, claim, typing]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Auto-scan while in the scan step (browser).
+  useEffect(() => {
+    if (native || step !== 'scan' || camError) return;
     let stopped = false, timer: number | undefined;
     (async () => {
       const Detector = (window as any).BarcodeDetector ?? (await import('barcode-detector/ponyfill')).BarcodeDetector;
@@ -126,7 +151,7 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
       tick();
     })();
     return () => { stopped = true; if (timer) window.clearTimeout(timer); };
-  }, [step, camError, open]);
+  }, [native, step, camError, open]);
 
   const shoot = () => {
     const v = videoRef.current; if (!v || !v.videoWidth) return;
@@ -188,7 +213,7 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
   const steps = [['Label'], [`Photos ${Math.min(photoCount, 3)}/3`], ['Video'], ['Issue']].map(([l], i) => ({ l, i, on: i <= at, now: i === at }));
   const title = step === 'scan' ? (claim ? 'Return found' : 'Scan the return label') : step === 'shoot' ? (hasLabel ? 'Product photos' : 'Shipping label')
     : step === 'video' ? 'Unboxing video' : 'What was wrong';
-  const hint = step === 'scan' ? 'Point at the barcode on the return label'
+  const hint = step === 'scan' ? (native ? 'Tap Scan and point at the barcode on the return label' : 'Point at the barcode on the return label')
     : step === 'shoot' ? (hasLabel ? 'Show the damage up close, then the whole product' : 'Fill the frame with the shipping label')
     : step === 'video' ? 'Optional · record opening the parcel, up to 30 s' : '';
   const under = step === 'video' ? (recording ? `Recording ${recording} s of ${MAX_VIDEO_S}` : clip ? `Video ${clip.seconds} s saved · record again or go on` : 'You can skip the video')
@@ -268,6 +293,12 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
                 </div>
               )}
             </div>
+          )}
+
+          {native && step === 'scan' && !claim && (
+            <button type="button" onClick={nativeScan} disabled={nativeBusy} className="no-min w-full flex items-center justify-center gap-2 active:scale-[0.98] transition-transform disabled:opacity-60" style={btn(true)}>
+              <ScanLine size={18} strokeWidth={1.8} /> {nativeBusy ? 'Scanning' : 'Scan return label'}
+            </button>
           )}
 
           {(step === 'shoot' || step === 'video') && (

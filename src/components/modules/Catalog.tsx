@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import ScanButton from '../ui/ScanButton';
 import { odooCall } from '../../services/odoo';
 import { Search, Sparkles, X, Check, ExternalLink, FolderInput } from 'lucide-react';
 
@@ -99,7 +100,8 @@ export default function Catalog() {
         </div>
         {(tab === 'products' || tab === 'review') && (
           <label className="flex items-center gap-2 h-10 px-3 rounded-xl min-w-[260px]" style={box}><Search size={16} strokeWidth={1.6} style={{ color: 'var(--ink-3)' }} />
-            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Name, SKU or FSN" aria-label="Search products" className="flex-1 bg-transparent outline-none text-sm" /></label>
+            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Name, SKU or FSN" aria-label="Search products" className="flex-1 min-w-0 bg-transparent outline-none text-sm" />
+            <ScanButton className="!w-8 !h-8 -mr-1.5" size={16} onScan={setQ} label="Scan product barcode" /></label>
         )}
       </div>
       {msg && !open && <p className="text-sm" style={{ color: msg.ok ? 'var(--good)' : 'var(--bad)' }}>{msg.t}</p>}

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import ScanButton, { scanPad } from '../../ui/ScanButton';
 import { searchRead, searchCount } from '../../../services/odoo';
 import { useTheme } from '../../../context/ThemeContext';
 import { useAuth } from '../../../context/AuthContext';
@@ -106,7 +107,8 @@ export default function Listings() {
           <input value={search} onChange={e => setSearch(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleSearch()}
             placeholder="Search by FSN, SKU, or product name..."
-            className={`input pl-9 text-xs py-2 ${isDark ? 'bg-[#1e2440] border-[#2a3250] text-white' : ''}`} />
+            className={`input pl-9 text-xs py-2${scanPad()} ${isDark ? 'bg-[#1e2440] border-[#2a3250] text-white' : ''}`} />
+          <ScanButton inline size={16} onScan={setSearch} label="Scan product barcode" />
         </div>
         <button onClick={handleSearch} className="btn-primary text-xs px-4 py-2">Search</button>
       </div>

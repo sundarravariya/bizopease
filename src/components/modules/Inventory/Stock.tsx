@@ -1,4 +1,5 @@
 ﻿import React, { useState, useEffect } from 'react';
+import ScanButton, { scanPad } from '../../ui/ScanButton';
 import { useTheme } from '../../../context/ThemeContext';
 import { searchRead } from '../../../services/odoo';
 import { PageHeader } from '../../ui/Page';
@@ -180,8 +181,9 @@ export default function Stock() {
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search product, SKU, location..."
-            className={`input pl-9 text-xs py-2 ${isDark ? 'bg-[#1e2440] border-[#2a3250] text-white' : ''}`}
+            className={`input pl-9 text-xs py-2${scanPad()} ${isDark ? 'bg-[#1e2440] border-[#2a3250] text-white' : ''}`}
           />
+          <ScanButton inline size={16} onScan={setSearch} label="Scan product barcode" />
         </div>
         <select value={locationFilter} onChange={e => setLocationFilter(e.target.value)} className={ic}>
           {LOCATIONS_FILTER.map(l => <option key={l} value={l}>{l}</option>)}

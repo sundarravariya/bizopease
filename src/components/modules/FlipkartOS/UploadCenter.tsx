@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import ScanButton from '../../ui/ScanButton';
 import { searchRead, odooCall, createRecord } from '../../../services/odoo';
 import { useTheme } from '../../../context/ThemeContext';
 import {
@@ -350,9 +351,10 @@ export default function UploadCenter() {
                 onChange={e => { setScanTrackingId(e.target.value); setScanResult(null); }}
                 onKeyDown={e => e.key === 'Enter' && handleScan()}
                 placeholder="Enter or scan Tracking ID…"
-                className={`${inp} flex-1`}
+                className={`${inp} flex-1 min-w-0`}
                 autoFocus
               />
+              <ScanButton onScan={v => { setScanTrackingId(v); setScanResult(null); }} label="Scan tracking ID" />
               <button onClick={handleScan} disabled={scanning || !scanTrackingId.trim()} className="btn-primary px-4 py-2">
                 {scanning ? <RefreshCw size={14} className="animate-spin" /> : 'Scan'}
               </button>
