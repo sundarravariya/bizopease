@@ -209,7 +209,7 @@ export default function Attendance() {
               </div>
             );
           })}
-          {!loading && employees.length === 0 && <p className={`text-center text-sm py-10 ${sub}`}>No employees yet. Create accounts in HR → Employees.</p>}
+          {!loading && employees.length === 0 && <p className={`text-center text-sm py-10 ${sub}`}>No staff to mark. Admin accounts don't take attendance; add staff in Team → Employees.</p>}
         </div>
       )}
 
