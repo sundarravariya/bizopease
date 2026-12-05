@@ -4,6 +4,7 @@ import { odooCall, searchRead } from '../../../services/odoo';
 import { askAgent } from '../../../services/agent';
 import { useSearchParams } from 'react-router-dom';
 import { Camera, ScanLine, X, Send, Ban, ImagePlus, RefreshCw, SlidersHorizontal, Plus, Trash2, MoreHorizontal } from 'lucide-react';
+import { MoreMenu } from '../../ui/Page';
 import ClaimCapture, { fillDraft, type Claim, type Draft, type SavePayload } from './ClaimCapture';
 
 // SPF claims: Flipkart Sync syncs every claimable return into Odoo; staff prepare the claim here
@@ -196,31 +197,13 @@ export default function SpfClaims() {
               style={{ background: 'var(--primary-bg)', color: 'var(--primary-ink)' }}>
               <Camera size={16} strokeWidth={1.6} />Scan returns
             </button>
-            <div className="relative">
-              <button type="button" aria-label="More actions" aria-expanded={menu} onClick={() => setMenu(m => !m)}
-                className="w-11 h-11 rounded-xl grid place-items-center" style={{ background: 'var(--card)', border: '1px solid var(--line)', color: 'var(--ink)' }}>
-                <MoreHorizontal size={18} strokeWidth={1.6} />
-              </button>
-              {menu && (
-                <div role="menu" className="absolute right-0 top-12 z-30 w-72 rounded-2xl p-2 grid gap-0.5" style={{ background: 'var(--card)', border: '1px solid var(--line)', boxShadow: '0 12px 40px rgba(0,0,0,.12)' }}>
-                  <button type="button" role="menuitem" onClick={() => { setMenu(false); if (send) setEditSend({ ...send, times: [...send.times], drafts: send.drafts.map(d => ({ ...d })) }); }}
-                    className="flex items-start gap-3 px-3 py-2.5 rounded-lg text-left hover:bg-[var(--raised)]">
-                    <SlidersHorizontal size={16} strokeWidth={1.6} className="mt-0.5" style={{ color: 'var(--ink-2)' }} />
-                    <span className="grid gap-0.5"><span className="text-sm" style={{ color: 'var(--ink)' }}>Send settings</span>
-                      <span className="text-xs" style={{ color: 'var(--ink-3)' }}>{send ? `${send.per_run} a run, ${send.daily_max} a day, at ${send.times.join(', ')}` : 'Claims per run, gaps, times, drafts'}</span></span>
-                  </button>
-                  <button type="button" role="menuitem" onClick={async () => {
-                      setMenu(false);
-                      try { await askAgent('run', { task: 'spf_claims' }); setMsg({ ok: true, text: 'Flipkart Sync is fetching claimable returns and claim statuses; the list updates in 2 to 3 minutes' }); }
-                      catch (e: any) { setMsg({ ok: false, text: e?.message || 'Could not reach Flipkart Sync' }); }
-                    }} className="flex items-start gap-3 px-3 py-2.5 rounded-lg text-left hover:bg-[var(--raised)]">
-                    <RefreshCw size={16} strokeWidth={1.6} className="mt-0.5" style={{ color: 'var(--ink-2)' }} />
-                    <span className="grid gap-0.5"><span className="text-sm" style={{ color: 'var(--ink)' }}>Sync from Flipkart now</span>
-                      <span className="text-xs" style={{ color: 'var(--ink-3)' }}>Runs by itself at the send times too</span></span>
-                  </button>
-                </div>
-              )}
-            </div>
+            <MoreMenu actions={[
+              { label: 'Send settings', hint: send ? `${send.per_run} a run, ${send.daily_max} a day, at ${send.times.join(', ')}` : 'Claims per run, gaps, times, drafts',
+                icon: SlidersHorizontal, onClick: () => { if (send) setEditSend({ ...send, times: [...send.times], drafts: send.drafts.map(d => ({ ...d })) }); } },
+              { label: 'Sync from Flipkart now', hint: 'Runs by itself at the send times too', icon: RefreshCw, onClick: async () => {
+                  try { await askAgent('run', { task: 'spf_claims' }); setMsg({ ok: true, text: 'Flipkart Sync is fetching claimable returns and claim statuses; the list updates in 2 to 3 minutes' }); }
+                  catch (e: any) { setMsg({ ok: false, text: e?.message || 'Could not reach Flipkart Sync' }); } } },
+            ]} />
           </div>
         </header>
 
@@ -234,7 +217,7 @@ export default function SpfClaims() {
             ].map(([k, v, sub, urgent]) => (
               <div key={String(k)} className="rounded-2xl p-4 grid gap-0.5" style={{ background: 'var(--card)', border: '1px solid var(--line)' }}>
                 <span className="text-xs" style={{ color: 'var(--ink-3)' }}>{k}</span>
-                <span className="text-[24px] font-medium tabular-nums tracking-[-0.01em]" style={{ color: urgent ? 'var(--bad)' : 'var(--ink)' }}>{v}</span>
+                <span className="text-[clamp(18px,5.5vw,24px)] font-medium tabular-nums tracking-[-0.01em] truncate" style={{ color: urgent ? 'var(--bad)' : 'var(--ink)' }}>{v}</span>
                 <span className="text-xs" style={{ color: 'var(--ink-3)' }}>{sub}</span>
               </div>
             ))}
@@ -242,14 +225,14 @@ export default function SpfClaims() {
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div role="tablist" className="flex flex-wrap rounded-[12px] p-[3px] gap-0.5" style={{ background: 'var(--raised)' }}>
+          <div role="tablist" className="flex max-w-full overflow-x-auto no-scrollbar rounded-[12px] p-[3px] gap-0.5" style={{ background: 'var(--raised)' }}>
             {TABS.map(x => (
               <button key={x.key} type="button" role="tab" aria-selected={tab === x.key} onClick={() => setTab(x.key)}
-                className="h-9 px-3.5 rounded-[9px] text-[13px] font-medium transition-colors"
+                className="no-min shrink-0 h-9 px-3.5 rounded-[9px] text-[13px] font-medium whitespace-nowrap transition-colors"
                 style={tab === x.key ? { background: 'var(--card)', color: 'var(--ink)', boxShadow: '0 1px 2px rgba(0,0,0,.08)' } : { color: 'var(--ink-2)' }}>{x.label}</button>
             ))}
           </div>
-          <form onSubmit={e => { e.preventDefault(); jump(find); }} className="flex items-center gap-2 h-11 px-3 rounded-xl min-w-[240px]" style={{ background: 'var(--card)', border: '1px solid var(--line)' }}>
+          <form onSubmit={e => { e.preventDefault(); jump(find); }} className="flex items-center gap-2 h-11 px-3 rounded-xl w-full sm:w-auto sm:min-w-[260px]" style={{ background: 'var(--card)', border: '1px solid var(--line)' }}>
             <ScanLine size={16} strokeWidth={1.6} style={{ color: 'var(--ink-3)' }} />
             <input value={find} onChange={e => setFind(e.target.value)} placeholder="Return AWB, order or SKU" aria-label="Find a return" className="flex-1 bg-transparent outline-none text-sm font-mono" style={{ color: 'var(--ink)' }} />
           </form>

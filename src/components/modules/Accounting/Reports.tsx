@@ -161,7 +161,7 @@ export default function Reports() {
               className="btn-primary text-xs px-4 py-2.5 flex-1 justify-center"
             >
               {generating ? <RefreshCw size={13} className="animate-spin" /> : <Printer size={13} />}
-              Generate & Print PDF Report
+              Print PDF report
             </button>
             <button
               onClick={handlePrintPdf}

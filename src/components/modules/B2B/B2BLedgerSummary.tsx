@@ -81,7 +81,7 @@ export default function B2BLedgerSummary({ onDrillDown }: Props) {
       </div>
 
       <div className={`card p-3 rounded-2xl flex flex-wrap items-center gap-3 ${glassClass}`}>
-        <div className="relative flex-1 min-w-[180px] sm:flex-none">
+        <div className="relative w-full sm:w-auto sm:flex-none">
           <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input type="text" value={search} onChange={e => setSearch(e.target.value)}
             placeholder="Search partner..."

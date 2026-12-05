@@ -131,7 +131,7 @@ export default function ScanAndSee() {
   const soft = (result?.warnings || []).filter(w => !STOP.test(w));
 
   return (
-    <div className={`-m-4 md:-m-6 min-h-[calc(100vh-64px)] ${t.bg} px-4 py-5 md:px-8 md:py-8`}>
+    <div className={`min-h-[calc(100vh-64px)] ${t.bg}`}>
       <div className="mx-auto max-w-5xl grid gap-5">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -154,7 +154,7 @@ export default function ScanAndSee() {
 
         <form onSubmit={e => { e.preventDefault(); lookup(code); }} className="flex gap-2">
           <label htmlFor="scan-code" className="sr-only">Tracking ID, shipment or order ID</label>
-          <div className={`flex-1 flex items-center gap-2 h-12 px-4 rounded-xl border ${t.card}`}>
+          <div className={`flex-1 min-w-0 flex items-center gap-2 h-12 px-4 rounded-xl border ${t.card}`}>
             <ScanLine size={18} strokeWidth={1.5} className={t.ink3} />
             <input id="scan-code" ref={inputRef} value={code} onChange={e => setCode(e.target.value)} autoComplete="off" spellCheck={false}
               placeholder="FMPP4499569887" className={`flex-1 min-w-0 bg-transparent outline-none font-mono text-[15px] ${t.ink} placeholder:opacity-40`} />

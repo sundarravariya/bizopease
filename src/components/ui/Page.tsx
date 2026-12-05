@@ -11,30 +11,40 @@ export interface Action { label: string; hint?: string; icon?: ElementType; onCl
 
 export function MoreMenu({ actions, label = 'More actions' }: { actions: Action[]; label?: string }) {
   const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const place = () => {
+    const r = btn.current?.getBoundingClientRect(); if (!r) return;
+    const width = Math.min(288, window.innerWidth - 24);
+    const left = Math.max(12, Math.min(r.right - width, window.innerWidth - width - 12));
+    setPos({ top: r.bottom + 8, left, width });
+  };
   useEffect(() => {
     if (!open) return;
     const off = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     window.addEventListener('mousedown', off); window.addEventListener('keydown', esc);
-    return () => { window.removeEventListener('mousedown', off); window.removeEventListener('keydown', esc); };
+    window.addEventListener('resize', place); window.addEventListener('scroll', place, true);
+    return () => { window.removeEventListener('mousedown', off); window.removeEventListener('keydown', esc);
+      window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); };
   }, [open]);
   if (!actions.length) return null;
   return (
     <div className="relative shrink-0" ref={ref}>
-      <button type="button" aria-label={label} aria-expanded={open} onClick={() => setOpen(o => !o)}
+      <button ref={btn} type="button" aria-label={label} aria-expanded={open} onClick={() => { place(); setOpen(o => !o); }}
         className="w-11 h-11 rounded-xl grid place-items-center transition-colors hover:bg-[var(--raised)]"
         style={{ background: 'var(--card)', border: '1px solid var(--line)', color: 'var(--ink)' }}>
         <MoreHorizontal size={18} strokeWidth={1.6} />
       </button>
-      {open && (
-        <div role="menu" className="absolute right-0 top-12 z-40 w-72 max-w-[calc(100vw-32px)] rounded-2xl p-2 grid gap-0.5"
-          style={{ background: 'var(--card)', border: '1px solid var(--line)', boxShadow: '0 12px 40px rgba(0,0,0,.14)' }}>
+      {open && pos && (
+        <div role="menu" className="fixed z-[60] rounded-2xl p-2 grid gap-0.5"
+          style={{ top: pos.top, left: pos.left, width: pos.width, background: 'var(--card)', border: '1px solid var(--line)', boxShadow: '0 12px 40px rgba(0,0,0,.18)' }}>
           {actions.map(a => (
             <button key={a.label} type="button" role="menuitem" disabled={a.disabled} onClick={() => { setOpen(false); a.onClick(); }}
               className="flex items-start gap-3 px-3 py-2.5 rounded-lg text-left hover:bg-[var(--raised)] disabled:opacity-40">
               {a.icon && <a.icon size={16} strokeWidth={1.6} className="mt-0.5 shrink-0" style={{ color: a.danger ? 'var(--bad)' : 'var(--ink-2)' }} />}
-              <span className="grid gap-0.5 min-w-0">
+              <span className="grid gap-0.5 min-w-0 whitespace-normal">
                 <span className="text-sm" style={{ color: a.danger ? 'var(--bad)' : 'var(--ink)' }}>{a.label}</span>
                 {a.hint && <span className="text-xs" style={{ color: 'var(--ink-3)' }}>{a.hint}</span>}
               </span>

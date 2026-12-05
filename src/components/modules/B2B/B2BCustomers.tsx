@@ -194,7 +194,7 @@ export default function B2BCustomers() {
       )}
 
       <div className={`card p-3 rounded-2xl flex flex-col sm:flex-row items-center gap-3 ${glassClass}`}>
-        <div className="flex gap-1">{tabBtn('pending', 'Pending Approvals')}{tabBtn('approved', 'Approved Customers')}</div>
+        <div className="flex gap-1 max-w-full overflow-x-auto no-scrollbar">{tabBtn('pending', 'Pending Approvals')}{tabBtn('approved', 'Approved Customers')}</div>
         <div className="relative sm:ml-4">
           <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input

@@ -63,10 +63,10 @@ export default function Overview() {
           <h1 className="text-[34px] md:text-[44px] leading-[1.05] font-medium tracking-[-0.02em]" style={{ color: 'var(--ink)' }}>Overview</h1>
           <p className="text-sm" style={{ color: 'var(--ink-2)' }}>{today}{d ? ` · ${d.accounts.length} Flipkart account${d.accounts.length === 1 ? '' : 's'}` : ''}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <div role="group" aria-label="Account" className="flex rounded-[10px] p-[3px]" style={{ background: 'var(--raised)' }}>
+        <div className="flex flex-wrap gap-2 max-w-full">
+          <div role="group" aria-label="Account" className="flex max-w-full overflow-x-auto no-scrollbar rounded-[10px] p-[3px]" style={{ background: 'var(--raised)' }}>
             {[{ id: false as number | false, name: 'All' }, ...(d?.accounts || [])].map(a => (
-              <button key={String(a.id)} type="button" onClick={() => setAcc(a.id)} className="h-8 px-3 rounded-lg text-xs font-medium transition-colors"
+              <button key={String(a.id)} type="button" onClick={() => setAcc(a.id)} className="no-min shrink-0 whitespace-nowrap h-8 px-3 rounded-lg text-xs font-medium transition-colors"
                 style={acc === a.id ? { background: 'var(--card)', color: 'var(--ink)', boxShadow: '0 1px 2px rgba(0,0,0,.08)' } : { color: 'var(--ink-2)' }}>{a.name}</button>
             ))}
           </div>
@@ -83,15 +83,15 @@ export default function Overview() {
 
       <div className="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
         <section className={`${card} md:col-span-2`} style={cardStyle}>
-          <div className="flex items-center justify-between"><h2 className="text-[17px] font-medium">Orders and sales</h2>
-            <span className="text-xs" style={{ color: 'var(--ink-3)' }}>{d ? `${fmtDay(d.from)} – ${fmtDay(d.to)}` : ''}</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><h2 className="text-[17px] font-medium">Orders and sales</h2>
+            <span className="text-xs whitespace-nowrap" style={{ color: 'var(--ink-3)' }}>{d ? `${fmtDay(d.from)} – ${fmtDay(d.to)}` : ''}</span></div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[['Orders', num(d?.orders || 0), <Change key="o" a={d?.orders || 0} b={d?.orders_prev || 0} label="vs before" />],
               ['Units sold', num(d?.units || 0), <Change key="u" a={d?.units || 0} b={d?.units_prev || 0} label="vs before" />],
               ['Gross sales', inr(d?.gmv || 0), <Change key="g" a={d?.gmv || 0} b={d?.gmv_prev || 0} label="vs before" />],
               ['Return rate', `${d?.return_rate ?? 0}%`, <Change key="r" a={d?.return_rate || 0} b={d?.return_rate_prev || 0} unit="pts" invert label="vs before" />]].map(([k, v, c]) => (
               <div key={String(k)} className="grid gap-0.5"><span className="text-xs" style={{ color: 'var(--ink-3)' }}>{k}</span>
-                <span className="text-[24px] font-medium tracking-[-0.01em] tabular-nums">{v}</span>{c}</div>
+                <span className="text-[clamp(17px,5.2vw,24px)] font-medium tracking-[-0.01em] tabular-nums truncate">{v}</span>{c}</div>
             ))}
           </div>
           <div className="relative">
@@ -104,7 +104,7 @@ export default function Overview() {
               })}
             </svg>
             {d && d.series[shown] && (
-              <span className="absolute top-0 text-xs px-2.5 py-1 rounded-full pointer-events-none whitespace-nowrap" style={{ left: `${Math.min(55, (shown / d.series.length) * 100)}%`, background: 'var(--ink)', color: 'var(--page)' }}>
+              <span className="absolute top-0 text-xs px-2.5 py-1 rounded-full pointer-events-none whitespace-nowrap" style={{ left: `min(${Math.round((shown / d.series.length) * 100)}%, calc(100% - 190px))`, background: 'var(--ink)', color: 'var(--page)' }}>
                 {fmtDay(d.series[shown].date)} · {d.series[shown].orders} units sold</span>
             )}
           </div>
@@ -140,9 +140,9 @@ export default function Overview() {
 
         <section className={card} style={cardStyle}>
           <div className="flex items-center justify-between"><h2 className="text-[17px] font-medium">Dispatch, last 3 days</h2></div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2">
             {[['To pack', toPack, 'var(--raised)'], ['Labels printed', printed, 'var(--mint)'], ['Ready to dispatch', ready, 'var(--raised)']].map(([k, v, bg]) => (
-              <div key={String(k)} className="rounded-xl p-3 grid gap-0.5" style={{ background: bg as string }}><span className="font-mono text-[26px] font-medium">{num(v as number)}</span><span className="text-xs" style={{ color: 'var(--ink-2)' }}>{k}</span></div>
+              <div key={String(k)} className="rounded-xl p-3 flex items-baseline gap-2 min-[360px]:grid min-[360px]:gap-0.5" style={{ background: bg as string }}><span className="font-mono text-[24px] font-medium">{num(v as number)}</span><span className="text-xs" style={{ color: 'var(--ink-2)' }}>{k}</span></div>
             ))}
           </div>
           <Link to={p('/flipkart/labels')} className="mt-auto self-start h-9 px-3.5 rounded-[10px] grid place-items-center text-[13px] font-medium" style={{ background: 'var(--primary-bg)', color: 'var(--primary-ink)' }}>Shipping labels</Link>

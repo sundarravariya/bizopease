@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { X, Video, SkipForward, ChevronLeft, Check, Keyboard, RotateCcw, Square } from 'lucide-react';
+import { X, Video, SkipForward, ChevronLeft, Check, Keyboard, RotateCcw } from 'lucide-react';
 
 // Full-screen claim capture for the phone: scan the return's label -> its order card appears above the shutter ->
 // shoot the shipping label, then product photos, then (optional) an unboxing video, one after another ->
@@ -19,7 +19,6 @@ export interface SavePayload { form: { product_type: string; issue_type: string;
 
 type Step = 'scan' | 'shoot' | 'video' | 'details';
 const MAX_VIDEO_S = 30;
-const rupees = (n: number) => '₹' + Math.round(n || 0).toLocaleString('en-IN');
 
 export function fillDraft(text: string, c: Claim, area: string, issue: string, qty: number) {
   const vals: Record<string, string> = {
@@ -165,190 +164,229 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
     setBusy(true);
     try {
       await onSave(claim, { form, label, photos, video: clip }, queue);
-      setNote({ ok: true, text: queue ? `${claim.sku || claim.order_id} queued. Scan the next return` : 'Saved' });
       if (clip) URL.revokeObjectURL(clip.url);
       reset(null); setStep('scan');
+      setNote({ ok: true, text: queue ? `${claim.sku || claim.order_id} queued. Scan the next return` : 'Saved. Scan the next return' });
     } catch (e: any) { setNote({ ok: false, text: e?.message || 'Could not save' }); }
     setBusy(false);
   };
   const skip = async () => {
     if (!claim) return;
     setBusy(true);
-    try { await onSkip(claim); setNote({ ok: true, text: 'Marked no claim. Scan the next return' }); reset(null); setStep('scan'); }
+    try { await onSkip(claim); reset(null); setStep('scan'); setNote({ ok: true, text: 'Marked no claim. Scan the next return' }); }
     catch (e: any) { setNote({ ok: false, text: e?.message || 'Could not update' }); }
     setBusy(false);
   };
 
   const ready = claim?.expectation === 'dont_expect'
     || (form.product_type && form.issue_type && hasLabel && photoCount >= 3 && form.description.trim());
-  const glass = 'bg-black/45 backdrop-blur-xl border border-white/15 text-white';
-  const stepName = step === 'scan' ? 'Scan the return label' : step === 'shoot' ? (!hasLabel ? 'Shipping label' : (photoCount < 3 ? `Product photos · ${photoCount} taken, 3 needed` : `Product photos · ${photoCount} taken, add more if useful`))
-    : step === 'video' ? 'Unboxing video · optional' : 'Issue and description';
+
+  // Always-dark camera surface: colours are set here, not from the app theme, so text stays readable in both themes.
+  const C = { ink: '#f4f1e8', dim: '#b9b4a8', faint: 'rgba(244,241,232,.55)', line: 'rgba(244,241,232,.16)', glass: 'rgba(24,23,21,.72)', butter: '#e8d47a', dark: '#0e0e0d', bad: '#f0a08f', good: '#9be3bd' };
+  const glassBox = { background: C.glass, border: `1px solid ${C.line}`, color: C.ink, WebkitBackdropFilter: 'blur(18px)', backdropFilter: 'blur(18px)' } as const;
+  const at = step === 'shoot' ? (hasLabel ? 1 : 0) : step === 'video' ? 2 : step === 'details' ? 3 : -1;
+  const steps = [['Label'], [`Photos ${Math.min(photoCount, 3)}/3`], ['Video'], ['Issue']].map(([l], i) => ({ l, i, on: i <= at, now: i === at }));
+  const title = step === 'scan' ? (claim ? 'Return found' : 'Scan the return label') : step === 'shoot' ? (hasLabel ? 'Product photos' : 'Shipping label')
+    : step === 'video' ? 'Unboxing video' : 'What was wrong';
+  const hint = step === 'scan' ? 'Point at the barcode on the return label'
+    : step === 'shoot' ? (hasLabel ? 'Show the damage up close, then the whole product' : 'Fill the frame with the shipping label')
+    : step === 'video' ? 'Optional · record opening the parcel, up to 30 s' : '';
+  const under = step === 'video' ? (recording ? `Recording ${recording} s of ${MAX_VIDEO_S}` : clip ? `Video ${clip.seconds} s saved · record again or go on` : 'You can skip the video')
+    : !hasLabel ? 'The first photo is the shipping label'
+    : photoCount < 3 ? `${3 - photoCount} more photo${3 - photoCount === 1 ? '' : 's'} needed` : `${photoCount} photos · add more if useful`;
+  const btn = (primary: boolean) => ({ height: 48, borderRadius: 16, fontSize: 15, fontWeight: 500,
+    ...(primary ? { background: C.butter, color: C.dark, border: 0 } : { background: 'transparent', color: C.ink, border: `1px solid ${C.line}` }) });
+  const chip = (on: boolean) => ({ minHeight: 40, padding: '8px 14px', borderRadius: 20, fontSize: 13, textAlign: 'left' as const, whiteSpace: 'normal' as const,
+    ...(on ? { background: C.ink, color: C.dark, border: `1px solid ${C.ink}` } : { background: 'transparent', color: C.ink, border: `1px solid ${C.line}` }) });
 
   return (
-    <div className="fixed inset-0 z-[70] bg-black text-white select-none">
+    <div className="fixed inset-0 z-[70] select-none" style={{ background: C.dark, color: C.ink }}>
       <video ref={videoRef} playsInline muted className="absolute inset-0 w-full h-full object-cover" />
-      <div className={`absolute inset-0 bg-white pointer-events-none transition-opacity duration-150 ${flash ? 'opacity-40' : 'opacity-0'}`} />
+      <div className="absolute inset-0 pointer-events-none transition-opacity duration-150" style={{ background: '#fff', opacity: flash ? 0.4 : 0 }} />
 
-      {/* Top bar */}
-      <div className="absolute top-0 inset-x-0 z-10 flex items-center gap-2 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3 bg-gradient-to-b from-black/60 to-transparent">
-        <button type="button" aria-label="Close" onClick={onClose} className={`w-10 h-10 grid place-items-center rounded-full ${glass}`}><X size={18} strokeWidth={1.5} /></button>
-        <div className="flex-1 text-center text-sm font-medium">{stepName}</div>
-        {step === 'scan'
-          ? <button type="button" aria-label="Type a code" onClick={() => setTyping(v => !v)} className={`w-10 h-10 grid place-items-center rounded-full ${glass}`}><Keyboard size={18} strokeWidth={1.5} /></button>
-          : <button type="button" aria-label="Back" onClick={() => setStep(step === 'details' ? 'video' : step === 'video' ? 'shoot' : 'scan')} className={`w-10 h-10 grid place-items-center rounded-full ${glass}`}><ChevronLeft size={18} strokeWidth={1.5} /></button>}
+      {/* Top: close, title, queued count; then the 4-step progress */}
+      <div className="absolute top-0 inset-x-0 z-10 px-4 pb-6 grid gap-3" style={{ paddingTop: 'max(12px, env(safe-area-inset-top))', background: 'linear-gradient(to bottom, rgba(14,14,13,.78), rgba(14,14,13,0))' }}>
+        <div className="grid grid-cols-[44px_1fr_auto] items-center gap-2">
+          <button type="button" aria-label="Close" onClick={onClose} className="no-min w-11 h-11 rounded-full grid place-items-center" style={glassBox}><X size={18} strokeWidth={1.6} /></button>
+          <div className="text-center text-[15px] font-medium truncate" style={{ color: C.ink }}>{title}</div>
+          {step === 'scan'
+            ? <button type="button" aria-label="Type the code" onClick={() => setTyping(v => !v)} className="no-min w-11 h-11 rounded-full grid place-items-center" style={glassBox}><Keyboard size={18} strokeWidth={1.6} /></button>
+            : <button type="button" aria-label="Back" onClick={() => setStep(step === 'details' ? (claim?.expectation === 'dont_expect' ? 'scan' : 'video') : step === 'video' ? 'shoot' : 'scan')} className="no-min w-11 h-11 rounded-full grid place-items-center" style={glassBox}><ChevronLeft size={18} strokeWidth={1.6} /></button>}
+        </div>
+        {at >= 0 && claim?.expectation !== 'dont_expect' && (
+          <div className="grid grid-cols-4 gap-1.5" aria-label="Progress">
+            {steps.map(s => (
+              <div key={s.i} className="grid gap-1.5">
+                <span className="h-1 rounded-full" style={{ background: s.now ? C.ink : s.on ? C.butter : 'rgba(244,241,232,.22)' }} />
+                <span className="text-[11px]" style={{ color: s.on ? C.ink : C.faint }}>{s.l}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {typing && step === 'scan' && (
+          <form onSubmit={e => { e.preventDefault(); open(code); setCode(''); setTyping(false); }} className="flex gap-2 p-2 rounded-2xl" style={glassBox}>
+            <input autoFocus value={code} onChange={e => setCode(e.target.value)} placeholder="Return AWB or order ID" aria-label="Return AWB or order ID"
+              className="flex-1 min-w-0 bg-transparent px-2 text-sm font-mono outline-none" style={{ color: C.ink }} />
+            <button type="submit" className="no-min h-10 px-4 rounded-xl text-sm font-medium" style={{ background: C.butter, color: C.dark }}>Open</button>
+          </form>
+        )}
       </div>
 
-      {step === 'scan' && (
-        <div className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[78vw] max-w-[360px] h-[150px] rounded-2xl border-2 border-white/80 pointer-events-none" />
+      {/* Viewfinder with butter corners while scanning or shooting the label */}
+      {((step === 'scan' && !claim) || (step === 'shoot' && !hasLabel)) && (
+        <>
+          <div aria-hidden="true" className="absolute left-1/2 -translate-x-1/2 rounded-[20px] pointer-events-none"
+            style={{ top: '30%', width: 'min(78vw, 360px)', height: 'min(56vw, 240px)', boxShadow: '0 0 0 100vmax rgba(14,14,13,.38)' }}>
+            {[['left', 'top'], ['right', 'top'], ['left', 'bottom'], ['right', 'bottom']].map(([x, y]) => (
+              <span key={x + y} className="absolute w-9 h-9" style={{ [x]: -2, [y]: -2, borderColor: C.butter, borderStyle: 'solid', borderWidth: 0,
+                [`border${x === 'left' ? 'Left' : 'Right'}Width`]: 3, [`border${y === 'top' ? 'Top' : 'Bottom'}Width`]: 3,
+                [`border${y === 'top' ? 'Top' : 'Bottom'}${x === 'left' ? 'Left' : 'Right'}Radius`]: 20 } as any} />
+            ))}
+          </div>
+          <p className="absolute inset-x-0 text-center text-[13px] px-6" style={{ top: 'calc(30% + min(56vw, 240px) + 16px)', color: C.ink }}>{hint}</p>
+        </>
       )}
-      {typing && step === 'scan' && (
-        <form onSubmit={e => { e.preventDefault(); open(code); setCode(''); setTyping(false); }} className={`absolute top-20 inset-x-4 flex gap-2 p-2 rounded-2xl ${glass}`}>
-          <input autoFocus value={code} onChange={e => setCode(e.target.value)} placeholder="Return tracking ID or order" className="flex-1 bg-transparent px-2 text-sm font-mono outline-none placeholder:text-white/50" />
-          <button type="submit" className="h-9 px-3 rounded-xl bg-[#fafafa] text-[#111] text-sm font-medium">Open</button>
-        </form>
-      )}
-      {camError && <div className={`absolute top-24 inset-x-4 p-4 rounded-2xl text-sm ${glass}`}>{camError}</div>}
+      {camError && <div className="absolute inset-x-4 p-4 rounded-2xl text-sm" style={{ ...glassBox, top: 140 }}>{camError}</div>}
 
       {/* Bottom: order card above the shutter */}
       {step !== 'details' && (
-        <div className="absolute bottom-0 inset-x-0 px-4 pb-[max(20px,env(safe-area-inset-bottom))] grid gap-3 bg-gradient-to-t from-black/70 via-black/30 to-transparent pt-10">
-          {note && !claim && <div className={`justify-self-center px-3 py-2 rounded-xl text-[13px] ${glass} ${note.ok ? '' : 'text-[#ffb4a8]'}`}>{note.text}</div>}
+        <div className="absolute bottom-0 inset-x-0 px-4 grid gap-3 pt-12" style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))', background: 'linear-gradient(to top, rgba(14,14,13,.92) 55%, rgba(14,14,13,0))' }}>
+          {note && !claim && !(note.ok && /queued|no claim|saved/i.test(note.text)) && <div className="justify-self-center px-3 py-2 rounded-xl text-[13px]" style={{ ...glassBox, color: note.ok ? C.ink : C.bad }}>{note.text}</div>}
           {claim && (
-            <div className={`grid grid-cols-[64px_1fr] gap-3 p-3 rounded-2xl ${glass}`}>
-              <div className="w-16 h-16 rounded-xl bg-[#fafafa] overflow-hidden">{claim.image && <img src={claim.image} alt="" className="w-full h-full object-contain" referrerPolicy="no-referrer" />}</div>
+            <div className="grid grid-cols-[56px_1fr] gap-3 p-3 rounded-[22px]" style={glassBox}>
+              <div className="w-14 h-14 rounded-xl overflow-hidden" style={{ background: '#fafafa' }}>{claim.image && <img src={claim.image} alt="" className="w-full h-full object-contain" referrerPolicy="no-referrer" />}</div>
               <div className="min-w-0 grid content-center gap-0.5">
-                <div className="font-mono text-[15px] font-semibold truncate">{claim.sku || claim.title}</div>
-                <div className="text-xs text-white/75 truncate"><span className="font-mono">{claim.order_id}</span> · {claim.return_reason || claim.return_type || 'Return'}</div>
-                <div className="text-xs text-white/75">{rupees(claim.total_price)} · {claim.quantity} unit{claim.quantity === 1 ? '' : 's'} · <span className={claim.days_left <= 15 ? 'text-[#ffb4a8]' : ''}>{claim.days_left} days left</span></div>
+                <div className="font-mono text-[15px] font-medium truncate" style={{ color: C.ink }}>{claim.sku || claim.title}</div>
+                <div className="text-xs truncate" style={{ color: C.dim }}><span className="font-mono">{claim.order_id}</span> · {claim.return_reason || claim.return_type || 'Return'}</div>
+                <div className="text-xs" style={{ color: C.dim }}>₹{Math.round(claim.total_price || 0).toLocaleString('en-IN')} · {claim.quantity} unit{claim.quantity === 1 ? '' : 's'} · <span style={{ color: claim.days_left <= 15 ? C.bad : C.dim }}>{claim.days_left} days left</span></div>
               </div>
               {step === 'scan' && (
-                <div className="col-span-2 flex gap-2">
-                  <button type="button" onClick={() => setStep(claim.expectation === 'dont_expect' ? 'details' : 'shoot')} className="flex-1 h-11 rounded-xl bg-[#fafafa] text-[#111] text-sm font-medium active:scale-[0.98] transition-transform">
+                <div className="col-span-2 grid grid-cols-[1fr_auto] gap-2">
+                  <button type="button" onClick={() => setStep(claim.expectation === 'dont_expect' ? 'details' : 'shoot')} className="no-min active:scale-[0.98] transition-transform" style={btn(true)}>
                     {claim.expectation === 'dont_expect' ? 'File without photos' : 'Start photos'}</button>
-                  <button type="button" onClick={() => reset(null)} className="h-11 px-4 rounded-xl border border-white/25 text-sm">Not this one</button>
+                  <button type="button" onClick={() => reset(null)} className="no-min px-4" style={btn(false)}>Not this one</button>
                 </div>
               )}
             </div>
           )}
 
           {(step === 'shoot' || step === 'video') && (
-            <div className="flex gap-2 overflow-x-auto min-h-[56px] items-center">
+            <div className="flex gap-2 overflow-x-auto no-scrollbar min-h-[60px] items-center">
               {(label || claim?.label) && (
                 <div className="relative shrink-0">
-                  <img src={label ? label.preview : `/web/image/${claim!.label!.id}`} alt="Shipping label" className="w-14 h-14 rounded-lg object-cover border-2 border-white" />
-                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 text-[10px] px-1 rounded bg-[#fafafa] text-[#111]">Label</span>
-                  {label && <button type="button" aria-label="Retake label" onClick={() => setLabel(null)} className="absolute -top-1.5 -right-1.5 w-5 h-5 grid place-items-center rounded-full bg-black/80"><RotateCcw size={11} /></button>}
+                  <img src={label ? label.preview : `/web/image/${claim!.label!.id}`} alt="Shipping label" className="w-14 h-14 rounded-xl object-cover" style={{ border: `2px solid ${C.butter}` }} />
+                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 text-[10px] px-1.5 rounded" style={{ background: C.butter, color: C.dark }}>Label</span>
+                  {label && <button type="button" aria-label="Retake label" onClick={() => setLabel(null)} className="no-min absolute -top-1.5 -right-1.5 w-6 h-6 grid place-items-center rounded-full" style={{ background: C.dark, color: C.ink }}><RotateCcw size={12} /></button>}
                 </div>
               )}
-              {claim?.photos.map(p => <img key={p.id} src={`/web/image/${p.id}`} alt="" className="shrink-0 w-14 h-14 rounded-lg object-cover border border-white/40" />)}
+              {claim?.photos.map(p => <img key={p.id} src={`/web/image/${p.id}`} alt="" className="shrink-0 w-14 h-14 rounded-xl object-cover" style={{ border: `1px solid ${C.line}` }} />)}
               {photos.map((p, i) => (
                 <div key={i} className="relative shrink-0">
-                  <img src={p.preview} alt="" className="w-14 h-14 rounded-lg object-cover border border-white/40" />
-                  <button type="button" aria-label="Remove photo" onClick={() => setPhotos(ps => ps.filter((_, j) => j !== i))} className="absolute -top-1.5 -right-1.5 w-5 h-5 grid place-items-center rounded-full bg-black/80"><X size={11} /></button>
+                  <img src={p.preview} alt="" className="w-14 h-14 rounded-xl object-cover" style={{ border: `1px solid ${C.line}` }} />
+                  <button type="button" aria-label="Remove photo" onClick={() => setPhotos(ps => ps.filter((_, j) => j !== i))} className="no-min absolute -top-1.5 -right-1.5 w-6 h-6 grid place-items-center rounded-full" style={{ background: C.dark, color: C.ink }}><X size={12} /></button>
                 </div>
               ))}
             </div>
           )}
 
-          {/* Controls row */}
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center h-20">
-            <div />
-            {step === 'shoot' && (
-              <button type="button" aria-label={hasLabel ? 'Take product photo' : 'Take label photo'} onClick={shoot}
-                className="w-[76px] h-[76px] rounded-full border-4 border-white grid place-items-center active:scale-95 transition-transform">
-                <span className="w-[60px] h-[60px] rounded-full bg-[#fafafa]" /></button>
-            )}
-            {step === 'video' && (
-              <button type="button" aria-label={recording ? 'Stop recording' : 'Record video'} onClick={record}
-                className="w-[76px] h-[76px] rounded-full border-4 border-white grid place-items-center active:scale-95 transition-transform">
-                {recording ? <Square size={26} fill="#e5484d" stroke="none" /> : <span className="w-[58px] h-[58px] rounded-full bg-[#e5484d]" />}</button>
-            )}
-            {step === 'scan' && <div />}
-            <div className="justify-self-end">
-              {step === 'shoot' && hasLabel && photoCount >= 3 && (
-                <button type="button" onClick={() => setStep('video')} className={`h-11 px-4 rounded-xl text-sm font-medium inline-flex items-center gap-1.5 ${glass}`}><Video size={16} strokeWidth={1.5} />Video</button>
-              )}
-              {step === 'video' && !recording && (
-                <button type="button" onClick={() => setStep('details')} className={`h-11 px-4 rounded-xl text-sm font-medium inline-flex items-center gap-1.5 ${glass}`}><SkipForward size={16} strokeWidth={1.5} />{clip ? 'Next' : 'Skip'}</button>
-              )}
-            </div>
-          </div>
-          {step === 'video' && <div className="text-center text-xs text-white/75 -mt-2">{recording ? `Recording ${recording} s of ${MAX_VIDEO_S}` : clip ? `Video ${clip.seconds} s recorded · record again or go next` : 'Record opening the package, up to 30 s. You can skip it'}</div>}
+          {(step === 'shoot' || step === 'video') && (
+            <>
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center h-[88px]">
+                <span />
+                {step === 'shoot'
+                  ? <button type="button" aria-label={hasLabel ? 'Take product photo' : 'Take label photo'} onClick={shoot} className="no-min w-20 h-20 rounded-full grid place-items-center active:scale-95 transition-transform" style={{ border: `4px solid ${C.ink}` }}>
+                      <span className="w-[62px] h-[62px] rounded-full" style={{ background: C.ink }} /></button>
+                  : <button type="button" aria-label={recording ? 'Stop recording' : 'Record video'} onClick={record} className="no-min w-20 h-20 rounded-full grid place-items-center active:scale-95 transition-transform" style={{ border: `4px solid ${C.ink}` }}>
+                      {recording ? <span className="w-7 h-7 rounded-md" style={{ background: '#e5745f' }} /> : <span className="w-[62px] h-[62px] rounded-full" style={{ background: '#e5745f' }} />}</button>}
+                <span className="justify-self-end">
+                  {step === 'shoot' && hasLabel && photoCount >= 3 && (
+                    <button type="button" onClick={() => setStep('video')} className="no-min h-11 px-4 rounded-full text-sm font-medium inline-flex items-center gap-1.5" style={glassBox}><Video size={16} strokeWidth={1.6} />Video</button>)}
+                  {step === 'video' && !recording && (
+                    <button type="button" onClick={() => setStep('details')} className="no-min h-11 px-4 rounded-full text-sm font-medium inline-flex items-center gap-1.5" style={glassBox}><SkipForward size={16} strokeWidth={1.6} />{clip ? 'Next' : 'Skip'}</button>)}
+                </span>
+              </div>
+              <p className="-mt-2 text-center text-xs" style={{ color: C.dim }}>{under}</p>
+            </>
+          )}
         </div>
       )}
 
-      {/* Details sheet over the blurred camera */}
+      {/* Details over the blurred camera */}
       {step === 'details' && claim && (
-        <div className="absolute inset-0 bg-black/40 backdrop-blur-2xl overflow-y-auto pt-[max(72px,calc(env(safe-area-inset-top)+64px))] pb-[max(24px,env(safe-area-inset-bottom))] px-4">
+        <div className="absolute inset-0 overflow-y-auto px-4" style={{ background: 'rgba(14,14,13,.72)', WebkitBackdropFilter: 'blur(24px)', backdropFilter: 'blur(24px)', paddingTop: claim.expectation === 'dont_expect' ? 'max(76px, calc(env(safe-area-inset-top) + 68px))' : 'max(124px, calc(env(safe-area-inset-top) + 116px))', paddingBottom: 'max(24px, env(safe-area-inset-bottom))' }}>
           <div className="max-w-[560px] mx-auto grid gap-4">
-            <div className={`grid grid-cols-[56px_1fr] gap-3 p-3 rounded-2xl ${glass}`}>
-              <div className="w-14 h-14 rounded-xl bg-[#fafafa] overflow-hidden">{claim.image && <img src={claim.image} alt="" className="w-full h-full object-contain" referrerPolicy="no-referrer" />}</div>
-              <div className="min-w-0 grid content-center"><div className="font-mono text-sm font-semibold truncate">{claim.sku || claim.title}</div>
-                <div className="text-xs text-white/75"><span className="font-mono">{claim.order_id}</span> · {hasLabel ? 'label' : 'no label'} · {photoCount} photo{photoCount === 1 ? '' : 's'}{clip ? ` · video ${clip.seconds} s` : ''}</div></div>
+            <div className="grid grid-cols-5 gap-1.5">
+              {(label || claim.label) && <span className="aspect-square rounded-xl overflow-hidden grid place-items-center text-[10px] font-mono" style={{ background: '#fafafa', color: '#141414' }}>
+                {label ? <img src={label.preview} alt="Label" className="w-full h-full object-cover" /> : 'Label'}</span>}
+              {photos.slice(0, clip ? 3 : 4).map((p, i) => <img key={i} src={p.preview} alt="" className="aspect-square w-full rounded-xl object-cover" />)}
+              {clip && <span className="aspect-square rounded-xl grid place-items-center text-[11px] font-mono" style={{ background: 'rgba(244,241,232,.1)', color: C.ink }}>0:{String(clip.seconds).padStart(2, '0')}</span>}
             </div>
+            <div className="text-xs" style={{ color: C.dim }}><span className="font-mono" style={{ color: C.ink }}>{claim.sku || claim.order_id}</span> · {hasLabel ? 'label' : 'no label'} · {photoCount} photo{photoCount === 1 ? '' : 's'}{clip ? ` · video ${clip.seconds} s` : ''}</div>
 
             {claim.expectation === 'dont_expect' ? (
-              <p className="text-sm text-white/80">Flipkart marked this return as not coming back, so no photos are needed. Queue it and Flipkart Sync files it as is.</p>
+              <p className="text-sm" style={{ color: C.dim }}>Flipkart marked this return as not coming back, so no photos are needed. Queue it and Flipkart Sync files it as is.</p>
             ) : (
               <>
-                <div className="grid gap-2">
-                  <span className="text-xs text-white/70">Issue area</span>
+                <div className="grid gap-2"><span className="text-xs" style={{ color: C.dim }}>Where is the problem</span>
                   <div className="flex flex-wrap gap-2">{Object.keys(issues).map(a => (
-                    <button key={a} type="button" onClick={() => setForm(f => ({ ...f, product_type: a, issue_type: '' }))}
-                      className={`h-9 px-3 rounded-xl text-[13px] border transition-colors ${form.product_type === a ? 'bg-[#fafafa] text-[#111] border-white' : 'border-white/25 text-white'}`}>{a}</button>))}
-                  </div>
+                    <button key={a} type="button" onClick={() => setForm(f => ({ ...f, product_type: a, issue_type: '' }))} className="no-min" style={chip(form.product_type === a)}>{a}</button>))}</div>
                 </div>
                 {form.product_type && (
-                  <div className="grid gap-2">
-                    <span className="text-xs text-white/70">Issue</span>
+                  <div className="grid gap-2"><span className="text-xs" style={{ color: C.dim }}>What was wrong</span>
                     <div className="flex flex-wrap gap-2">{(issues[form.product_type] || []).map(i => (
-                      <button key={i} type="button" onClick={() => setForm(f => ({ ...f, issue_type: i }))}
-                        className={`min-h-9 px-3 py-1.5 rounded-xl text-[13px] text-left border transition-colors ${form.issue_type === i ? 'bg-[#fafafa] text-[#111] border-white' : 'border-white/25 text-white'}`}>{i}</button>))}
-                    </div>
+                      <button key={i} type="button" onClick={() => setForm(f => ({ ...f, issue_type: i }))} className="no-min" style={chip(form.issue_type === i)}>{i}</button>))}</div>
                   </div>
                 )}
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-white/70">Units affected</span>
+                  <span className="text-xs" style={{ color: C.dim }}>Units affected</span>
                   <div className="flex items-center gap-2">
-                    <button type="button" aria-label="Fewer" onClick={() => setForm(f => ({ ...f, quantity_affected: Math.max(1, f.quantity_affected - 1) }))} className="w-9 h-9 rounded-xl border border-white/25">−</button>
-                    <span className="w-8 text-center font-mono tabular-nums">{form.quantity_affected}</span>
-                    <button type="button" aria-label="More" onClick={() => setForm(f => ({ ...f, quantity_affected: Math.min(claim.quantity || 1, f.quantity_affected + 1) }))} className="w-9 h-9 rounded-xl border border-white/25">+</button>
+                    <button type="button" aria-label="Fewer" onClick={() => setForm(f => ({ ...f, quantity_affected: Math.max(1, f.quantity_affected - 1) }))} className="no-min w-10 h-10 rounded-xl" style={btn(false)}>−</button>
+                    <span className="w-8 text-center font-mono tabular-nums" style={{ color: C.ink }}>{form.quantity_affected}</span>
+                    <button type="button" aria-label="More" onClick={() => setForm(f => ({ ...f, quantity_affected: Math.min(claim.quantity || 1, f.quantity_affected + 1) }))} className="no-min w-10 h-10 rounded-xl" style={btn(false)}>+</button>
                   </div>
                 </div>
                 <div className="grid gap-2">
-                  <span className="text-xs text-white/70">Description · type what you saw and let AI write it, or pick a draft</span>
-                  <div className="flex flex-wrap gap-2">{onAiWrite && (
-                    <button type="button" disabled={!form.issue_type || aiBusy}
-                      onClick={async () => { setAiBusy(true); setNote(null);
-                        try { const text = await onAiWrite(claim, form, photoCount + (label ? 1 : 0), !!clip); setForm(f => ({ ...f, description: text })); }
-                        catch (err: any) { setNote({ ok: false, text: err?.message || 'AI could not write it' }); }
-                        setAiBusy(false); }}
-                      className="h-9 px-3 rounded-xl text-[13px] font-medium bg-[#e8d47a] text-[#111] disabled:opacity-40">{aiBusy ? 'Writing' : 'Write with AI'}</button>
-                  )}{drafts.map(d => (
-                    <button key={d.name + d.text.slice(0, 10)} type="button" disabled={!form.issue_type}
-                      onClick={() => setForm(f => ({ ...f, description: fillDraft(d.text, claim, f.product_type, f.issue_type, f.quantity_affected) }))}
-                      className="h-9 px-3 rounded-xl text-[13px] border border-white/25 disabled:opacity-40">{d.name || 'Draft'}</button>))}
+                  <span className="text-xs" style={{ color: C.dim }}>Description · type what you saw, then Write with AI or pick a draft</span>
+                  <div className="flex flex-wrap gap-2">
+                    {onAiWrite && (
+                      <button type="button" disabled={!form.issue_type || aiBusy} className="no-min disabled:opacity-40" style={{ ...chip(false), background: C.butter, color: C.dark, border: 0, fontWeight: 500 }}
+                        onClick={async () => { setAiBusy(true); setNote(null);
+                          try { const text = await onAiWrite(claim, form, photoCount + (label ? 1 : 0), !!clip); setForm(f => ({ ...f, description: text })); }
+                          catch (err: any) { setNote({ ok: false, text: err?.message || 'AI could not write it' }); }
+                          setAiBusy(false); }}>{aiBusy ? 'Writing' : 'Write with AI'}</button>
+                    )}
+                    {drafts.map(d => (
+                      <button key={d.name + d.text.slice(0, 10)} type="button" disabled={!form.issue_type} className="no-min disabled:opacity-40" style={chip(false)}
+                        onClick={() => setForm(f => ({ ...f, description: fillDraft(d.text, claim, f.product_type, f.issue_type, f.quantity_affected) }))}>{d.name || 'Draft'}</button>
+                    ))}
                   </div>
                   <textarea rows={5} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                    placeholder={form.issue_type ? 'Pick a draft or write what was wrong' : 'Choose the issue first'}
-                    className="w-full px-3 py-2 rounded-xl bg-black/30 border border-white/20 text-sm leading-relaxed outline-none focus:border-white/60" />
+                    placeholder={form.issue_type ? 'What did you see when you opened it?' : 'Choose what was wrong first'}
+                    className="w-full px-3 py-2.5 rounded-2xl text-sm leading-relaxed outline-none" style={{ background: 'rgba(244,241,232,.08)', border: `1px solid ${C.line}`, color: C.ink }} />
                 </div>
-                {clip && <video src={clip.url} controls playsInline className="w-full max-h-56 rounded-xl bg-black" />}
+                {clip && <video src={clip.url} controls playsInline className="w-full max-h-56 rounded-2xl" style={{ background: '#000' }} />}
               </>
             )}
 
-            {note && <p className={`text-sm ${note.ok ? 'text-[#9be3bd]' : 'text-[#ffb4a8]'}`}>{note.text}</p>}
-            <div className="grid grid-cols-[1fr_auto_auto] gap-2">
-              <button type="button" disabled={busy || !ready} onClick={() => finish(true)}
-                className="h-12 rounded-xl bg-[#fafafa] text-[#111] text-sm font-medium inline-flex items-center justify-center gap-2 disabled:opacity-40 active:scale-[0.98] transition-transform"><Check size={16} />Queue to send</button>
-              {claim.expectation !== 'dont_expect' && <button type="button" disabled={busy} onClick={() => finish(false)} className="h-12 px-4 rounded-xl border border-white/25 text-sm">Save</button>}
-              <button type="button" disabled={busy} onClick={skip} className="h-12 px-4 rounded-xl text-sm text-white/80">No claim</button>
+            {note && <p className="text-sm" style={{ color: note.ok ? C.good : C.bad }}>{note.text}</p>}
+            <div className="grid grid-cols-[1fr_auto] gap-2">
+              <button type="button" disabled={busy || !ready} onClick={() => finish(true)} className="no-min inline-flex items-center justify-center gap-2 disabled:opacity-40 active:scale-[0.98] transition-transform" style={{ ...btn(true), height: 54, borderRadius: 18 }}>
+                <Check size={16} />Queue to send</button>
+              <button type="button" disabled={busy} onClick={skip} className="no-min px-4" style={{ ...btn(false), height: 54, borderRadius: 18 }}>No claim</button>
             </div>
+            {claim.expectation !== 'dont_expect' && (
+              <button type="button" disabled={busy} onClick={() => finish(false)} className="no-min justify-self-center text-sm underline underline-offset-4" style={{ color: C.dim }}>Save and finish later</button>
+            )}
             {!ready && claim.expectation !== 'dont_expect' && (
-              <p className="text-xs text-white/60">Needs {[!form.issue_type && 'an issue', !hasLabel && 'the label photo', photoCount < 3 && `${3 - photoCount} more photo${3 - photoCount === 1 ? '' : 's'}`, !form.description.trim() && 'a description'].filter(Boolean).join(', ')}</p>
+              <p className="text-xs text-center" style={{ color: C.faint }}>Needs {[!form.issue_type && 'what was wrong', !hasLabel && 'the label photo', photoCount < 3 && `${3 - photoCount} more photo${3 - photoCount === 1 ? '' : 's'}`, !form.description.trim() && 'a description'].filter(Boolean).join(', ')}</p>
             )}
           </div>
+        </div>
+      )}
+
+      {note && note.ok && !claim && step === 'scan' && /queued|no claim|saved/i.test(note.text) && (
+        <div role="status" className="absolute inset-x-4 z-20 px-4 py-3.5 rounded-[18px] flex gap-2.5 items-center text-sm" style={{ top: 'max(76px, calc(env(safe-area-inset-top) + 68px))', background: '#cfe6d2', color: '#10241a' }}>
+          <Check size={18} /> {note.text}
         </div>
       )}
     </div>

@@ -192,7 +192,7 @@ export default function ExpenseManager() {
         {/* ── Header ────────────────────────────────────────────────── */}
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="min-w-0">
-            <h1 className={`text-xl font-black whitespace-nowrap ${txt}`}>Expense Manager</h1>
+            <h1 className={`text-xl font-black ${txt}`}>Expenses</h1>
             <p className={`text-xs truncate ${sub}`}>Track & analyse business spending</p>
           </div>
           <div className="flex items-center gap-1.5 flex-shrink-0">

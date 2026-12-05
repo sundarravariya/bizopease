@@ -598,7 +598,7 @@ html:not(.dark) .text-gray-400 { color: var(--ink-3) !important; }
 .text-\[\#e8d47a\], .text-violet-400, .text-violet-500, .text-violet-600, .text-violet-700, .text-primary-500, .text-primary-600 { color: var(--accent-text) !important; }
 .bg-\[\#e8d47a\]\/10, .bg-\[\#e8d47a\]\/15, .bg-\[\#e8d47a\]\/20, .bg-violet-50, .bg-violet-100, .bg-violet-500\/20, .bg-primary-50 { background: color-mix(in srgb, var(--accent) 22%, transparent) !important; }
 .border-\[\#e8d47a\], .border-violet-500, .border-violet-500\/30 { border-color: color-mix(in srgb, var(--accent) 70%, var(--ink) 10%) !important; }
-.bg-gradient-to-r, .bg-gradient-to-br, .bg-gradient-to-l, .bg-gradient-to-b.from-violet-500, .bg-gradient-brand, .bg-gradient-cyan, .bg-gradient-green, .bg-gradient-gold { background-image: none !important; }
+.bg-gradient-to-r:not([class*='from-black']), .bg-gradient-to-br:not([class*='from-black']), .bg-gradient-to-l:not([class*='from-black']), .bg-gradient-to-b.from-violet-500, .bg-gradient-brand, .bg-gradient-cyan, .bg-gradient-green, .bg-gradient-gold { background-image: none !important; }
 .bg-gradient-to-r.from-violet-500, .bg-gradient-to-br.from-violet-500, .bg-gradient-to-r.from-indigo-500, .bg-gradient-to-br.from-indigo-500 { background-color: var(--primary-bg) !important; color: var(--primary-ink) !important; }
 .shadow-glow-violet, .shadow-glow-blue, .shadow-glow-green, [class*="shadow-violet"], [class*="shadow-indigo"] { box-shadow: none !important; }
 .animate-pulse-glow, .animate-shimmer { animation: none !important; }
@@ -621,9 +621,10 @@ html:not(.dark) .text-gray-400 { color: var(--ink-3) !important; }
 [style*="linear-gradient(135deg"] { background-image: none !important; background-color: var(--primary-bg) !important; color: var(--primary-ink) !important; }
 
 /* Gradient avatar tiles (initials) become calm tiles with ink initials */
-[class*="bg-gradient-to-"][class*="from-"]:not(.from-violet-500):not(.from-indigo-500):not(.from-primary-500) { background-image: none !important; background-color: var(--raised) !important; }
-[class*="bg-gradient-to-"][class*="from-"]:not(.from-violet-500):not(.from-indigo-500):not(.from-primary-500) .text-white,
-[class*="bg-gradient-to-"][class*="from-"]:not(.from-violet-500):not(.from-indigo-500):not(.from-primary-500).text-white { color: var(--ink) !important; }
+/* only small square tiles (avatars, icons): never the camera fades or full-width bands */
+main :is(.w-7, .w-8, .w-9, .w-10, .w-11, .w-12, .w-14, .w-16)[class*="bg-gradient-to-"][class*="from-"]:not(.from-violet-500):not(.from-indigo-500):not(.from-primary-500):not([class*="from-black"]):not([class*="from-transparent"]) { background-image: none !important; background-color: var(--raised) !important; }
+main :is(.w-7, .w-8, .w-9, .w-10, .w-11, .w-12, .w-14, .w-16)[class*="bg-gradient-to-"][class*="from-"]:not([class*="from-black"]) .text-white,
+main :is(.w-7, .w-8, .w-9, .w-10, .w-11, .w-12, .w-14, .w-16)[class*="bg-gradient-to-"][class*="from-"]:not([class*="from-black"]).text-white { color: var(--ink) !important; }
 .tile-mint.bg-gradient-to-br { background-color: var(--mint) !important; } .tile-sand.bg-gradient-to-br { background-color: var(--sand) !important; }
 .tile-peach.bg-gradient-to-br { background-color: var(--peach) !important; } .tile-sky.bg-gradient-to-br { background-color: var(--sky) !important; }
 .tile-mint .text-white, .tile-sand .text-white, .tile-peach .text-white, .tile-sky .text-white { color: #141414 !important; }
@@ -633,7 +634,7 @@ html:not(.dark) .text-gray-400 { color: var(--ink-3) !important; }
 .bg-rose-500:not(.w-2):not(.h-2), .bg-red-500:not(.w-2):not(.h-2) { background-color: var(--bad) !important; }
 
 /* Old butter "hero" cards (inline background) become plain cards with ink text */
-[style*="background: rgb(232, 212, 122)"], [style*="background:#e8d47a"], [style*="background: #e8d47a"] {
+:is([style*="background: rgb(232, 212, 122)"], [style*="background:#e8d47a"], [style*="background: #e8d47a"]):not(button):not(.no-min) {
   background: var(--card) !important; color: var(--ink) !important; border: 1px solid var(--line); box-shadow: none !important;
 }
 :is([style*="background: rgb(232, 212, 122)"], [style*="background: #e8d47a"]) :is(.text-white, .text-white\/90, .text-white\/80) { color: var(--ink) !important; }
@@ -708,8 +709,20 @@ main button:is(.card, .text-left, .w-full, [class*="flex-col"], [class*="grid"])
 main button.w-10.h-5, main button.w-9.h-5, main button.w-11.h-6 { position: relative; }
 main button.w-10.h-5::before, main button.w-9.h-5::before { content: ''; position: absolute; inset: -12px -4px; }
 /* Icon tiles coloured inline (style="background-color: …") become quiet too */
-main :is(.w-8, .w-9, .w-10, .w-11, .w-12):is(.rounded-xl, .rounded-lg, .rounded-2xl)[style*="background"] { background: var(--raised) !important; }
-main :is(.w-8, .w-9, .w-10, .w-11, .w-12):is(.rounded-xl, .rounded-lg, .rounded-2xl)[style*="background"] svg { color: var(--ink-2) !important; }
+main :is(.w-8, .w-9, .w-10, .w-11, .w-12):is(.rounded-xl, .rounded-lg, .rounded-2xl)[style*="background"]:not(button):not(.no-min) { background: var(--raised) !important; }
+main :is(.w-8, .w-9, .w-10, .w-11, .w-12):is(.rounded-xl, .rounded-lg, .rounded-2xl)[style*="background"]:not(button):not(.no-min) svg { color: var(--ink-2) !important; }
 /* Labels in sentence case everywhere in screens */
 main .uppercase:not(th):not(.keep-case) { text-transform: none !important; letter-spacing: 0 !important; }
 main p.text-\[10px\], main span.text-\[10px\] { font-size: 12px !important; }
+/* Narrow phones (down to 280 px): flex and grid children may shrink instead of pushing the page wide */
+main .grid > *, main .flex > .flex-1, main .flex > input, main .flex > select, main form.flex > div { min-width: 0; }
+main input:not([type="checkbox"]):not([type="radio"]):not([size]) { min-width: 0; }
+
+/* Very narrow phones (under 360 px, e.g. 290 px wide): stat cards keep only the figure; long action buttons may wrap */
+@media (max-width: 359px) {
+  main .card > :is(.w-8, .w-9, .w-10, .w-11, .w-12):is(.rounded-xl, .rounded-lg) { display: none !important; }
+  main .card:is(.p-4, .p-5) { padding: 14px !important; }
+  main .card :is(p, span):is(.text-xl, .text-2xl, .text-3xl) { font-size: 19px !important; }
+  main button.flex-1, main button.w-full { white-space: normal; }
+  main h1:is(.text-lg, .text-xl, .text-2xl, .text-3xl) { font-size: 24px !important; }
+}

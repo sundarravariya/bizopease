@@ -461,7 +461,7 @@ export default function Profile() {
           </div>
           {isDark ? <Moon size={18} className='text-violet-400' /> : <Sun size={18} className='text-amber-400' />}
         </div>
-        <div className={`rounded-xl p-4 flex items-center justify-between ${isDark ? 'bg-[#1e2440]' : 'bg-gray-50'}`}>
+        <div className={`rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 ${isDark ? 'bg-[#1e2440]' : 'bg-gray-50'}`}>
           <div>
             <p className={`text-xs font-semibold ${th}`}>Current Theme: {isDark ? 'Dark Mode' : 'Light Mode'}</p>
             <p className={`text-[10px] mt-0.5 ${ts}`}>Toggle is managed by the header sun/moon button above</p>
