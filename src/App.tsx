@@ -47,6 +47,7 @@ const Dashboard         = lazy(() => import('./components/modules/Dashboard'));
 const Overview          = lazy(() => import('./components/modules/Overview'));
 const Catalog           = lazy(() => import('./components/modules/Catalog'));
 const PriceWatch        = lazy(() => import('./components/modules/FlipkartOS/PriceWatch'));
+const FollowUps         = lazy(() => import('./components/modules/FlipkartOS/FollowUps'));
 const SalesOrders       = lazy(() => import('./components/modules/Sales/SalesOrders'));
 const Quotations        = lazy(() => import('./components/modules/Sales/Quotations'));
 const Customers         = lazy(() => import('./components/modules/Sales/Customers'));
@@ -202,6 +203,7 @@ function InnerApp() {
           <Route path="dashboard" element={<Suspense fallback={<PageLoader />}><HomeSwitch /></Suspense>} />
           <Route path="catalog" element={<Suspense fallback={<PageLoader />}><Catalog /></Suspense>} />
           <Route path="flipkart/price-watch" element={<Suspense fallback={<PageLoader />}><PriceWatch /></Suspense>} />
+          <Route path="flipkart/follow-ups" element={<Suspense fallback={<PageLoader />}><FollowUps /></Suspense>} />
 
           {/* ─── Tasks ─── */}
           <Route path="tasks" element={<Suspense fallback={<PageLoader />}><Tasks /></Suspense>} />

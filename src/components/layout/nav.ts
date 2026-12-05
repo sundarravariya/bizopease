@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ElementType } from 'react';
-import {
+import { Flag,
   LayoutDashboard, ScanLine, ShieldCheck, RefreshCcw, Printer, PackageSearch, Layers, AlertTriangle, Activity, TrendingUp,
   TrendingDown, Upload, Settings2, CreditCard, Receipt, PlusCircle, BookOpen, Building2, UserCheck, Truck, BarChart2, DollarSign,
   RotateCcw, ShoppingCart, Package, ClipboardList, FileText, Warehouse, Contact2, Users, ListChecks, CalendarDays,
@@ -29,6 +29,7 @@ export const AREAS: NavArea[] = [
         { id: 'scan', label: 'Scan & See', icon: ScanLine, path: '/flipkart/scan', module: FK, hint: 'Scan an AWB to see what to pack' },
         { id: 'claims', label: 'SPF claims', icon: ShieldCheck, path: '/flipkart/claims', module: FK },
         { id: 'returns', label: 'Returns', icon: RefreshCcw, path: '/flipkart/returns', module: FK },
+        { id: 'follow-ups', label: 'Follow-ups', icon: Flag, path: '/flipkart/follow-ups', module: FK, hint: 'Returns not received and claims without a decision' },
         { id: 'labels', label: 'Shipping labels', icon: Printer, path: '/flipkart/labels', module: FK },
         { id: 'daily-orders', label: 'Daily orders', icon: ClipboardList, path: '/flipkart/scanner', module: FK },
         { id: 'consignments', label: 'Consignments', icon: PackageSearch, path: '/flipkart/consignments', module: FK },
