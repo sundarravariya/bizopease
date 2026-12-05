@@ -5,7 +5,8 @@ import { Download, X } from 'lucide-react';
 // Android app only: compare the installed app's build with /download/version.json and offer the new APK.
 // The app loads the live site, so screens update on their own; this is for the native shell (camera,
 // notifications, icon) when a new APK is published. From 2.4 the APK downloads and opens Android's
-// installer from inside the app; older shells hand the download to Chrome.
+// installer from inside the app. Older shells (2.3 and before) have no way to save or open a file and
+// every robifel.in link stays inside the app, so they show the one-time manual steps instead.
 interface Remote { versionCode: number; versionName: string; url: string; notes?: string }
 
 const DISMISS_KEY = 'apk_update_dismissed';
@@ -32,6 +33,8 @@ export default function AppUpdateBanner() {
   const [current, setCurrent] = useState('');
   const [pct, setPct] = useState<number | null>(null);
   const [error, setError] = useState('');
+  const [manual, setManual] = useState(false);
+  const [copied, setCopied] = useState(false);
   const busy = useRef(false);
 
   useEffect(() => {
@@ -63,11 +66,7 @@ export default function AppUpdateBanner() {
   const update = async () => {
     if (busy.current) return;
     setError('');
-    if (!inApp) {
-      // Older app: it can't save files, so Chrome downloads the APK and Android offers to install it.
-      window.location.href = `googlechrome://navigate?url=${encodeURIComponent(abs)}`;
-      return;
-    }
+    if (!inApp) { setManual(true); return; }
     busy.current = true; setPct(0);
     try { await installInApp(abs, setPct); }
     catch (e: any) {
@@ -113,6 +112,23 @@ export default function AppUpdateBanner() {
           <span className="text-xs tabular-nums" style={{ color: 'var(--ink-3)' }}>
             {pct < 100 ? `Downloading ${pct}%` : 'Opening the installer. Tap Update on the next screen'}
           </span>
+        </div>
+      )}
+      {manual && (
+        <div className="grid gap-2 text-[13px]" style={{ color: 'var(--ink-2)' }}>
+          <p>This older app can't download updates by itself. One time only:</p>
+          <ol className="list-decimal pl-5 grid gap-0.5">
+            <li>Copy the link below</li>
+            <li>Open <b>Chrome</b> (or any browser), paste it and open it</li>
+            <li>Open the downloaded file and tap <b>Update</b>. Your sign-in and settings stay</li>
+          </ol>
+          <div className="flex items-center gap-2">
+            <code className="flex-1 min-w-0 truncate text-xs px-3 py-2 rounded-lg" style={{ background: 'var(--raised)' }}>{abs}</code>
+            <button type="button" className="no-min h-9 px-3 rounded-lg text-[13px] font-medium" style={{ background: 'var(--ink)', color: 'var(--card)' }}
+              onClick={async () => { try { await navigator.clipboard.writeText(abs); setCopied(true); } catch { setCopied(false); window.prompt('Copy this link', abs); } }}>
+              {copied ? 'Copied' : 'Copy link'}</button>
+          </div>
+          <p className="text-xs" style={{ color: 'var(--ink-3)' }}>After this, updates install from inside the app.</p>
         </div>
       )}
       {error && <p className="text-xs" style={{ color: 'var(--bad)' }}>{error}</p>}
