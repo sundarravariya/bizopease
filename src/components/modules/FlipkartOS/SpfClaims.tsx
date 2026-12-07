@@ -6,6 +6,7 @@ import { askAgent } from '../../../services/agent';
 import { useSearchParams } from 'react-router-dom';
 import { Camera, ScanLine, X, Send, Ban, ImagePlus, RefreshCw, SlidersHorizontal, Plus, Trash2, MoreHorizontal } from 'lucide-react';
 import { MoreMenu } from '../../ui/Page';
+import DoneTick from '../../ui/DoneTick';
 import ClaimCapture, { fillDraft, type Claim, type Draft, type SavePayload } from './ClaimCapture';
 
 // SPF claims: Flipkart Sync syncs every claimable return into Odoo; staff prepare the claim here
@@ -71,6 +72,8 @@ export default function SpfClaims() {
   const [menu, setMenu] = useState(false);
   const [moreBusy, setMoreBusy] = useState(false);
   const [capture, setCapture] = useState<{ start: Claim | null } | null>(null);
+  const [queuedTick, setQueuedTick] = useState<string | null>(null);  // order shown in the tick after queueing
+  const closeTick = useCallback(() => setQueuedTick(null), []);
   const [send, setSend] = useState<SendSettings | null>(null);
   const [editSend, setEditSend] = useState<SendSettings | null>(null);
   const labelInput = useRef<HTMLInputElement>(null);
@@ -177,9 +180,9 @@ export default function SpfClaims() {
         { ...form, remove_photo_ids: removePhotos }, label ? { name: label.name, data: label.data } : null,
         photos.map(p => ({ name: p.name, data: p.data }))], {});
       if (queue) await odooCall('flipkart.spf.claim', 'action_queue', [[open.id]], {});
-      setMsg({ ok: true, text: queue ? 'Queued. Flipkart Sync sends it on its next claims run' : 'Saved' });
+      setMsg({ ok: true, text: queue ? 'Queued. Flipkart Sync files it within about 10 minutes' : 'Saved' });
       setLabel(null); setPhotos([]); setRemovePhotos([]);
-      if (queue) { setOpen(null); load(); } else setOpen(c);
+      if (queue) { setQueuedTick(open.sku || open.order_id); setOpen(null); load(); } else setOpen(c);
     } catch (e: any) { setMsg({ ok: false, text: e?.message || 'Could not save' }); }
     setBusy(false);
   };
@@ -423,6 +426,7 @@ export default function SpfClaims() {
           </div>
         </div>
       )}
+      {queuedTick && <DoneTick title="Claim queued" sub={`${queuedTick}: Flipkart Sync files it with Flipkart shortly`} onDone={closeTick} />}
       {capture && (
         <ClaimCapture start={capture.start} resolve={resolve} issues={issues} drafts={send?.drafts || []}
           onSave={saveCapture}
@@ -436,7 +440,7 @@ export default function SpfClaims() {
           <div onClick={e => e.stopPropagation()} className="h-full w-full sm:max-w-[520px] overflow-y-auto glass-strong border-y-0 border-r-0 shadow-2xl">
             <div className={`sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-3 border-b ${t.line} glass-strong border-x-0 border-t-0`}>
               <div><div className={`text-sm font-semibold ${t.ink}`}>Send settings</div>
-                <div className={`text-xs ${t.ink3}`}>Flipkart Sync follows these on its next claims run · {editSend.sent_today} sent today</div></div>
+                <div className={`text-xs ${t.ink3}`}>Flipkart Sync files queued claims every 10 minutes from 7 am to 11 pm, beside its other jobs · {editSend.sent_today} sent today</div></div>
               <button type="button" aria-label="Close" onClick={() => setEditSend(null)} className={`w-9 h-9 grid place-items-center rounded-lg ${t.ink2}`}><X size={18} strokeWidth={1.5} /></button>
             </div>
             <div className="p-5 grid gap-5">
@@ -448,7 +452,7 @@ export default function SpfClaims() {
                 ))}
               </div>
               <div className="grid gap-2">
-                <span className={`text-xs ${t.ink3}`}>Run times (IST) · each run syncs returns and sends up to {editSend.per_run} claims</span>
+                <span className={`text-xs ${t.ink3}`}>Refresh times (IST) · claimable returns and claim statuses update at these times; up to {editSend.per_run} queued claims go out every 10 minutes</span>
                 <div className="flex flex-wrap gap-2 items-center">
                   {editSend.times.map((tm, i) => (
                     <span key={i} className={`inline-flex items-center rounded-lg border ${t.line}`}>

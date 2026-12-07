@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
         // Register custom plugins before the bridge initializes.
         registerPlugin(ScreenSecurityPlugin.class);
         registerPlugin(NfcPlugin.class);
+        registerPlugin(NativeScannerPlugin.class);
         super.onCreate(savedInstanceState);
 
         // A tag tap may have cold-launched the app — forward it to JS.

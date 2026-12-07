@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Copy, Check, Undo2 } from 'lucide-react';
 import { odooCall } from '../../../services/odoo';
 import { PageHeader, Segmented, StatCards } from '../../ui/Page';
+import { useNav } from '../../layout/nav';
 
 // Follow-ups: things to chase with Flipkart seller support. Nothing is sent from here: copy the ticket text,
 // raise the ticket in Seller Hub, then mark it done with the ticket number (or dismiss it).
@@ -19,6 +20,7 @@ const inr = (n: number) => '₹' + Math.round(n || 0).toLocaleString('en-IN');
 const box = { background: 'var(--card)', border: '1px solid var(--line)' } as const;
 
 export default function FollowUps() {
+  const { prefix } = useNav();
   const [kind, setKind] = useState<'return' | 'claim'>('return');
   const [show, setShow] = useState<'open' | 'closed'>('open');
   const [data, setData] = useState<Data | null>(null);
@@ -59,7 +61,7 @@ export default function FollowUps() {
       <StatCards items={[
         { label: 'Returns not received', value: data?.counts.returns ?? '–', sub: data ? `${inWindow} still inside ${data.rules.claim_window} days` : undefined, tone: inWindow ? 'bad' : undefined },
         { label: 'Claims without a decision', value: data?.counts.claims ?? '–' },
-        { label: 'Price changes to check', value: data ? <Link to="/flipkart/price-watch" className="inline-flex items-center min-h-[44px] underline underline-offset-4">{data.counts.price}</Link> : '–' },
+        { label: 'Price changes to check', value: data ? <Link to={prefix('/flipkart/price-watch')} className="inline-flex items-center min-h-[44px] underline underline-offset-4">{data.counts.price}</Link> : '–' },
         { label: 'Handled', value: data?.counts.closed ?? '–' },
       ]} />
       <div className="flex flex-wrap items-center gap-2">

@@ -5,6 +5,7 @@ import { isNative, scanBarcode } from '../../../services/native';
 import { preloadScanner } from '../../../services/scanner';
 import { askAgent } from '../../../services/agent';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNav } from '../../layout/nav';
 import { Camera, ScanLine, AlertTriangle, PackageCheck, Undo2 } from 'lucide-react';
 
 // Scan & See: a tracking ID / AWB, shipment or order ID -> the product photos, quantity and kit contents.
@@ -28,6 +29,7 @@ const fineInput = () => typeof window !== 'undefined' && window.matchMedia?.('(p
 export default function ScanAndSee() {
   const { isDark } = useTheme();
   const navigate = useNavigate();
+  const { prefix } = useNav();  // routes live under the workspace: /robifel/flipkart/...
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ScanResult | null>(null);
@@ -167,7 +169,7 @@ export default function ScanAndSee() {
                 {result.kind === 'return' && (
                   <div className={`px-5 py-3 border-b ${t.line} flex flex-wrap items-center justify-between gap-2`}>
                     <span className={`text-sm ${t.ink2}`}>Damaged, wrong or missing item in this return?</span>
-                    <button type="button" onClick={() => navigate(`/flipkart/claims?q=${encodeURIComponent(result.tracking_id || result.code)}`)}
+                    <button type="button" onClick={() => navigate(`${prefix('/flipkart/claims')}?q=${encodeURIComponent(result.tracking_id || result.code)}`)}
                       className="h-9 px-4 rounded-lg bg-[var(--accent)] text-[var(--accent-ink)] text-sm font-medium active:scale-[0.97] transition-transform">File SPF claim</button>
                   </div>
                 )}
@@ -232,7 +234,7 @@ export default function ScanAndSee() {
             <div className={`px-5 pb-5 grid gap-4 border-t ${t.line} pt-4`}>
               <ol className={`grid gap-2 text-sm list-decimal pl-5 ${t.ink2}`}>
                 <li>On the packing PC, keep Flipkart Sync running (it answers the panel in milliseconds).</li>
-                <li><a href="/download/packing-panel-1.2.0.zip" download className="text-[var(--accent-text)] font-medium hover:underline underline-offset-2">Download the packing panel</a> and unzip it (right-click › Extract All).</li>
+                <li><a href="/download/packing-panel.zip" download className="text-[var(--accent-text)] font-medium hover:underline underline-offset-2">Download the packing panel</a> and unzip it (right-click › Extract All).</li>
                 <li>In Chrome or Edge open <span className="font-mono text-xs">chrome://extensions</span> (Edge: <span className="font-mono text-xs">edge://extensions</span>), turn on Developer mode, choose <b>Load unpacked</b> and select the unzipped <span className="font-mono text-xs">packing-panel</span> folder.</li>
                 <li>Pin “Packing Panel” in the toolbar, open VMS and click it once. Every AWB scanned in VMS now shows here.</li>
               </ol>

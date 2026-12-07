@@ -1,7 +1,12 @@
 // In-app barcode scanner: the phone camera full screen, a small frame with a red line across it, and a beep
 // when a code is read. Decoding is ZXing in WebAssembly, served from our own site (no Google ML Kit, no CDN),
 // so it works the same in the Android app, iPhone Safari and desktop browsers.
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url';
+
+// Android app 2.5+: native scanner on the phone's main back camera (CameraX + ZXing). The browser camera API
+// lets some phones (ColorOS) pick the telephoto lens, so the app never uses it when the native one is there.
+const NativeScanner = registerPlugin<{ scan(o: { title?: string; hint?: string; qr?: boolean }): Promise<{ value: string }> }>('NativeScanner');
 
 type Detector = { detect(src: CanvasImageSource): Promise<{ rawValue: string }[]> };
 
@@ -67,13 +72,26 @@ const CSS = `
 .bzs .err{position:absolute;left:24px;right:24px;top:40%;text-align:center;font-size:15px}
 `;
 
-export interface ScanOptions { title?: string; hint?: string; qr?: boolean }
+export interface ScanOptions { title?: string; hint?: string; qr?: boolean; web?: boolean }
 
 let openNow: Promise<string> | null = null;
 
 /** Open the scanner and resolve with the first code read. Rejects with "Scan cancelled" when closed. */
 export function openScanner(opts: ScanOptions = {}): Promise<string> {
   if (openNow) return openNow;
+  if (!opts.web && Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('NativeScanner')) {
+    openNow = NativeScanner.scan({ title: opts.title || (opts.qr ? 'Scan QR code' : 'Scan barcode'), hint: opts.hint || '', qr: !!opts.qr })
+      .then(r => (r.value || '').trim())
+      .then(v => { if (!v) throw new Error('Scan cancelled'); return v; })
+      .catch((e: any) => {
+        const m = String(e?.message || e || '');
+        if (/cancel|permission/i.test(m)) throw e;
+        openNow = null;
+        return openScanner({ ...opts, web: true });  // native camera failed to start: use the in-page scanner
+      })
+      .finally(() => { openNow = null; });
+    return openNow;
+  }
   primeAudio();
   openNow = new Promise<string>((resolve, reject) => {
     const root = document.createElement('div');

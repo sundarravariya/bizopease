@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { X, Video, SkipForward, ChevronLeft, Check, Keyboard, RotateCcw, ScanLine } from 'lucide-react';
 import { scanBarcode } from '../../../services/native';
+import DoneTick from '../../ui/DoneTick';
 
 // Full-screen claim capture for the phone: scan the return's label -> its order card appears above the shutter ->
 // shoot the shipping label, then product photos, then (optional) an unboxing video, one after another ->
@@ -66,6 +67,7 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
   const [clip, setClip] = useState<VideoClip | null>(null);
   const [recording, setRecording] = useState(0);         // seconds recorded, 0 = not recording
   const [typing, setTyping] = useState(false);
+  const [done, setDone] = useState<{ title: string; sub: string } | null>(null);  // tick after queueing
   const [code, setCode] = useState('');
   const [form, setForm] = useState({ product_type: '', issue_type: '', quantity_affected: 1, description: '' });
   const [busy, setBusy] = useState(false);
@@ -126,12 +128,12 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
   const autoScanned = useRef(false);
   useEffect(() => {
     if (!native) return;
-    if (step !== 'scan' || claim || typing) { autoScanned.current = false; return; }
+    if (step !== 'scan' || claim || typing || done) { autoScanned.current = false; return; }
     if (autoScanned.current) return;
     autoScanned.current = true;
     const t = window.setTimeout(() => { nativeScan(); }, 350);
     return () => window.clearTimeout(t);
-  }, [native, step, claim, typing]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [native, step, claim, typing, done]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const shoot = () => {
     const v = videoRef.current; if (!v || !v.videoWidth) return;
@@ -164,6 +166,7 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
     recRef.current = rec; rec.start(1000); setRecording(1);
   };
 
+  const closeDone = useCallback(() => setDone(null), []);
   const finish = async (queue: boolean) => {
     if (!claim) return;
     setBusy(true);
@@ -172,6 +175,7 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
       if (clip) URL.revokeObjectURL(clip.url);
       reset(null); setStep('scan');
       setNote({ ok: true, text: queue ? `${claim.sku || claim.order_id} queued. Scan the next return` : 'Saved. Scan the next return' });
+      if (queue) setDone({ title: 'Claim queued', sub: `${claim.sku || claim.order_id}: Flipkart Sync files it with Flipkart shortly` });
     } catch (e: any) { setNote({ ok: false, text: e?.message || 'Could not save' }); }
     setBusy(false);
   };
@@ -395,6 +399,7 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
         </div>
       )}
 
+      {done && <DoneTick title={done.title} sub={done.sub} onDone={closeDone} />}
       {note && note.ok && !claim && step === 'scan' && /queued|no claim|saved/i.test(note.text) && (
         <div role="status" className="absolute inset-x-4 z-20 px-4 py-3.5 rounded-[18px] flex gap-2.5 items-center text-sm" style={{ top: 'max(76px, calc(env(safe-area-inset-top) + 68px))', background: '#cfe6d2', color: '#10241a' }}>
           <Check size={18} /> {note.text}
