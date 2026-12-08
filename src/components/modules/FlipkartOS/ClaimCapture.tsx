@@ -75,7 +75,8 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
   const [aiBusy, setAiBusy] = useState(false);
   const native = true;                                   // scanning always uses the in-app scanner (camera + red line + beep)
   const [nativeBusy, setNativeBusy] = useState(false);
-  const camOn = step === 'shoot' || step === 'video';   // the photo camera runs only while shooting, never while scanning
+  const camOn = step === 'shoot' || step === 'video';
+  const [camTry, setCamTry] = useState(0);   // the photo camera runs only while shooting, never while scanning
 
   const hasLabel = !!(label || claim?.label);
   const left = claim?.deadline ? Math.ceil((new Date(claim.deadline + 'T23:59:59').getTime() - Date.now()) / 86400000) : (claim?.days_left || 0);
@@ -98,15 +99,24 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
     setCamError('');
     (async () => {
       if (!navigator.mediaDevices?.getUserMedia) { setCamError('The camera needs this page on https'); return; }
-      try {
-        const s = await openBackCamera();
-        if (stopped) { s.getTracks().forEach(t => t.stop()); return; }
-        streamRef.current = s;
-        if (videoRef.current) { videoRef.current.srcObject = s; await videoRef.current.play().catch(() => {}); }
-      } catch { setCamError('Camera permission was refused. Allow the camera for this app and try again'); }
+      // The scanner may still be letting go of the camera: wait a moment, and try twice before giving up.
+      for (let i = 0; i < 2 && !stopped; i++) {
+        await new Promise(r => window.setTimeout(r, i ? 900 : 450));
+        if (stopped) return;
+        try {
+          const s = await openBackCamera();
+          if (stopped) { s.getTracks().forEach(t => t.stop()); return; }
+          streamRef.current = s;
+          if (videoRef.current) { videoRef.current.srcObject = s; await videoRef.current.play().catch(() => {}); }
+          return;
+        } catch (e: any) {
+          if (e?.name === 'NotAllowedError') { setCamError('Camera permission was refused. Allow the camera for this app and try again'); return; }
+        }
+      }
+      if (!stopped) setCamError('The camera did not start. Tap Retry, or close and reopen this screen');
     })();
     return () => { stopped = true; recRef.current?.state === 'recording' && recRef.current.stop(); streamRef.current?.getTracks().forEach(t => t.stop()); streamRef.current = null; };
-  }, [camOn]);
+  }, [camOn, camTry]);
 
   const open = useCallback(async (raw: string) => {
     const c = raw.trim(); if (!c || busyCode.current === c) return;
@@ -196,8 +206,9 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
     || (form.product_type && form.issue_type && hasLabel && photoCount >= 3 && form.description.trim());
 
   // Always-dark camera surface: colours are set here, not from the app theme, so text stays readable in both themes.
-  const C = { ink: '#f4f1e8', dim: '#b9b4a8', faint: 'rgba(244,241,232,.55)', line: 'rgba(244,241,232,.16)', glass: 'rgba(24,23,21,.72)', butter: '#e8d47a', dark: '#0e0e0d', bad: '#f0a08f', good: '#9be3bd' };
-  const glassBox = { background: C.glass, border: `1px solid ${C.line}`, color: C.ink, WebkitBackdropFilter: 'blur(18px)', backdropFilter: 'blur(18px)' } as const;
+  const C = { ink: '#f4f1e8', dim: '#b9b4a8', faint: 'rgba(244,241,232,.55)', line: 'rgba(244,241,232,.16)', glass: 'rgba(24,23,21,.9)', butter: '#e8d47a', dark: '#0e0e0d', bad: '#f0a08f', good: '#9be3bd' };
+  // No backdrop blur: blurring over a live camera video is very heavy in the Android WebView and froze the camera.
+  const glassBox = { background: C.glass, border: `1px solid ${C.line}`, color: C.ink } as const;
   const at = step === 'shoot' ? (hasLabel ? 1 : 0) : step === 'video' ? 2 : step === 'details' ? 3 : -1;
   const steps = [['Label'], [`Photos ${Math.min(photoCount, 3)}/3`], ['Video'], ['Issue']].map(([l], i) => ({ l, i, on: i <= at, now: i === at }));
   const title = step === 'scan' ? (claim ? 'Return found' : 'Scan the return label') : step === 'shoot' ? (hasLabel ? 'Product photos' : 'Shipping label')
@@ -214,7 +225,7 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
 
   return (
     <div className="fixed inset-0 z-[70] select-none" style={{ background: C.dark, color: C.ink }}>
-      <video ref={videoRef} playsInline muted poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" className="absolute inset-0 w-full h-full object-cover" />
+      <video ref={videoRef} playsInline muted poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" className="absolute inset-0 w-full h-full object-contain" />
       <div className="absolute inset-0 pointer-events-none transition-opacity duration-150" style={{ background: '#fff', opacity: flash ? 0.4 : 0 }} />
 
       {/* Top: close, title, queued count; then the 4-step progress */}
@@ -274,7 +285,8 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
           <p className="absolute inset-x-0 text-center text-[13px] px-6" style={{ top: 'calc(30% + min(56vw, 240px) + 16px)', color: C.ink }}>{hint}</p>
         </>
       )}
-      {camError && <div className="absolute inset-x-4 p-4 rounded-2xl text-sm" style={{ ...glassBox, top: 140 }}>{camError}</div>}
+      {camError && camOn && <div className="absolute inset-x-4 p-4 rounded-2xl text-sm grid gap-3" style={{ ...glassBox, top: 140 }}>{camError}
+        <button type="button" onClick={() => { setCamError(''); setCamTry(n => n + 1); }} className="no-min justify-self-start h-10 px-4 rounded-xl text-sm font-medium" style={{ background: C.butter, color: C.dark }}>Retry</button></div>}
 
       {/* Bottom: order card above the shutter */}
       {step !== 'details' && (
@@ -351,9 +363,9 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
         </div>
       )}
 
-      {/* Details over the blurred camera */}
+      {/* Details (camera is off here) */}
       {step === 'details' && claim && (
-        <div className="absolute inset-0 overflow-y-auto px-4" style={{ background: 'rgba(14,14,13,.72)', WebkitBackdropFilter: 'blur(24px)', backdropFilter: 'blur(24px)', paddingTop: claim.expectation === 'dont_expect' ? 'max(76px, calc(env(safe-area-inset-top) + 68px))' : 'max(124px, calc(env(safe-area-inset-top) + 116px))', paddingBottom: 'max(24px, env(safe-area-inset-bottom))' }}>
+        <div className="absolute inset-0 overflow-y-auto px-4" style={{ background: '#0e0e0d', paddingTop: claim.expectation === 'dont_expect' ? 'max(76px, calc(env(safe-area-inset-top) + 68px))' : 'max(124px, calc(env(safe-area-inset-top) + 116px))', paddingBottom: 'max(24px, env(safe-area-inset-bottom))' }}>
           <div className="max-w-[560px] mx-auto grid gap-4">
             <div className="grid grid-cols-5 gap-1.5">
               {(label || claim.label) && <span className="aspect-square rounded-xl overflow-hidden grid place-items-center text-[10px] font-mono" style={{ background: '#fafafa', color: '#141414' }}>

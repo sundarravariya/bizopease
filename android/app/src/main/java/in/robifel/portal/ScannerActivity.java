@@ -96,7 +96,8 @@ public class ScannerActivity extends AppCompatActivity {
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(0xFF0E0E0D);
         previewView = new PreviewView(this);
-        previewView.setScaleType(PreviewView.ScaleType.FILL_CENTER);
+        // FIT_CENTER shows the whole camera picture; FILL_CENTER cropped it to the tall screen and looked zoomed in.
+        previewView.setScaleType(PreviewView.ScaleType.FIT_CENTER);
         previewView.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);
         root.addView(previewView, new FrameLayout.LayoutParams(-1, -1));
         overlay = new Overlay(this);
@@ -159,12 +160,19 @@ public class ScannerActivity extends AppCompatActivity {
         future.addListener(() -> {
             try {
                 ProcessCameraProvider provider = future.get();
-                ResolutionSelector sel = new ResolutionSelector.Builder()
-                        .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
-                        .setResolutionStrategy(new ResolutionStrategy(new Size(1920, 1080),
+                // 4:3 = the sensor's full field of view (16:9 cuts off top and bottom). Decoding runs on a
+                // smaller frame than the preview: plenty for a label barcode, and far less work per frame.
+                ResolutionSelector previewSel = new ResolutionSelector.Builder()
+                        .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+                        .setResolutionStrategy(new ResolutionStrategy(new Size(1920, 1440),
                                 ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
                         .build();
-                Preview preview = new Preview.Builder().setResolutionSelector(sel).build();
+                ResolutionSelector sel = new ResolutionSelector.Builder()
+                        .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+                        .setResolutionStrategy(new ResolutionStrategy(new Size(1600, 1200),
+                                ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
+                        .build();
+                Preview preview = new Preview.Builder().setResolutionSelector(previewSel).build();
                 preview.setSurfaceProvider(previewView.getSurfaceProvider());
                 ImageAnalysis analysis = new ImageAnalysis.Builder()
                         .setResolutionSelector(sel)
@@ -187,7 +195,8 @@ public class ScannerActivity extends AppCompatActivity {
             ImageProxy.PlaneProxy plane = image.getPlanes()[0];
             ByteBuffer buf = plane.getBuffer();
             int w = image.getWidth(), h = image.getHeight(), stride = plane.getRowStride();
-            byte[] y = new byte[w * h];
+            if (yBuf == null || yBuf.length != w * h) { yBuf = new byte[w * h]; rotBuf = new byte[w * h]; }
+            byte[] y = yBuf;
             buf.rewind();
             for (int row = 0; row < h; row++) {
                 buf.position(row * stride);
@@ -197,7 +206,7 @@ public class ScannerActivity extends AppCompatActivity {
             byte[] data = y;
             int W = w, H = h;
             if (rot == 90 || rot == 270) {  // portrait: turn the frame upright so it matches the screen
-                data = new byte[w * h];
+                data = rotBuf;
                 for (int r = 0; r < h; r++)
                     for (int c = 0; c < w; c++)
                         data[rot == 90 ? c * h + (h - 1 - r) : (w - 1 - c) * h + r] = y[r * w + c];
@@ -208,7 +217,7 @@ public class ScannerActivity extends AppCompatActivity {
             int vw = previewView.getWidth(), vh = previewView.getHeight();
             int left = 0, topY = 0, cw = W, ch = H;
             if (box != null && vw > 0 && vh > 0) {
-                float scale = Math.max(vw / (float) W, vh / (float) H);
+                float scale = Math.min(vw / (float) W, vh / (float) H);   // FIT_CENTER
                 float offX = (W * scale - vw) / 2f, offY = (H * scale - vh) / 2f;
                 float padX = box.width() * 0.12f, padY = box.height() * 0.6f;
                 left = clamp((int) ((box.left - padX + offX) / scale), 0, W - 1);
@@ -243,6 +252,7 @@ public class ScannerActivity extends AppCompatActivity {
         }
     }
 
+    private byte[] yBuf, rotBuf;       // reused every frame (no 2 MB allocations per frame)
     private String lastValue = "";
     private int seen = 0, misses = 0;
 

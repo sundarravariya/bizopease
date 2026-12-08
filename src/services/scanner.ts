@@ -53,7 +53,7 @@ function beep() {
 
 const CSS = `
 .bzs{position:fixed;inset:0;z-index:2147483000;background:#000;color:#fff;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none}
-.bzs video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bzs video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .bzs .frame{position:absolute;left:50%;top:44%;width:min(74vw,340px);height:min(30vw,136px);transform:translate(-50%,-50%);border-radius:12px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55);transition:background .15s}
 .bzs .frame i{position:absolute;width:22px;height:22px;border:3px solid #fff}
 .bzs .frame i:nth-child(1){left:-2px;top:-2px;border-right:0;border-bottom:0;border-top-left-radius:12px}
@@ -194,7 +194,7 @@ export function openScanner(opts: ScanOptions = {}): Promise<string> {
         const vw = video.videoWidth, vh = video.videoHeight;
         if (vw && vh) {
           const box = frame.getBoundingClientRect(), view = video.getBoundingClientRect();
-          const scale = Math.max(view.width / vw, view.height / vh);       // object-fit: cover
+          const scale = Math.min(view.width / vw, view.height / vh);       // object-fit: contain (whole picture, no crop-zoom)
           const offX = (vw * scale - view.width) / 2, offY = (vh * scale - view.height) / 2;
           const padX = box.width * 0.12, padY = box.height * 0.5;
           let sx = (box.left - view.left - padX + offX) / scale, sy = (box.top - view.top - padY + offY) / scale;
