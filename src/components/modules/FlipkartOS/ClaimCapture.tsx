@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { X, Video, SkipForward, ChevronLeft, Check, Keyboard, RotateCcw, ScanLine } from 'lucide-react';
 import { scanBarcode } from '../../../services/native';
+import { openBackCamera } from '../../../services/camera';
 import DoneTick from '../../ui/DoneTick';
 
 // Full-screen claim capture for the phone: scan the return's label -> its order card appears above the shutter ->
@@ -73,10 +74,11 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
   const [busy, setBusy] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
   const native = true;                                   // scanning always uses the in-app scanner (camera + red line + beep)
-  const [camPaused, setCamPaused] = useState(false);
   const [nativeBusy, setNativeBusy] = useState(false);
+  const camOn = step === 'shoot' || step === 'video';   // the photo camera runs only while shooting, never while scanning
 
   const hasLabel = !!(label || claim?.label);
+  const left = claim?.deadline ? Math.ceil((new Date(claim.deadline + 'T23:59:59').getTime() - Date.now()) / 86400000) : (claim?.days_left || 0);
   const photoCount = photos.length + (claim?.photos.length || 0);
 
   const reset = useCallback((next: Claim | null) => {
@@ -86,22 +88,25 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
   }, []);
   useEffect(() => { if (start) reset(start); }, [start, reset]);
 
-  // Camera: one stream for scanning, photos and video (released while the native scanner is open).
+  // The page behind must not scroll while this screen is up.
+  useEffect(() => { const o = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = o; }; }, []);
+
+  // Photo/video camera on the main back lens, only during the photo and video steps.
   useEffect(() => {
-    if (camPaused) return;
+    if (!camOn) return;
     let stopped = false;
+    setCamError('');
     (async () => {
       if (!navigator.mediaDevices?.getUserMedia) { setCamError('The camera needs this page on https'); return; }
       try {
-        const s = await navigator.mediaDevices.getUserMedia({ audio: false,
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+        const s = await openBackCamera();
         if (stopped) { s.getTracks().forEach(t => t.stop()); return; }
         streamRef.current = s;
         if (videoRef.current) { videoRef.current.srcObject = s; await videoRef.current.play().catch(() => {}); }
       } catch { setCamError('Camera permission was refused. Allow the camera for this app and try again'); }
     })();
     return () => { stopped = true; recRef.current?.state === 'recording' && recRef.current.stop(); streamRef.current?.getTracks().forEach(t => t.stop()); streamRef.current = null; };
-  }, [camPaused]);
+  }, [camOn]);
 
   const open = useCallback(async (raw: string) => {
     const c = raw.trim(); if (!c || busyCode.current === c) return;
@@ -110,7 +115,7 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
     setNote({ ok: true, text: `Looking up ${c}` });
     try {
       const found = await resolve(c);
-      if (found) { reset(found); } else setNote({ ok: false, text: `No claimable return for ${c}` });
+      if (found) { reset(found); setNote(null); setStep(found.expectation === 'dont_expect' ? 'details' : 'shoot'); } else setNote({ ok: false, text: `No claimable return for ${c}` });
     } catch (e: any) { setNote({ ok: false, text: e?.message || `No claimable return for ${c}` }); }
     window.setTimeout(() => { busyCode.current = ''; }, 2500);
   }, [resolve, reset]);
@@ -118,18 +123,18 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
   // Hand the camera to the in-app scanner, then take it back for photos.
   const nativeScan = useCallback(async () => {
     if (nativeBusy) return;
-    setNativeBusy(true); setCamPaused(true);
-    streamRef.current?.getTracks().forEach(t => t.stop()); streamRef.current = null;
+    setNativeBusy(true);
     try { const v = await scanBarcode({ title: 'Scan return label', hint: 'Line the return label barcode up with the red line' }); await open(v); }
     catch (e: any) { const m = String(e?.message || e || ''); if (!/cancel/i.test(m)) setNote({ ok: false, text: m || 'Scan failed' }); }
-    setCamPaused(false); setNativeBusy(false);
+    setNativeBusy(false);
   }, [nativeBusy, open]);
   // Opens by itself once each time the scan step is waiting for a return; Cancel leaves the Scan button.
   const autoScanned = useRef(false);
   useEffect(() => {
     if (!native) return;
-    if (step !== 'scan' || claim || typing || done) { autoScanned.current = false; return; }
-    if (autoScanned.current) return;
+    // Re-arms only when a return is finished or dropped, not when the type-the-code box opens or closes.
+    if (step !== 'scan' || claim || done) { autoScanned.current = false; return; }
+    if (autoScanned.current || typing || busyCode.current) return;
     autoScanned.current = true;
     const t = window.setTimeout(() => { nativeScan(); }, 350);
     return () => window.clearTimeout(t);
@@ -197,8 +202,7 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
   const steps = [['Label'], [`Photos ${Math.min(photoCount, 3)}/3`], ['Video'], ['Issue']].map(([l], i) => ({ l, i, on: i <= at, now: i === at }));
   const title = step === 'scan' ? (claim ? 'Return found' : 'Scan the return label') : step === 'shoot' ? (hasLabel ? 'Product photos' : 'Shipping label')
     : step === 'video' ? 'Unboxing video' : 'What was wrong';
-  const hint = step === 'scan' ? (native ? 'Tap Scan and point at the barcode on the return label' : 'Point at the barcode on the return label')
-    : step === 'shoot' ? (hasLabel ? 'Show the damage up close, then the whole product' : 'Fill the frame with the shipping label')
+  const hint = step === 'shoot' ? (hasLabel ? 'Show the damage up close, then the whole product' : 'Fill the frame with the shipping label')
     : step === 'video' ? 'Optional · record opening the parcel, up to 30 s' : '';
   const under = step === 'video' ? (recording ? `Recording ${recording} s of ${MAX_VIDEO_S}` : clip ? `Video ${clip.seconds} s saved · record again or go on` : 'You can skip the video')
     : !hasLabel ? 'The first photo is the shipping label'
@@ -242,7 +246,22 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
       </div>
 
       {/* Viewfinder with butter corners while scanning or shooting the label */}
-      {((step === 'scan' && !claim) || (step === 'shoot' && !hasLabel)) && (
+      {step === 'scan' && !claim && (
+        <div className="absolute inset-0 grid place-items-center px-8 text-center">
+          <div className="grid justify-items-center gap-4 max-w-[300px]" style={{ marginTop: -60 }}>
+            <svg width="132" height="92" viewBox="0 0 132 92" fill="none" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="129" height="89" rx="14" stroke={C.line} strokeWidth="3" />
+              {[14, 22, 27, 35, 39, 47, 55, 59, 67, 72, 80, 88, 93, 101, 108, 114].map((x, i) => (
+                <rect key={x} x={x} y="24" width={i % 3 === 0 ? 4 : 2} height="44" rx="1" fill={C.dim} />))}
+              <rect x="8" y="45" width="116" height="2.5" rx="1.25" fill="#e5484d">
+                <animate attributeName="opacity" values="1;.35;1" dur="1.4s" repeatCount="indefinite" /></rect>
+            </svg>
+            <div className="text-[17px] font-medium" style={{ color: C.ink }}>{nativeBusy ? 'Opening the scanner' : 'Scan the next return'}</div>
+            <div className="text-[13px] leading-relaxed" style={{ color: C.dim }}>Scan the barcode on the return label. The return opens with its camera ready for the label and product photos.</div>
+          </div>
+        </div>
+      )}
+      {step === 'shoot' && !hasLabel && (
         <>
           <div aria-hidden="true" className="absolute left-1/2 -translate-x-1/2 rounded-[20px] pointer-events-none"
             style={{ top: '30%', width: 'min(78vw, 360px)', height: 'min(56vw, 240px)', boxShadow: '0 0 0 100vmax rgba(14,14,13,.38)' }}>
@@ -262,17 +281,20 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
         <div className="absolute bottom-0 inset-x-0 px-4 grid gap-3 pt-12" style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))', background: 'linear-gradient(to top, rgba(14,14,13,.92) 55%, rgba(14,14,13,0))' }}>
           {note && !claim && !(note.ok && /queued|no claim|saved/i.test(note.text)) && <div className="justify-self-center px-3 py-2 rounded-xl text-[13px]" style={{ ...glassBox, color: note.ok ? C.ink : C.bad }}>{note.text}</div>}
           {claim && (
-            <div className="grid grid-cols-[56px_1fr] gap-3 p-3 rounded-[22px]" style={glassBox}>
+            <div className="grid grid-cols-[56px_1fr_auto] gap-3 p-3 rounded-[22px]" style={glassBox}>
               <div className="w-14 h-14 rounded-xl overflow-hidden" style={{ background: '#fafafa' }}>{claim.image && <img src={claim.image} alt="" className="w-full h-full object-contain" referrerPolicy="no-referrer" />}</div>
               <div className="min-w-0 grid content-center gap-0.5">
                 <div className="font-mono text-[15px] font-medium truncate" style={{ color: C.ink }}>{claim.sku || claim.title}</div>
                 <div className="text-xs truncate" style={{ color: C.dim }}><span className="font-mono">{claim.order_id}</span> · {claim.return_reason || claim.return_type || 'Return'}</div>
-                <div className="text-xs" style={{ color: C.dim }}>₹{Math.round(claim.total_price || 0).toLocaleString('en-IN')} · {claim.quantity} unit{claim.quantity === 1 ? '' : 's'} · <span style={{ color: claim.days_left <= 15 ? C.bad : C.dim }}>{claim.days_left} days left</span></div>
+                <div className="text-xs" style={{ color: C.dim }}>₹{Math.round(claim.total_price || 0).toLocaleString('en-IN')} · {claim.quantity} unit{claim.quantity === 1 ? '' : 's'} · <span style={{ color: left <= 15 ? C.bad : C.dim }}>{left} days left</span></div>
               </div>
+              {step !== 'scan' && !label && !photos.length && !start
+                ? <button type="button" aria-label="Not this return" onClick={() => { reset(null); setStep('scan'); }} className="no-min self-start w-8 h-8 -mr-1 -mt-1 rounded-full grid place-items-center" style={{ color: C.dim }}><X size={16} /></button>
+                : <span />}
               {step === 'scan' && (
-                <div className="col-span-2 grid grid-cols-[1fr_auto] gap-2">
+                <div className="col-span-3 grid grid-cols-[1fr_auto] gap-2">
                   <button type="button" onClick={() => setStep(claim.expectation === 'dont_expect' ? 'details' : 'shoot')} className="no-min active:scale-[0.98] transition-transform" style={btn(true)}>
-                    {claim.expectation === 'dont_expect' ? 'File without photos' : 'Start photos'}</button>
+                    {claim.expectation === 'dont_expect' ? 'File without photos' : 'Continue'}</button>
                   <button type="button" onClick={() => reset(null)} className="no-min px-4" style={btn(false)}>Not this one</button>
                 </div>
               )}
@@ -283,6 +305,9 @@ export default function ClaimCapture({ start, resolve, issues, drafts, onSave, o
             <button type="button" onClick={nativeScan} disabled={nativeBusy} className="no-min w-full flex items-center justify-center gap-2 active:scale-[0.98] transition-transform disabled:opacity-60" style={btn(true)}>
               <ScanLine size={18} strokeWidth={1.8} /> {nativeBusy ? 'Scanning' : 'Scan return label'}
             </button>
+          )}
+          {native && step === 'scan' && !claim && !typing && (
+            <button type="button" onClick={() => setTyping(true)} className="no-min justify-self-center h-10 px-3 text-sm underline underline-offset-4" style={{ color: C.dim }}>Type the AWB or order ID instead</button>
           )}
 
           {(step === 'shoot' || step === 'video') && (

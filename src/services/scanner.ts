@@ -2,6 +2,7 @@
 // when a code is read. Decoding is ZXing in WebAssembly, served from our own site (no Google ML Kit, no CDN),
 // so it works the same in the Android app, iPhone Safari and desktop browsers.
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { openBackCamera } from './camera';
 import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url';
 
 // Android app 2.5+: native scanner on the phone's main back camera (CameraX + ZXing). The browser camera API
@@ -10,8 +11,15 @@ const NativeScanner = registerPlugin<{ scan(o: { title?: string; hint?: string; 
 
 type Detector = { detect(src: CanvasImageSource): Promise<{ rawValue: string }[]> };
 
-const FORMATS_ANY = ['code_128', 'code_39', 'code_93', 'codabar', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'itf',
-  'qr_code', 'data_matrix', 'pdf417'];
+// Only what shipping/return labels and product packs carry. Loose formats (codabar, itf, upc_e, code_93...) were
+// "finding" codes in printed text and lines, so they are left out.
+const FORMATS_ANY = ['code_128', 'code_39', 'ean_13', 'qr_code'];
+/** A read counts only if it looks like a real code and the same value is seen in two frames in a row. */
+export function plausible(v: string, format?: string) {
+  if (!v) return false;
+  if (format === 'qr_code') return v.length >= 3;
+  return v.length >= 6 && /^[!-~ ]+$/.test(v) && /[0-9]/.test(v);
+}
 const FORMATS_QR = ['qr_code'];
 
 let detectorP: Promise<(formats: string[]) => Detector> | null = null;
@@ -157,10 +165,7 @@ export function openScanner(opts: ScanOptions = {}): Promise<string> {
     (async () => {
       if (!navigator.mediaDevices?.getUserMedia) return fail('This page cannot use the camera. Type the code instead.');
       try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          audio: false,
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-        });
+        stream = await openBackCamera();
       } catch {
         return fail('Camera permission was refused. Allow the camera for BizOpease in phone settings, then try again.');
       }
@@ -170,7 +175,6 @@ export function openScanner(opts: ScanOptions = {}): Promise<string> {
       await video.play().catch(() => {});
       const track = stream.getVideoTracks()[0];
       const caps: any = track?.getCapabilities?.() || {};
-      if (caps.focusMode?.includes?.('continuous')) track.applyConstraints({ advanced: [{ focusMode: 'continuous' } as any] }).catch(() => {});
       if (caps.torch) {
         const b = root.querySelector('[data-torch]') as HTMLButtonElement;
         b.hidden = false;
@@ -184,6 +188,7 @@ export function openScanner(opts: ScanOptions = {}): Promise<string> {
       catch { return fail('The scanner could not start. Check the internet connection and try again.'); }
 
       // Read only what is inside the frame (plus a margin): faster, and other codes on the label are ignored.
+      let last = '', seen = 0, misses = 0;
       const tick = async () => {
         if (done) return;
         const vw = video.videoWidth, vh = video.videoHeight;
@@ -198,9 +203,12 @@ export function openScanner(opts: ScanOptions = {}): Promise<string> {
           canvas.width = Math.round(sw); canvas.height = Math.round(sh);
           ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
           try {
-            const codes = await detector.detect(canvas);
-            const v = codes?.find(c => c.rawValue?.trim())?.rawValue?.trim();
-            if (v && !done) {
+            const codes = (await detector.detect(canvas)) as { rawValue: string; format?: string }[];
+            const hit = codes?.find(c => plausible(c.rawValue?.trim(), c.format));
+            const v = hit?.rawValue.trim();
+            if (v && v !== last) { last = v; seen = 1; } else if (v) seen++;
+            if (!v) { misses++; if (misses > 3) { last = ''; seen = 0; misses = 0; } } else misses = 0;
+            if (v && seen >= 2 && !done) {
               root.classList.add('hit');
               beep();
               navigator.vibrate?.(40);

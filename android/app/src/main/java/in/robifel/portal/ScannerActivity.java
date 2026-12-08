@@ -87,9 +87,8 @@ public class ScannerActivity extends AppCompatActivity {
         reader = new MultiFormatReader();
         Map<DecodeHintType, Object> hints = new EnumMap<>(DecodeHintType.class);
         List<BarcodeFormat> formats = qr ? Arrays.asList(BarcodeFormat.QR_CODE) : Arrays.asList(
-                BarcodeFormat.CODE_128, BarcodeFormat.CODE_39, BarcodeFormat.CODE_93, BarcodeFormat.CODABAR,
-                BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A, BarcodeFormat.UPC_E, BarcodeFormat.ITF,
-                BarcodeFormat.QR_CODE, BarcodeFormat.DATA_MATRIX, BarcodeFormat.PDF_417);
+                // only what labels and packs carry; loose formats (codabar, itf, upc_e...) misread text and lines
+                BarcodeFormat.CODE_128, BarcodeFormat.CODE_39, BarcodeFormat.EAN_13, BarcodeFormat.QR_CODE);
         hints.put(DecodeHintType.POSSIBLE_FORMATS, formats);
         hints.put(DecodeHintType.TRY_HARDER, Boolean.TRUE);
         reader.setHints(hints);
@@ -227,8 +226,14 @@ public class ScannerActivity extends AppCompatActivity {
             } finally {
                 reader.reset();
             }
-            if (r != null && r.getText() != null && !r.getText().trim().isEmpty() && done.compareAndSet(false, true)) {
-                String value = r.getText().trim();
+            String v = r != null && r.getText() != null ? r.getText().trim() : "";
+            boolean ok = !v.isEmpty() && (r.getBarcodeFormat() == BarcodeFormat.QR_CODE ? v.length() >= 3
+                    : v.length() >= 6 && v.matches("[!-~ ]+") && v.matches(".*[0-9].*"));
+            if (!ok) { if (++misses > 3) { lastValue = ""; seen = 0; misses = 0; } }
+            else { misses = 0; if (v.equals(lastValue)) seen++; else { lastValue = v; seen = 1; } }
+            // the same value in two frames in a row, so a single misread never gets through
+            if (ok && seen >= 2 && done.compareAndSet(false, true)) {
+                String value = v;
                 runOnUiThread(() -> deliver(value));
             }
         } catch (Exception ignored) {
@@ -237,6 +242,9 @@ public class ScannerActivity extends AppCompatActivity {
             image.close();
         }
     }
+
+    private String lastValue = "";
+    private int seen = 0, misses = 0;
 
     private void deliver(String value) {
         overlay.setHit();

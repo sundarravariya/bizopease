@@ -135,9 +135,12 @@ export default function SpfClaims() {
     load();
   };
 
+  // On a phone a return that still needs work opens straight in the camera flow (one screen, not a form then a camera).
+  const touch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
   const openClaim = async (id: number) => {
     setMsg(null); setLabel(null); setPhotos([]); setRemovePhotos([]);
     const [c] = await odooCall<Claim[]>('flipkart.spf.claim', 'read_for_ui', [[id]], {});
+    if (touch && ['new', 'draft', 'error'].includes(c.state) && c.expectation !== 'dont_expect' && !c.send_error) { setCapture({ start: c }); return; }
     setOpen(c);
     setForm({ product_type: c.product_type || '', issue_type: c.issue_type || '', quantity_affected: c.quantity_affected || 1, description: c.description || '' });
   };
@@ -203,11 +206,11 @@ export default function SpfClaims() {
           <div className="grid gap-1">
             <span className="text-[13px]" style={{ color: 'var(--ink-3)' }}>Flipkart</span>
             <h1 className="text-[32px] font-medium tracking-[-0.02em]" style={{ color: 'var(--ink)' }}>SPF claims</h1>
-            <p className="text-sm" style={{ color: 'var(--ink-2)' }}>Returns you can claim on, up to 135 days after they reach you</p>
+            <p className="hidden sm:block text-sm" style={{ color: 'var(--ink-2)' }}>Returns you can claim on, up to 135 days after they reach you</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             <button type="button" onClick={() => setCapture({ start: null })}
-              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl text-sm font-medium active:scale-[0.97] transition-transform"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 h-12 sm:h-11 px-5 rounded-xl text-sm font-medium active:scale-[0.97] transition-transform"
               style={{ background: 'var(--primary-bg)', color: 'var(--primary-ink)' }}>
               <Camera size={16} strokeWidth={1.6} />Scan returns
             </button>
@@ -222,16 +225,16 @@ export default function SpfClaims() {
         </header>
 
         {summary && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="flex md:grid md:grid-cols-4 gap-2.5 md:gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
             {[
               ['To check', summary.new.count + summary.draft.count, rupees(summary.new.value + summary.draft.value) + ' in returns', false],
               ['Due in 15 days', summary.due_15_days, 'claim before the deadline', summary.due_15_days > 0],
               ['With Flipkart', summary.queued.count + summary.submitted.count, `${summary.queued.count} queued to send`, false],
               ['Approved', rupees(summary.approved.approved), `${summary.approved.count} claims`, false],
             ].map(([k, v, sub, urgent]) => (
-              <div key={String(k)} className="rounded-2xl p-4 grid gap-0.5" style={{ background: 'var(--card)', border: '1px solid var(--line)' }}>
+              <div key={String(k)} className="shrink-0 min-w-[148px] md:min-w-0 rounded-2xl p-3 md:p-4 grid gap-0.5" style={{ background: 'var(--card)', border: '1px solid var(--line)' }}>
                 <span className="text-xs" style={{ color: 'var(--ink-3)' }}>{k}</span>
-                <span className="text-[clamp(18px,5.5vw,24px)] font-medium tabular-nums tracking-[-0.01em] truncate" style={{ color: urgent ? 'var(--bad)' : 'var(--ink)' }}>{v}</span>
+                <span className="text-[20px] md:text-[24px] font-medium tabular-nums tracking-[-0.01em] truncate" style={{ color: urgent ? 'var(--bad)' : 'var(--ink)' }}>{v}</span>
                 <span className="text-xs" style={{ color: 'var(--ink-3)' }}>{sub}</span>
               </div>
             ))}
@@ -305,7 +308,7 @@ export default function SpfClaims() {
                   <dt className={t.ink3}>Value</dt><dd className="tabular-nums">{rupees(open.total_price)} · {open.quantity} unit{open.quantity === 1 ? '' : 's'}</dd>
                   <dt className={t.ink3}>Return</dt><dd>{open.return_reason || open.return_type}</dd>
                   <dt className={t.ink3}>Tracking</dt><dd className="font-mono">{open.tracking_id || '—'}</dd>
-                  <dt className={t.ink3}>Claim by</dt><dd>{open.deadline} ({open.days_left} days)</dd>
+                  <dt className={t.ink3}>Claim by</dt><dd>{open.deadline} ({daysLeft(open.deadline)} days)</dd>
                   <dt className={t.ink3}>Status</dt><dd>{open.claim_status || STATE_LABEL[open.state as State]}{open.approved_amount ? ` · ${rupees(open.approved_amount)} approved` : ''}</dd>
                 </dl>
               </div>
@@ -375,21 +378,20 @@ export default function SpfClaims() {
                       <video src={`/web/content/${open.video.id}`} controls playsInline preload="metadata" className="w-full max-h-56 rounded-lg bg-black" />
                     </div>
                   )}
-                  <label className={`grid gap-1.5 text-xs ${t.ink3}`}>
-                    <span className="flex items-center justify-between gap-2">Description
-                      <span className="flex flex-wrap gap-1.5 justify-end"><button type="button" disabled={!form.issue_type || aiBusy}
+                  <div className={`grid gap-2 text-xs ${t.ink3}`}>
+                    <span>Description · choose the issue, then Write with AI or pick a draft</span>
+                    <span className="flex flex-wrap gap-1.5"><button type="button" disabled={!form.issue_type || aiBusy}
                           onClick={async () => { setAiBusy(true); setMsg(null);
                             try { const text = await odooCall<string>('flipkart.spf.claim', 'ai_describe', [open.id, form.product_type, form.issue_type, form.quantity_affected, form.description, photos.length + (label ? 1 : 0), !!open.video], {}); setForm(f => ({ ...f, description: text })); }
                             catch (e: any) { setMsg({ ok: false, text: e?.message || 'AI could not write it' }); }
                             setAiBusy(false); }}
-                          className={`h-7 px-2 rounded-md text-[12px] font-medium disabled:opacity-40`} style={{ background: 'var(--primary-bg)', color: 'var(--primary-ink)' }}>{aiBusy ? 'Writing' : 'Write with AI'}</button>{(send?.drafts || []).map(d => (
+                          className={`h-8 px-2.5 rounded-lg text-[12px] font-medium disabled:opacity-40`} style={{ background: 'var(--primary-bg)', color: 'var(--primary-ink)' }}>{aiBusy ? 'Writing' : 'Write with AI'}</button>{(send?.drafts || []).map(d => (
                         <button key={d.name + d.text.slice(0, 8)} type="button" disabled={!form.issue_type}
                           onClick={() => setForm(f => ({ ...f, description: fillDraft(d.text, open, f.product_type, f.issue_type, f.quantity_affected) }))}
-                          className={`h-7 px-2 rounded-md border text-[12px] ${t.line} ${t.ink2} disabled:opacity-40`}>{d.name || 'Draft'}</button>))}</span>
-                    </span>
+                          className={`h-8 px-2.5 rounded-lg border text-[12px] ${t.line} ${t.ink2} disabled:opacity-40`}>{d.name || 'Draft'}</button>))}</span>
                     <textarea rows={5} className={`w-full px-3 py-2 rounded-lg border text-sm leading-relaxed ${t.field}`} value={form.description}
-                      onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="What was wrong with the return, in plain words" />
-                  </label>
+                      onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="What was wrong with the return, in plain words" aria-label="Description" />
+                  </div>
                 </>
               ) : (
                 <div className={`text-sm grid gap-1 ${t.ink2}`}>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Override the Capacitor library defaults (#3F51B5 blue) everywhere they show. -->
+    <color name="colorPrimary">#141414</color>
+    <color name="colorPrimaryDark">#141414</color>
+    <color name="colorAccent">#E8D47A</color>
+    <color name="splash_bg">#F7F6F3</color>
+    <color name="splash_icon_bg">#141414</color>
+</resources>
