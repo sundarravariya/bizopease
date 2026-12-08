@@ -11,11 +11,19 @@ interface Remote { versionCode: number; versionName: string; url: string; notes?
 
 const DISMISS_KEY = 'apk_update_dismissed';
 
-async function installInApp(url: string, onProgress: (pct: number) => void) {
+async function installInApp(url: string, versionCode: number, onProgress: (pct: number) => void) {
   const { Filesystem, Directory } = await import('@capacitor/filesystem');
   const { FileTransfer } = await import('@capacitor/file-transfer');
   const { FileOpener } = await import('@capacitor-community/file-opener');
-  const { uri } = await Filesystem.getUri({ directory: Directory.Cache, path: 'BizOpease-update.apk' });
+  // One file per version, old downloads removed, and a fresh URL: otherwise the phone can hand the installer
+  // the APK it downloaded last time (same name, same address) and the "update" installs the old version again.
+  try {
+    const { files } = await Filesystem.readdir({ directory: Directory.Cache, path: '' });
+    await Promise.all(files.filter(f => /^BizOpease.*\.apk$/i.test(f.name))
+      .map(f => Filesystem.deleteFile({ directory: Directory.Cache, path: f.name }).catch(() => {})));
+  } catch { /* nothing to clean */ }
+  const { uri } = await Filesystem.getUri({ directory: Directory.Cache, path: `BizOpease-${versionCode}.apk` });
+  url += (url.includes('?') ? '&' : '?') + `v=${versionCode}&t=${Date.now()}`;
   const sub = await FileTransfer.addListener('progress', p => {
     if (p.type === 'download' && p.contentLength > 0) onProgress(Math.min(99, Math.round((p.bytes / p.contentLength) * 100)));
   });
@@ -68,7 +76,7 @@ export default function AppUpdateBanner() {
     setError('');
     if (!inApp) { setManual(true); return; }
     busy.current = true; setPct(0);
-    try { await installInApp(abs, setPct); }
+    try { await installInApp(abs, Number(remote.versionCode), setPct); }
     catch (e: any) {
       const m = String(e?.message || e || '');
       setError(/permission|unknown sources|install/i.test(m)
