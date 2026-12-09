@@ -16,7 +16,7 @@ import ClaimCapture, { fillDraft, type Claim, type Draft, type SavePayload } fro
 type State = 'new' | 'draft' | 'queued' | 'submitted' | 'approved' | 'rejected' | 'skipped' | 'error';
 interface Row { id: number; order_id: string; sku: string; title: string; total_price: number; product_image: string;
   return_reason: string; deadline: string; state: State; tracking_id: string; claim_status: string; approved_amount: number;
-  account_id: [number, string] | false; expectation: string }
+  account_id: [number, string] | false; expectation: string; submitted_at: string | false; claim_amount: number; issue_type: string }
 interface Pending { name: string; data: string; preview: string }
 interface SendSettings { per_run: number; gap_min: number; gap_max: number; daily_max: number; times: string[]; drafts: Draft[]; sent_today: number }
 
@@ -30,6 +30,17 @@ const TABS: { key: string; label: string; states: State[] }[] = [
 ];
 const STATE_LABEL: Record<State, string> = { new: 'To check', draft: 'Prepared', queued: 'Queued', submitted: 'Submitted',
   approved: 'Approved', rejected: 'Rejected', skipped: 'No claim', error: 'Send failed' };
+// Flipkart's codes in plain words.
+const STATUS_TEXT: Record<string, string> = { PROCESSING: 'With Flipkart', APPROVED: 'Approved', REJECTED: 'Rejected', AUTO_CLOSE: 'Auto-closed',
+  SUBMITTED: 'Submitted', SETTLED: 'Paid', PAID: 'Paid' };
+const statusText = (code: string, state: State) => STATUS_TEXT[(code || '').toUpperCase()] || (code ? plain(code) : STATE_LABEL[state]);
+const plain = (t: string) => { const x = (t || '').replace(/_/g, ' ').trim().toLowerCase(); return x ? x[0].toUpperCase() + x.slice(1) : ''; };
+const shortDate = (d: string | false) => d ? new Date(d.replace(' ', 'T') + 'Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' }) : '';
+// To check: closest deadline first. Everything with Flipkart: newest claim first, so fresh results are on top.
+const ORDER: Record<string, string> = { todo: 'deadline asc, id asc', queued: 'write_date desc, id desc', sent: 'submitted_at desc nulls last, id desc',
+  approved: 'submitted_at desc nulls last, id desc', rejected: 'submitted_at desc nulls last, id desc', skipped: 'write_date desc, id desc' };
+const FIELDS = ['id', 'order_id', 'sku', 'title', 'total_price', 'product_image', 'return_reason', 'deadline', 'state', 'tracking_id', 'claim_status',
+  'approved_amount', 'account_id', 'expectation', 'submitted_at', 'claim_amount', 'issue_type'];
 const rupees = (n: number) => '₹' + Math.round(n || 0).toLocaleString('en-IN');
 const daysLeft = (d: string) => d ? Math.ceil((new Date(d + 'T23:59:59').getTime() - Date.now()) / 86400000) : 0;
 
@@ -87,7 +98,7 @@ export default function SpfClaims() {
     const states = TABS.find(x => x.key === tab)!.states;
     try {
       const [r, s, n] = await Promise.all([
-        searchRead<Row>('flipkart.spf.claim', { domain: [['state', 'in', states]], limit: PAGE, offset: 0, order: 'deadline asc, id asc', fields: ['id', 'order_id', 'sku', 'title', 'total_price', 'product_image', 'return_reason', 'deadline', 'state', 'tracking_id', 'claim_status', 'approved_amount', 'account_id', 'expectation'] }),
+        searchRead<Row>('flipkart.spf.claim', { domain: [['state', 'in', states]], limit: PAGE, offset: 0, order: ORDER[tab], fields: FIELDS }),
         odooCall<any>('flipkart.spf.claim', 'summary', [], {}),
         searchCount('flipkart.spf.claim', [['state', 'in', states]]),
       ]);
@@ -99,7 +110,7 @@ export default function SpfClaims() {
     const states = TABS.find(x => x.key === tab)!.states;
     setMoreBusy(true);
     try {
-      const r = await searchRead<Row>('flipkart.spf.claim', { domain: [['state', 'in', states]], limit: PAGE, offset: rows.length, order: 'deadline asc, id asc', fields: ['id', 'order_id', 'sku', 'title', 'total_price', 'product_image', 'return_reason', 'deadline', 'state', 'tracking_id', 'claim_status', 'approved_amount', 'account_id', 'expectation'] });
+      const r = await searchRead<Row>('flipkart.spf.claim', { domain: [['state', 'in', states]], limit: PAGE, offset: rows.length, order: ORDER[tab], fields: FIELDS });
       setRows(prev => [...prev, ...(r || []).filter(x => !prev.some(p => p.id === x.id))]);
     } catch (e: any) { setMsg({ ok: false, text: e?.message || 'Could not load more' }); }
     setMoreBusy(false);
@@ -271,13 +282,14 @@ export default function SpfClaims() {
                   </div>
                   <div className="min-w-0 grid gap-0.5">
                     <span className={`text-sm font-medium font-mono truncate ${t.ink}`}>{r.sku || r.title}</span>
-                    <span className={`text-xs truncate ${t.ink3}`}><span className="font-mono">{r.order_id}</span> · {r.return_reason || 'Return'}{r.account_id ? ` · ${r.account_id[1]}` : ''}</span>
+                    <span className={`text-xs truncate ${t.ink3}`}><span className="font-mono">{r.order_id}</span> · {plain(['new', 'draft', 'error', 'queued'].includes(r.state) ? (r.return_reason || 'Return') : (r.issue_type || r.return_reason || 'Return'))}{r.account_id ? ` · ${r.account_id[1]}` : ''}{r.submitted_at && !['new', 'draft', 'error'].includes(r.state) ? ` · claimed ${shortDate(r.submitted_at)}` : ''}</span>
                   </div>
                   <div className="grid justify-items-end gap-1">
-                    <span className={`text-sm tabular-nums ${t.ink}`}>{r.state === 'approved' ? rupees(r.approved_amount) : rupees(r.total_price)}</span>
+                    <span className={`text-sm tabular-nums ${t.ink}`} title={r.state === 'approved' ? `Paid ${rupees(r.approved_amount)} of ${rupees(r.claim_amount || r.total_price)}` : undefined}>
+                      {r.state === 'approved' ? rupees(r.approved_amount) : rupees(r.total_price)}{r.state === 'approved' && (r.claim_amount || r.total_price) > r.approved_amount + 1 ? <span className={`text-xs ${t.ink3}`}> of {rupees(r.claim_amount || r.total_price)}</span> : null}</span>
                     {['new', 'draft', 'error'].includes(r.state)
                       ? <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded ${left <= 15 ? 'text-[#b3402f] bg-[#b3402f]/10' : `${t.ink3} ${t.sunk}`}`}>{left} days left</span>
-                      : <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded ${chip(r.state)}`}>{r.claim_status || STATE_LABEL[r.state]}</span>}
+                      : <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded ${chip(r.state)}`}>{statusText(r.claim_status, r.state)}</span>}
                   </div>
                 </button>
               );
@@ -309,7 +321,7 @@ export default function SpfClaims() {
                   <dt className={t.ink3}>Return</dt><dd>{open.return_reason || open.return_type}</dd>
                   <dt className={t.ink3}>Tracking</dt><dd className="font-mono">{open.tracking_id || '—'}</dd>
                   <dt className={t.ink3}>Claim by</dt><dd>{open.deadline} ({daysLeft(open.deadline)} days)</dd>
-                  <dt className={t.ink3}>Status</dt><dd>{open.claim_status || STATE_LABEL[open.state as State]}{open.approved_amount ? ` · ${rupees(open.approved_amount)} approved` : ''}</dd>
+                  <dt className={t.ink3}>Status</dt><dd>{statusText(open.claim_status, open.state as State)}{open.approved_amount ? ` · ${rupees(open.approved_amount)} approved` : ''}</dd>
                 </dl>
               </div>
               {open.send_error && <p className="text-sm text-[#b3402f]">Last send failed: {open.send_error}</p>}
