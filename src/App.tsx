@@ -47,6 +47,7 @@ const Dashboard         = lazy(() => import('./components/modules/Dashboard'));
 const Overview          = lazy(() => import('./components/modules/Overview'));
 const Catalog           = lazy(() => import('./components/modules/Catalog'));
 const NewListing        = lazy(() => import('./components/modules/NewListing'));
+const ListingDefaults   = lazy(() => import('./components/modules/ListingDefaults'));
 const KeywordResearch   = lazy(() => import('./components/modules/FlipkartOS/KeywordResearch'));
 const PriceWatch        = lazy(() => import('./components/modules/FlipkartOS/PriceWatch'));
 const FollowUps         = lazy(() => import('./components/modules/FlipkartOS/FollowUps'));
@@ -204,6 +205,7 @@ function InnerApp() {
           {/* ─── Dashboard ─── */}
           <Route path="dashboard" element={<Suspense fallback={<PageLoader />}><HomeSwitch /></Suspense>} />
           <Route path="catalog" element={<Suspense fallback={<PageLoader />}><Catalog /></Suspense>} />
+          <Route path="catalog/defaults" element={<Suspense fallback={<PageLoader />}><ListingDefaults /></Suspense>} />
           <Route path="catalog/new" element={<Suspense fallback={<PageLoader />}><NewListing /></Suspense>} />
           <Route path="catalog/new/:id" element={<Suspense fallback={<PageLoader />}><NewListing /></Suspense>} />
           <Route path="flipkart/keywords" element={<Suspense fallback={<PageLoader />}><KeywordResearch /></Suspense>} />

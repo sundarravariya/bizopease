@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AlertCircle, Check, Copy, ImagePlus, Loader2, Sparkles, X } from 'lucide-react';
+import { AlertCircle, Check, CircleHelp, Copy, ImagePlus, Loader2, Sparkles, X } from 'lucide-react';
 import { useNav } from '../layout/nav';
 import { odooCall } from '../../services/odoo';
 import { PageHeader } from '../ui/Page';
@@ -10,13 +10,13 @@ import { syncNote } from './FlipkartOS/KeywordResearch';
 // and anything it could not prove is marked "Please confirm". Approving keeps it here: nothing is sent to Flipkart.
 
 type Val = string | string[] | Record<string, number | string>;
-interface Field { name: string; label: string; help: string; section: string; required: boolean; many: boolean; type: string; allowed: string[]; unit: string; value: Val; from: string; why: string }
+interface Field { name: string; label: string; help: string; section: string; in_title?: boolean; max?: number; required: boolean; many: boolean; type: string; allowed: string[]; unit: string; value: Val; from: string; why: string }
 interface Listing {
-  id: number; name: string; brand: string; vertical: string; notes: string; state: string; photos: number[]; filled: boolean; fields: Field[]; missing: string[]; to_check: string[];
+  id: number; name: string; brand: string; vertical: string; notes: string; title_pattern?: string; account_id?: number | false; account?: string; state: string; photos: number[]; filled: boolean; fields: Field[]; missing: string[]; to_check: string[];
   research: null | { searches: string[]; found: number; errors: string[]; keywords: { query: string; volume: number }[]; top: { title: string; price: number; rating: number; ratings: number; path: string }[] };
   settlement: number; margin: number | null; build: { step: string; error: string }; sync_seen: number | false;
 }
-interface Options { verticals: string[]; brands: string[]; photos_ready: boolean; text_ready: boolean; open: { id: number; name: string }[] }
+interface Options { accounts?: { id: number; name: string; set: boolean }[]; verticals: string[]; brands: string[]; photos_ready: boolean; text_ready: boolean; open: { id: number; name: string }[] }
 
 const card = { background: 'var(--card)', border: '1px solid var(--line)' } as const;
 const input = 'w-full min-w-0 h-11 px-3 rounded-xl text-sm focus-visible:outline-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 disabled:opacity-60';
@@ -24,7 +24,8 @@ const inputStyle = { background: 'var(--card)', border: '1px solid var(--line)',
 const press = 'active:scale-[0.97] transition-transform duration-100 motion-reduce:transition-none motion-reduce:active:scale-100';
 const primary = { background: 'var(--primary-bg)', color: 'var(--primary-ink)' } as const;
 const STEPS = [['photos', 'Reading your photos'], ['research', 'Checking top listings and keywords'], ['fill', 'Filling Flipkart’s fields']] as const;
-const FROM: Record<string, string> = { photo: 'From photo', notes: 'From your note', writing: 'Written by AI', saved: 'Saved for this brand', standard: 'Standard', you: 'You' };
+const FROM: Record<string, string> = { photo: 'From photo', notes: 'From your note', writing: 'Written by AI', saved: 'Saved for this brand', account: 'Set for this account', standard: 'Standard', you: 'You' };
+const LAST = 'new-listing-account';
 const inr = (n: number) => '₹' + Math.round(n || 0).toLocaleString('en-IN');
 const nice = (v: string) => { const s = v.replace(/_/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); };
 const countries = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
@@ -58,14 +59,18 @@ function Start() {
   const { prefix } = useNav();
   const [opt, setOpt] = useState<Options | null>(null);
   const [files, setFiles] = useState<{ file: File; url: string }[]>([]);
-  const [f, setF] = useState({ brand: '', vertical: '', notes: '', sku: '', mrp: '', price: '', cost: '' });
+  const [f, setF] = useState({ account: '', brand: '', vertical: '', notes: '', sku: '', mrp: '', price: '', cost: '' });
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [over, setOver] = useState(false);
   const made = useRef(0);                       // kept, so a failed upload can be retried without a second product
   const sent = useRef(new Set<File>());
   const urls = useRef<string[]>([]);
-  useEffect(() => { odooCall<Options>('mp.new.listing', 'options', [], {}).then(setOpt).catch(e => setError(e?.message || 'Could not load')); }, []);
+  useEffect(() => { odooCall<Options>('mp.new.listing', 'options', [], {}).then(o => {
+    setOpt(o);
+    const all = o.accounts || [], last = Number(localStorage.getItem(LAST)), pick = all.length === 1 ? all[0] : all.find(a => a.id === last);
+    if (pick) setF(x => ({ ...x, account: x.account || String(pick.id) }));
+  }).catch(e => setError(e?.message || 'Could not load')); }, []);
   useEffect(() => () => urls.current.forEach(URL.revokeObjectURL), []);
 
   const add = (list: FileList | null) => {
@@ -83,7 +88,8 @@ function Start() {
     if (Number(f.price) > Number(f.mrp) && f.mrp) { setError('The selling price is higher than the MRP'); return; }
     try {
       setBusy('Saving');
-      if (!made.current) made.current = await odooCall<number>('mp.new.listing', 'create_new', [f], {});
+      try { localStorage.setItem(LAST, f.account); } catch { /* only a convenience */ }
+      made.current = await odooCall<number>('mp.new.listing', 'create_new', [{ ...f, id: made.current || false }], {});   // a retry saves what was edited since
       for (const [i, x] of files.entries()) {
         if (sent.current.has(x.file)) continue;
         setBusy(`Uploading photo ${i + 1} of ${files.length}`);
@@ -94,7 +100,9 @@ function Start() {
       go(prefix(`/catalog/new/${made.current}`), { replace: true });
     } catch (e: any) { setError(e?.message || 'Could not start'); setBusy(''); }
   };
-  const ready = f.brand.trim() && (files.length || f.notes.trim());
+  const accounts = opt?.accounts || [];
+  const account = accounts.find(a => String(a.id) === f.account);
+  const ready = (!accounts.length || account) && f.brand.trim() && (files.length || f.notes.trim());
 
   return (
     <div className="grid gap-5 max-w-[760px] w-full mx-auto">
@@ -128,6 +136,12 @@ function Start() {
 
         <section className="rounded-[20px] p-4 sm:p-5 grid gap-4" style={card}>
           <h2 className="text-[15px] font-medium">Product</h2>
+          {!!accounts.length && (
+            <div className="grid gap-1.5">
+              <Labelled label="Flipkart account"><select value={f.account} onChange={set('account')} className={input} style={inputStyle}><option value="" disabled>Choose</option>{accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></Labelled>
+              {account && <p className="text-xs" style={{ color: account.set ? 'var(--ink-3)' : 'var(--warn)' }}>{account.set ? 'Shipping, package, tax and maker details come from this account’s fixed details. ' : 'No fixed details are set for this account yet. '}
+                <button type="button" onClick={() => go(prefix(`/catalog/defaults?account=${account.id}`))} className="no-min underline underline-offset-2">{account.set ? 'Change' : 'Set them once'}</button></p>}
+            </div>)}
           <div className="grid sm:grid-cols-2 gap-4">
             <Labelled label="Brand"><input list="nl-brands" value={f.brand} onChange={set('brand')} className={input} style={inputStyle} autoComplete="off" /><datalist id="nl-brands">{opt?.brands.map(b => <option key={b} value={b} />)}</datalist></Labelled>
             <Labelled label="Category"><select value={f.vertical} onChange={set('vertical')} className={input} style={inputStyle}>
@@ -159,7 +173,9 @@ function Review({ id }: { id: number }) {
   const { prefix } = useNav();
   const [d, setD] = useState<Listing | null>(null);
   const [error, setError] = useState('');
+  const [note, setNote] = useState('');
   const [verticals, setVerticals] = useState<string[]>([]);
+  const [accounts, setAccounts] = useState<NonNullable<Options['accounts']>>([]);
   const [busy, setBusy] = useState(false);
   const [onlyOpen, setOnlyOpen] = useState(false);
   const alive = useRef(true);
@@ -170,7 +186,7 @@ function Review({ id }: { id: number }) {
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => {
     call<Listing>('open').then(r => alive.current && setD(r)).catch(e => alive.current && setError(e?.message || 'Could not open'));
-    odooCall<Options>('mp.new.listing', 'options', [], {}).then(o => alive.current && setVerticals(o.verticals)).catch(() => {});
+    odooCall<Options>('mp.new.listing', 'options', [], {}).then(o => { if (alive.current) { setVerticals(o.verticals); setAccounts(o.accounts || []); } }).catch(() => {});
   }, [call]);
 
   // While AI works: ask every 2.5 s, and load the result once when it stops. A dropped connection just tries again.
@@ -188,18 +204,29 @@ function Review({ id }: { id: number }) {
   }, [step, call]);
 
   const save = useCallback((vals: Record<string, Val>) => {
-    const p = queue.current.then(() => call<Listing>('save', [vals])).then(r => { if (alive.current) { setD(r); setError(''); } });
+    const p = queue.current.then(() => call<Listing>('save', [vals])).then(r => { if (alive.current) { setD(r); setError(''); } return r; });
     queue.current = p.catch(() => {});
     return p;
   }, [call]);
   const act = async (fn: () => Promise<Listing | void>) => {
-    setBusy(true); setError('');
+    setBusy(true); setError(''); setNote('');
     try { await queue.current; const r = await fn(); if (r && alive.current) setD(r); } catch (e: any) { if (alive.current) setError(e?.message || 'Could not do that'); }
     if (alive.current) setBusy(false);
   };
   const fill = (again: boolean) => act(async () => { const s = await call<Listing['build']>('build', [again]); setD(x => x && { ...x, build: s }); });
   const category = (v: string) => act(async () => { await call('set_category', [v]); return call<Listing>('open'); });
-  const addPhotos = (list: FileList | null) => { const files = [...(list || [])]; if (files.length) act(async () => { for (const x of files) await call('add_photo', [x.name, await shrink(x)]); return call<Listing>('open'); }); };
+  const addPhotos = (list: FileList | null) => { const files = [...(list || [])]; if (files.length) act(async () => {
+    try { for (const x of files) await call('add_photo', [x.name, await shrink(x)]); }
+    finally { const r = await call<Listing>('open'); if (alive.current) setD(r); }      // show the ones that did upload
+  }); };
+  const approve = () => act(async () => {
+    if (document.querySelector('[data-unsaved]')) throw new Error('One change was not saved. Fix the field marked in red first.');
+    return call<Listing>('approve');
+  });
+  const meesho = () => act(async () => {
+    const made = await odooCall<number[]>('mp.catalog', 'create_drafts', [[id], ['meesho']], {});
+    if (alive.current) setNote(made.length ? 'Saved as a Meesho draft. Open the product in Catalog to edit it.' : 'This product already has a Meesho listing in Catalog.');
+  });
 
   const open = useMemo(() => new Set([...(d?.missing || []), ...(d?.to_check || [])]), [d]);
   const sections = useMemo(() => {
@@ -229,8 +256,10 @@ function Review({ id }: { id: number }) {
   return (
     <div className="grid gap-5 pb-24">
       <PageHeader eyebrow="New listing" title={d.name} actions={[
-        { label: 'Fill empty fields again', hint: 'Keeps everything you typed', icon: Sparkles, onClick: () => fill(false), disabled: locked },
+        { label: 'Fill again with AI', hint: 'Keeps everything you typed or confirmed', icon: Sparkles, onClick: () => fill(false), disabled: locked },
         { label: 'Read photos and top listings again', icon: ImagePlus, onClick: () => fill(true), disabled: locked },
+        { label: 'Save as Meesho draft', hint: 'Copies the text, price and photos', onClick: meesho, disabled: locked || !d.filled },
+        { label: 'Fixed details per account', onClick: () => go(prefix(`/catalog/defaults${d.account_id ? `?account=${d.account_id}` : ''}`)) },
         { label: 'Start another listing', onClick: () => go(prefix('/catalog/new')) }]} />
 
       {step && (
@@ -244,6 +273,7 @@ function Review({ id }: { id: number }) {
       {!step && d.build.error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 text-sm" style={{ ...card, color: 'var(--bad)' }}><span className="min-w-0 break-words">{d.build.error}</span>
         <button type="button" disabled={busy} onClick={() => fill(false)} className={`h-10 px-4 rounded-xl text-[13px] font-medium ${press}`} style={primary}>Try again</button></div>}
       {error && <p role="alert" className="text-sm" style={{ color: 'var(--bad)' }}>{error}</p>}
+      {note && <p role="status" className="text-sm" style={{ color: 'var(--good)' }}>{note}</p>}
       {!d.fields.length && syncNote(d.sync_seen) && <p className="text-[13px]" style={{ color: 'var(--warn)' }}>{syncNote(d.sync_seen)}</p>}
 
       <div className="grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)] items-start">
@@ -256,6 +286,8 @@ function Review({ id }: { id: number }) {
               {d.photos.length < 10 && <label className="aspect-square rounded-xl grid place-items-center cursor-pointer focus-within:outline focus-within:outline-2" aria-label="Add photos" style={{ border: '1.5px dashed var(--ink-3)', color: 'var(--ink-2)', opacity: locked ? 0.4 : 1 }}><ImagePlus size={19} strokeWidth={1.5} />
                 <input type="file" accept="image/*" multiple disabled={locked} className="sr-only" onChange={e => { addPhotos(e.target.files); e.target.value = ''; }} /></label>}
             </div>
+            {!!accounts.length && <Labelled label="Flipkart account"><select value={d.account_id || ''} disabled={locked} onChange={e => { const v = Number(e.target.value); act(() => call<Listing>('set_account', [v])); }} className={input} style={inputStyle}>
+              <option value="" disabled>Choose</option>{accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></Labelled>}
             <Labelled label="Category"><select value={d.vertical} disabled={locked} onChange={e => category(e.target.value)} className={input} style={inputStyle}>
               <option value="" disabled>Choose</option>{[...new Set([d.vertical, ...verticals])].filter(Boolean).map(v => <option key={v} value={v}>{nice(v)}</option>)}</select></Labelled>
             {d.filled && <dl className="grid gap-1.5 text-[13px] pt-1">
@@ -282,6 +314,7 @@ function Review({ id }: { id: number }) {
           {!!d.fields.length && !working && <div className="flex flex-wrap items-center justify-between gap-3 text-[13px]"><span style={{ color: 'var(--ink-2)' }}>{left ? `${d.missing.length} to fill, ${d.to_check.length} to confirm` : 'Everything needed is filled'}</span>
             {(left > 0 || onlyOpen) && <label className="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={onlyOpen} onChange={e => setOnlyOpen(e.target.checked)} className="w-4 h-4 accent-[var(--ink)]" />Show only these</label>}</div>}
           {onlyOpen && !sections.length && <p className="rounded-[20px] p-8 text-center text-sm" style={{ ...card, color: 'var(--ink-3)' }}>Nothing left to fill or confirm.</p>}
+          {!working && <TitlePreview pattern={d.title_pattern || ''} fields={d.fields} />}
           {!working && sections.map(([name, fields]) => (
             <section key={name} className="rounded-[20px] p-4 sm:p-5 grid sm:grid-cols-2 gap-5 items-start" style={card}>
               <h2 className="text-[15px] font-medium sm:col-span-2">{name}</h2>
@@ -295,7 +328,7 @@ function Review({ id }: { id: number }) {
         <div className="fixed inset-x-3 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 z-40 flex items-center gap-3 p-2 pl-4 rounded-2xl shadow-2xl bottom-[calc(env(safe-area-inset-bottom)+84px)] lg:bottom-6" style={{ background: 'var(--ink)', color: 'var(--page)' }}>
           <span className="text-[13px] mr-auto md:min-w-[220px]">{approved ? 'Approved. Not sent to Flipkart yet.' : left ? `${left} ${left === 1 ? 'field' : 'fields'} left` : 'Ready to approve'}</span>
           {approved ? <Check size={18} className="mr-3" /> : left ? <button type="button" onClick={nextField} className={`h-10 px-4 rounded-xl text-[13px] font-medium ${press}`} style={{ background: 'var(--page)', color: 'var(--ink)' }}>Next field</button>
-            : <button type="button" disabled={busy} onClick={() => act(() => call<Listing>('approve'))} className={`h-10 px-4 rounded-xl text-[13px] font-medium disabled:opacity-50 ${press}`} style={{ background: 'var(--page)', color: 'var(--ink)' }}>Approve</button>}
+            : <button type="button" disabled={busy} onClick={approve} className={`h-10 px-4 rounded-xl text-[13px] font-medium disabled:opacity-50 ${press}`} style={{ background: 'var(--page)', color: 'var(--ink)' }}>Approve</button>}
         </div>
       )}
     </div>
@@ -307,13 +340,36 @@ const SECTIONS = ['Identifying Attributes', 'General', 'In the Box', 'Price deta
 const PACK = [['length', 'Length cm'], ['breadth', 'Breadth cm'], ['height', 'Height cm'], ['weight', 'Weight kg']] as const;
 
 // One Flipkart field. Saves by itself when you leave it; "Looks right" confirms what AI was not sure about.
-function FieldRow({ f, locked, save, missing }: { f: Field; locked: boolean; save: (v: Record<string, Val>) => Promise<unknown>; missing: boolean }) {
+// The title Flipkart will make: its own pattern for this category, filled with the values below. Parts without a value drop out.
+function titleFrom(pattern: string, fields: Field[]) {
+  const say = (n: string) => { const f = fields.find(x => x.name === n); return f ? asText(f.value).split('\n').join(', ').trim() : ''; };
+  return pattern
+    .replace(/(?:pack|set) of:?\s*\{\{(\w+)\}\}/gi, (m, n) => (Number(say(n)) > 1 ? m : ''))       // Flipkart leaves out "Pack of 1"
+    .replace(/\{\{(\w+)\}\}(\s(?:mm|cm|m|A|W|V|ml|l|g|kg|mAh)\b)?/g, (_m, n, unit) => (say(n) ? say(n) + (unit || '') : ''))
+    .replace(/compatible with\s*(?=[,)])/gi, '').replace(/\(\s*(?:,\s*)+/g, '(').replace(/,\s*(?=[,)])/g, '').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function TitlePreview({ pattern, fields }: { pattern: string; fields: Field[] }) {
+  const parts = fields.filter(f => f.in_title);
+  const title = titleFrom(pattern, fields);
+  if (!pattern || !title) return null;
+  return (
+    <section aria-label="Flipkart title" className="rounded-[20px] p-4 sm:p-5 grid gap-1.5" style={card}>
+      <div className="flex items-baseline justify-between gap-3 text-[13px]"><h2 className="font-medium" style={{ color: 'var(--title)' }}>Flipkart title</h2><span className="tabular-nums shrink-0" style={{ color: 'var(--ink-3)' }}>{title.length} characters</span></div>
+      <p className="text-[17px] leading-snug break-words">{title}</p>
+      <p className="text-[13px]" style={{ color: 'var(--ink-3)' }}>In this category Flipkart makes it from {parts.map(f => f.label).join(', ')}.{pattern.includes('{{brand}}') ? '' : ' It adds the brand in front.'}</p>
+    </section>
+  );
+}
+
+function FieldRow({ f, locked, save, missing }: { f: Field; locked: boolean; save: (v: Record<string, Val>) => Promise<Listing>; missing: boolean }) {
   const pack = f.type === 'ENTITY';
   const saved = pack ? JSON.stringify(f.value || {}) : asText(f.value);
   const [text, setText] = useState(saved);
   const [state, setState] = useState<'' | 'saving' | 'saved'>('');
   const [err, setErr] = useState('');
   const [copied, setCopied] = useState(false);
+  const [help, setHelp] = useState(false);
   const base = useRef(saved);
   useEffect(() => { setText(t => (t === base.current ? saved : t)); base.current = saved; }, [saved]);   // never overwrite typing in progress
 
@@ -323,13 +379,16 @@ function FieldRow({ f, locked, save, missing }: { f: Field; locked: boolean; sav
     try {
       const v: Val = pack ? JSON.parse(next) : f.many ? next.split('\n').map(x => x.trim()).filter(Boolean) : next.trim();
       if (pack && PACK.some(([k]) => !(Number((v as any)[k]) > 0))) { setState(''); setErr('Enter all four sizes'); return; }
-      await save({ [f.name]: v });
+      const now = (await save({ [f.name]: v })).fields.find(x => x.name === f.name)?.value ?? '';
+      const kept = pack ? JSON.stringify(now || {}) : asText(now);
+      base.current = kept; setText(t => (t === next ? kept : t));      // show it as saved: "1,200" becomes 1200
       setState('saved'); window.setTimeout(() => setState(s => (s === 'saved' ? '' : s)), 1400);
     } catch (e: any) { setState(''); setErr(e?.message || 'Not saved'); }
   };
   const copy = () => navigator.clipboard?.writeText(f.many ? asText(f.value).split('\n').join(', ') : asText(f.value)).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1200); }).catch(() => setErr('Could not copy'));
   const check = f.from === 'check';
-  const style = { ...inputStyle, ...(missing || check ? { border: '1px solid var(--warn)' } : {}) };
+  const long = !!f.max && !f.many && !pack && text.length > f.max;
+  const style = { ...inputStyle, ...(f.in_title ? { border: '1px solid var(--title)' } : {}), ...(missing || check ? { border: '1px solid var(--warn)' } : {}) };
   const id = `f-${f.name}`;
   const lines = text ? text.split('\n').filter(Boolean) : [];
   const size = pack ? (() => { try { return JSON.parse(text || '{}'); } catch { return {}; } })() : null;
@@ -337,12 +396,16 @@ function FieldRow({ f, locked, save, missing }: { f: Field; locked: boolean; sav
   return (
     <div className={`grid gap-1.5 min-w-0 ${pack || f.many || f.type === 'LONG_TEXT' || f.name === 'description' ? 'sm:col-span-2' : ''}`}>
       <div className="flex items-center justify-between gap-3 min-h-8">
-        <label htmlFor={id} className="text-[13px] font-medium">{f.label}{f.required && <span className="font-normal" style={{ color: 'var(--ink-3)' }}> · required</span>}</label>
+        <span className="flex items-center min-w-0">
+          <label htmlFor={id} className="text-[13px] font-medium" style={f.in_title ? { color: 'var(--title)' } : undefined}>{f.label}{f.in_title && <span className="font-normal"> · in title</span>}{f.required && <span className="font-normal" style={{ color: 'var(--ink-3)' }}> · required</span>}</label>
+          {f.help && <button type="button" onClick={() => setHelp(h => !h)} aria-expanded={help} aria-label={`What is ${f.label}?`} className="no-min w-8 h-8 grid place-items-center rounded-lg shrink-0" style={{ color: 'var(--ink-3)' }}><CircleHelp size={14} /></button>}
+        </span>
         <span className="flex items-center gap-1 shrink-0 text-xs" style={{ color: 'var(--ink-3)' }} aria-live="polite">
           {state === 'saving' ? 'Saving' : state === 'saved' ? 'Saved' : check ? '' : FROM[f.from] || ''}
           {!isEmpty(f.value) && <button type="button" onClick={copy} aria-label={`Copy ${f.label}`} className="no-min w-8 h-8 grid place-items-center rounded-lg">{copied ? <Check size={14} style={{ color: 'var(--good)' }} /> : <Copy size={13} />}</button>}
         </span>
       </div>
+      {help && <p className="text-[13px] break-words" style={{ color: 'var(--ink-2)' }}>{f.help}</p>}
       {pack ? (
         <div id={id} role="group" aria-label={f.label} className="grid grid-cols-2 sm:grid-cols-4 gap-2" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) commit(text); }}>
           {PACK.map(([k, l]) => <label key={k} className="grid gap-1 text-xs" style={{ color: 'var(--ink-3)' }}>{l}<input inputMode="decimal" disabled={locked} value={size[k] ?? ''} onChange={e => setText(JSON.stringify({ ...size, [k]: e.target.value.replace(/[^\d.]/g, '') }))} className={input} style={style} /></label>)}
@@ -359,10 +422,11 @@ function FieldRow({ f, locked, save, missing }: { f: Field; locked: boolean; sav
       ) : (
         <input id={id} value={text} disabled={locked} inputMode={/INTEGER|NUMBER|DECIMAL/.test(f.type) ? 'decimal' : undefined} onChange={e => setText(e.target.value)} onBlur={() => commit(text)} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLElement).blur(); }} className={input} style={style} />
       )}
+      {!!f.max && f.max <= 200 && !f.many && !f.allowed.length && <span className="text-xs tabular-nums" style={{ color: long ? 'var(--bad)' : 'var(--ink-3)' }}>{long ? `${text.length - f.max} characters too long. Flipkart takes ${f.max}.` : `${text.length} of ${f.max} characters`}</span>}
       {f.many && !f.allowed.length && <span className="text-xs" style={{ color: 'var(--ink-3)' }}>One per line</span>}
       {check && <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px]" style={{ color: 'var(--warn)' }}><span className="inline-flex items-center gap-1.5"><AlertCircle size={14} />{f.why || 'Please confirm. AI could not prove this.'}</span>
         <button type="button" disabled={locked || state === 'saving'} onClick={() => commit(text, true)} className={`h-9 px-3 rounded-lg text-[13px] font-medium ${press}`} style={{ border: '1px solid var(--line)', color: 'var(--ink)' }}>Looks right</button></div>}
-      {err && <p role="alert" className="text-[13px]" style={{ color: 'var(--bad)' }}>{err}</p>}
+      {err && <p role="alert" data-unsaved className="text-[13px]" style={{ color: 'var(--bad)' }}>{err}</p>}
     </div>
   );
 }

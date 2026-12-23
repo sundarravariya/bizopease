@@ -552,7 +552,7 @@ textarea.input {
   --ink: #141414; --ink-2: #5b5b58; --ink-3: #8a8a86;
   --accent: #e8d47a; --accent-ink: #141414; --accent-text: #6b5a12;
   --primary-bg: #141414; --primary-ink: #ffffff;
-  --good: #2f7a4f; --bad: #b5452f; --warn: #a46a12;
+  --good: #2f7a4f; --bad: #b5452f; --warn: #a46a12; --title: #2459b8;
   --mint: #cfe6d2; --sand: #ddd1ae; --peach: #f5c9a4; --sky: #d3e2f2;
   --card-shadow: 0 1px 2px rgba(20, 20, 20, 0.04);
   /* names older screens use */
@@ -568,7 +568,7 @@ textarea.input {
   --ink: #f4f1e8; --ink-2: #b9b4a8; --ink-3: #8a867c;
   --accent: #e8d47a; --accent-ink: #141414; --accent-text: #e8d47a;
   --primary-bg: #f4f1e8; --primary-ink: #0e0e0d;
-  --good: #8fc9a0; --bad: #f0a08f; --warn: #e0b45a;
+  --good: #8fc9a0; --bad: #f0a08f; --warn: #e0b45a; --title: #9dbdf5;
   --mint: #23392b; --sand: #3a3424; --peach: #43301f; --sky: #23303e;
   --card-shadow: none;
   --header-bg: rgba(14, 14, 13, 0.88); --scrollbar-thumb: #34322e;
