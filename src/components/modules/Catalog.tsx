@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ScanButton from '../ui/ScanButton';
+import AiSettings from './AiSettings';
 import { odooCall } from '../../services/odoo';
 import { Search, Sparkles, X, Check, ExternalLink, FolderInput } from 'lucide-react';
 
@@ -39,7 +40,6 @@ export default function Catalog() {
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [settings, setSettings] = useState<any>(null);
   const [ai, setAi] = useState<any>(null);
-  const [aiForm, setAiForm] = useState({ url: '', key: '', model: '' });
 
   const loadOv = useCallback(() => odooCall('mp.catalog', 'overview', [], {}).then((o: any) => { setOv(o); setSettings(o.settings); }).catch(e => setMsg({ ok: false, t: e?.message })), []);
   const loadRows = useCallback(() => odooCall<any>('mp.catalog', 'products_for_ui', [q, false, 120, 0], {}).then(r => { setRows(r.rows); setTotal(r.total); }), [q]);
@@ -168,7 +168,7 @@ export default function Catalog() {
       )}
 
       {tab === 'settings' && settings && (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2 items-start">
           <section className="rounded-[20px] p-5 grid gap-4" style={box}>
             <h2 className="text-[17px] font-medium">Marketplaces and fees</h2>
             <p className="text-xs -mt-2" style={{ color: 'var(--ink-3)' }}>Used for the expected settlement on other marketplaces. Flipkart uses its own settlement calculator. Check each marketplace's rate card for your category.</p>
@@ -187,14 +187,7 @@ export default function Catalog() {
               <input type="number" value={settings.target_margin_pct} onChange={e => setSettings((s: any) => ({ ...s, target_margin_pct: Number(e.target.value) }))} className={field} style={fieldStyle} /></label>
             <button type="button" disabled={busy} onClick={() => act(() => odooCall('mp.catalog', 'set_settings', [settings], {}).then(loadOv), 'Settings saved')} className="justify-self-start h-10 px-4 rounded-xl text-[13px] font-medium" style={{ background: 'var(--primary-bg)', color: 'var(--primary-ink)' }}>Save</button>
           </section>
-          <section className="rounded-[20px] p-5 grid gap-4 content-start" style={box}>
-            <h2 className="text-[17px] font-medium">AI for listings and claims</h2>
-            <p className="text-sm" style={{ color: 'var(--ink-2)' }}>{ai?.ready ? `Using ${ai.model} at ${ai.provider.replace(/^https?:\/\//, '').split('/')[0]}.` : 'No AI key yet.'} Any OpenAI-compatible service works: Groq (api.groq.com/openai/v1/chat/completions), Google AI Studio (generativelanguage.googleapis.com/v1beta/openai/chat/completions) or OpenRouter.</p>
-            <label className="grid gap-1 text-xs" style={{ color: 'var(--ink-3)' }}>Chat completions URL<input value={aiForm.url} onChange={e => setAiForm(f => ({ ...f, url: e.target.value }))} placeholder={ai?.provider || 'https://api.groq.com/openai/v1/chat/completions'} className={field} style={fieldStyle} /></label>
-            <label className="grid gap-1 text-xs" style={{ color: 'var(--ink-3)' }}>API key<input type="password" value={aiForm.key} onChange={e => setAiForm(f => ({ ...f, key: e.target.value }))} placeholder={ai?.ready ? 'Saved; type to replace' : 'Paste the key'} className={field} style={fieldStyle} autoComplete="off" /></label>
-            <label className="grid gap-1 text-xs" style={{ color: 'var(--ink-3)' }}>Model<input value={aiForm.model} onChange={e => setAiForm(f => ({ ...f, model: e.target.value }))} placeholder={ai?.model || 'llama-3.3-70b-versatile'} className={field} style={fieldStyle} /></label>
-            <button type="button" disabled={busy} onClick={() => act(() => odooCall('mp.catalog', 'set_ai', [aiForm.url, aiForm.key, aiForm.model], {}).then(r => { setAi(r); setAiForm({ url: '', key: '', model: '' }); }), 'AI settings saved')} className="justify-self-start h-10 px-4 rounded-xl text-[13px] font-medium" style={{ background: 'var(--primary-bg)', color: 'var(--primary-ink)' }}>Save AI settings</button>
-          </section>
+          <AiSettings />
         </div>
       )}
 

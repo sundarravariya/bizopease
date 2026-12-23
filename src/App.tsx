@@ -46,6 +46,8 @@ class ErrorBoundary extends Component<{ children: ReactNode }, EBState> {
 const Dashboard         = lazy(() => import('./components/modules/Dashboard'));
 const Overview          = lazy(() => import('./components/modules/Overview'));
 const Catalog           = lazy(() => import('./components/modules/Catalog'));
+const NewListing        = lazy(() => import('./components/modules/NewListing'));
+const KeywordResearch   = lazy(() => import('./components/modules/FlipkartOS/KeywordResearch'));
 const PriceWatch        = lazy(() => import('./components/modules/FlipkartOS/PriceWatch'));
 const FollowUps         = lazy(() => import('./components/modules/FlipkartOS/FollowUps'));
 const SalesOrders       = lazy(() => import('./components/modules/Sales/SalesOrders'));
@@ -202,6 +204,9 @@ function InnerApp() {
           {/* ─── Dashboard ─── */}
           <Route path="dashboard" element={<Suspense fallback={<PageLoader />}><HomeSwitch /></Suspense>} />
           <Route path="catalog" element={<Suspense fallback={<PageLoader />}><Catalog /></Suspense>} />
+          <Route path="catalog/new" element={<Suspense fallback={<PageLoader />}><NewListing /></Suspense>} />
+          <Route path="catalog/new/:id" element={<Suspense fallback={<PageLoader />}><NewListing /></Suspense>} />
+          <Route path="flipkart/keywords" element={<Suspense fallback={<PageLoader />}><KeywordResearch /></Suspense>} />
           <Route path="flipkart/price-watch" element={<Suspense fallback={<PageLoader />}><PriceWatch /></Suspense>} />
           <Route path="flipkart/follow-ups" element={<Suspense fallback={<PageLoader />}><FollowUps /></Suspense>} />
 

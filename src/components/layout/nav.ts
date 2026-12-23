@@ -36,6 +36,8 @@ export const AREAS: NavArea[] = [
       ] },
       { label: 'Catalog and stock', items: [
         { id: 'catalog', label: 'Catalog and listing', icon: Sparkles, path: '/catalog', module: FK, hint: 'New products, AI drafts, list on other marketplaces' },
+        { id: 'new-listing', label: 'New listing', icon: PlusCircle, path: '/catalog/new', module: FK, hint: 'Photos in, Flipkart fields filled by AI for you to check' },
+        { id: 'keywords', label: 'Keyword research', icon: TrendingUp, path: '/flipkart/keywords', module: FK, hint: 'What shoppers search on Flipkart, week by week' },
         { id: 'listings', label: 'Listings', icon: Layers, path: '/flipkart/listings', module: FK },
         { id: 'price-watch', label: 'Price changes', icon: Tag, path: '/flipkart/price-watch', module: FK, hint: 'Prices Flipkart changed and coupons that take your share' },
         { id: 'unmapped', label: 'Unmapped FSNs', icon: AlertTriangle, path: '/flipkart/unmapped-fsns', module: FK },

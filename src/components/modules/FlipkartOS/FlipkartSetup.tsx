@@ -1,5 +1,6 @@
 ﻿import { useState, useEffect } from 'react';
 import { searchRead, createRecord, odooCall } from '../../../services/odoo';
+import AiSettings from '../AiSettings';
 import { useTheme } from '../../../context/ThemeContext';
 import {
   Plus, RefreshCw, CheckCircle2, AlertCircle, Trash2,
@@ -41,12 +42,6 @@ const SETTING_FIELDS: SettingField[] = [
   { key: 'flipkart_supplier_lead_time_days',       label: 'Supplier - Lead Time Days',        type: 'number', group: 'Supplier' },
   { key: 'flipkart_supplier_target_cover_days',    label: 'Supplier - Target Cover Days',     type: 'number', group: 'Supplier' },
   { key: 'flipkart_supplier_order_cycle_days',     label: 'Supplier - Order Cycle Days',      type: 'number', group: 'Supplier' },
-  { key: 'flipkart_ai_enabled',                   label: 'AI Assistant Enabled',             type: 'bool',   group: 'AI' },
-  { key: 'flipkart_ai_provider_name',             label: 'AI Provider Name',                 type: 'text',   group: 'AI' },
-  { key: 'flipkart_ai_api_url',                   label: 'AI API URL',                       type: 'text',   group: 'AI' },
-  { key: 'flipkart_ai_model',                     label: 'AI Model',                         type: 'text',   group: 'AI' },
-  { key: 'flipkart_ai_api_key',                   label: 'AI API Key',                       type: 'password', group: 'AI' },
-  { key: 'flipkart_ai_api_format',                label: 'AI API Format',                    type: 'text',   group: 'AI' },
   { key: 'flipkart_ai_timeout',                   label: 'AI Timeout (seconds)',             type: 'number', group: 'AI' },
   { key: 'flipkart_ai_temperature',               label: 'AI Temperature',                   type: 'number', group: 'AI' },
 ];
@@ -378,6 +373,7 @@ export default function FlipkartSetup() {
             {savingParams ? <RefreshCw size={14} className="animate-spin" /> : <Save size={14} />}
             Save All Settings
           </button>
+          <AiSettings />
         </div>
       )}
 
