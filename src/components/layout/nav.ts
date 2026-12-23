@@ -132,6 +132,7 @@ export const AREAS: NavArea[] = [
         { id: 'general', label: 'General', icon: Wrench, path: '/settings/general' },
         { id: 'users', label: 'Users and permissions', icon: ShieldCheck, path: '/settings/users' },
         { id: 'technical', label: 'Technical', icon: Settings, path: '/settings/technical' },
+        { id: 'ai-settings', label: 'AI keys and models', icon: Sparkles, path: '/settings/ai', module: FK, hint: 'Google, Groq or another AI, and which one does each job' },
         { id: 'ai', label: 'AI assistant', icon: Brain, path: '/ai' },
         { id: 'profile', label: 'My profile', icon: UserCheck, path: '/settings/profile' },
       ] },

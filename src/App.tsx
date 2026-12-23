@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, Component, ReactNode } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
+import { AREAS } from './components/layout/nav';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import AppLayout from './components/layout/AppLayout';
@@ -46,6 +47,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, EBState> {
 const Dashboard         = lazy(() => import('./components/modules/Dashboard'));
 const Overview          = lazy(() => import('./components/modules/Overview'));
 const Catalog           = lazy(() => import('./components/modules/Catalog'));
+const AiSettingsPage    = lazy(() => import('./components/modules/Settings/AiSettingsPage'));
 const NewListing        = lazy(() => import('./components/modules/NewListing'));
 const ListingDefaults   = lazy(() => import('./components/modules/ListingDefaults'));
 const MarketplaceSync   = lazy(() => import('./components/modules/MarketplaceSync'));
@@ -143,9 +145,13 @@ function PageLoader() {
 }
 
 // ─── Guard: redirect to login if not authenticated ──────────────────────────
+// First parts of our own page addresses: /catalog/sync without the workspace still opens the right page.
+const PAGE_HEADS = new Set(['tasks', ...AREAS.flatMap(a => [a.path, ...a.sections.flatMap(s => s.items.map(i => i.path))]).map(p => (p || '').split('/')[1]).filter(Boolean)]);
+
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, user } = useAuth();
   const { workspace } = useParams<{ workspace: string }>();
+  const at = useLocation();
 
   if (!isAuthenticated || !user) {
     return <Navigate to="/login" replace />;
@@ -153,6 +159,7 @@ function PrivateRoute({ children }: { children: React.ReactNode }) {
 
   // Authorization: check if workspace slug matches user's database name
   if (workspace && workspace.toLowerCase() !== user.db.toLowerCase()) {
+    if (PAGE_HEADS.has(workspace.toLowerCase())) return <Navigate to={`/${user.db}${at.pathname}${at.search}`} replace />;
     console.warn(`[Auth] Workspace mismatch: requested "${workspace}", user has "${user.db}"`);
     return <Navigate to={`/${user.db}/dashboard`} replace />;
   }
@@ -312,6 +319,7 @@ function InnerApp() {
           <Route path="settings/general"   element={<Suspense fallback={<PageLoader />}><GeneralSettings /></Suspense>} />
           <Route path="settings/users"     element={<Suspense fallback={<PageLoader />}><GeneralSettings /></Suspense>} />
           <Route path="settings/technical" element={<Suspense fallback={<PageLoader />}><GeneralSettings /></Suspense>} />
+          <Route path="settings/ai"        element={<Suspense fallback={<PageLoader />}><AiSettingsPage /></Suspense>} />
           <Route path="settings/profile"   element={<Suspense fallback={<PageLoader />}><Profile /></Suspense>} />
 
           {/* ─── 404 → dashboard ─── */}

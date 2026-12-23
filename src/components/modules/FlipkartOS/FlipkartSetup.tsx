@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect } from 'react';
 import { searchRead, createRecord, odooCall } from '../../../services/odoo';
-import AiSettings from '../AiSettings';
+import { Link, useParams } from 'react-router-dom';
 import { useTheme } from '../../../context/ThemeContext';
 import {
   Plus, RefreshCw, CheckCircle2, AlertCircle, Trash2,
@@ -47,6 +47,7 @@ const SETTING_FIELDS: SettingField[] = [
 ];
 
 export default function FlipkartSetup() {
+  const { workspace } = useParams();
   const { isDark } = useTheme();
   const [tab, setTab] = useState<SetupTab>('settings');
   const [toast, setToast] = useState<{ ok: boolean; msg: string } | null>(null);
@@ -373,7 +374,7 @@ export default function FlipkartSetup() {
             {savingParams ? <RefreshCw size={14} className="animate-spin" /> : <Save size={14} />}
             Save All Settings
           </button>
-          <AiSettings />
+          <Link to={`/${workspace}/settings/ai`} className="justify-self-start text-sm underline underline-offset-4" style={{ color: 'var(--ink-2)' }}>AI keys and models are in Settings</Link>
         </div>
       )}
 

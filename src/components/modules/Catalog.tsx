@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import ScanButton from '../ui/ScanButton';
-import AiSettings from './AiSettings';
 import { odooCall } from '../../services/odoo';
 import { Search, Sparkles, X, Check, ExternalLink, FolderInput } from 'lucide-react';
 
@@ -27,6 +26,7 @@ function Pill({ s }: { s: string }) {
 }
 
 export default function Catalog() {
+  const { workspace } = useParams();
   const [tab, setTab] = useState<'products' | 'review' | 'elsewhere' | 'settings'>('products');
   const [ov, setOv] = useState<any>(null);
   const [rows, setRows] = useState<any[]>([]);
@@ -189,7 +189,7 @@ export default function Catalog() {
               <input type="number" value={settings.target_margin_pct} onChange={e => setSettings((s: any) => ({ ...s, target_margin_pct: Number(e.target.value) }))} className={field} style={fieldStyle} /></label>
             <button type="button" disabled={busy} onClick={() => act(() => odooCall('mp.catalog', 'set_settings', [settings], {}).then(loadOv), 'Settings saved')} className="justify-self-start h-10 px-4 rounded-xl text-[13px] font-medium" style={{ background: 'var(--primary-bg)', color: 'var(--primary-ink)' }}>Save</button>
           </section>
-          <AiSettings />
+          <Link to={`/${workspace}/settings/ai`} className="justify-self-start text-sm underline underline-offset-4" style={{ color: 'var(--ink-2)' }}>AI keys and models are in Settings</Link>
         </div>
       )}
 

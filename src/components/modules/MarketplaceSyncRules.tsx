@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { odooCall } from '../../services/odoo';
 import SyncLessons from './MarketplaceSyncLessons';
+import SyncTitles, { type TitleFormat } from './MarketplaceSyncTitles';
 
 // Accounts and rules of Marketplace sync: which Flipkart accounts feed Meesho, prices, what happens by itself, and Meesho's fixed details.
 
-interface Rules { supplier: string; off_accounts: number[]; unknown: boolean; price_pct: number | string; price_add: number | string; auto: boolean; auto_min: number | string; auto_max: number | string; details: Record<string, string> }
+interface Rules { titles: TitleFormat[]; supplier: string; off_accounts: number[]; unknown: boolean; price_pct: number | string; price_add: number | string; auto: boolean; auto_min: number | string; auto_max: number | string; details: Record<string, string> }
 interface Setup {
   rules: Rules; accounts: { id: number; name: string; on: boolean; seen: number | null; products: number; sold: number; on_meesho: number }[];
   unknown: { products: number; sold: number }; fields: { name: string; label: string; group: string; kind: string; options: [string, string][] }[]; own_brands: string[]; copies: number; label?: { name?: string; address?: string; pincode?: string };
@@ -64,6 +65,9 @@ export default function SyncRules({ onChange }: { onChange: () => void }) {
         <Section title="Price on Meesho" hint="Starts from the Flipkart price and never goes above the MRP. You can change it on each product.">
           <div className="grid grid-cols-2 gap-3 sm:max-w-sm">{num('price_pct', 'Add or cut %')}{num('price_add', 'Then add or cut ₹')}</div>
           <p className="text-[13px] tabular-nums" style={{ color: 'var(--ink-2)' }}>₹300 on Flipkart becomes ₹{sample.toLocaleString('en-IN')} on Meesho</p>
+        </Section>
+        <Section title="Preferred titles" hint="AI follows these for new Flipkart and Meesho titles when they fit, and leaves out what it does not know. Leave the product type empty for everything else.">
+          <SyncTitles rows={r.titles || []} onChange={titles => set({ titles })} />
         </Section>
         <Section title="Prepare best sellers by itself" hint="Once a day. They wait under To review, and nothing goes to Meesho without your approval.">
           <div className="flex items-center gap-3"><span className="text-sm flex-1">Prepare missing products every day</span><Switch label="Prepare missing products every day" on={r.auto} onChange={v => set({ auto: v })} /></div>

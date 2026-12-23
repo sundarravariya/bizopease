@@ -9,7 +9,7 @@ import { Check, ChevronDown, RefreshCw, Search, Zap } from 'lucide-react';
 
 type Provider = 'google' | 'groq' | 'custom';
 interface ProviderInfo { label: string; saved: boolean; last4: string; help: string; url: string }
-interface Route { provider: string; model: string; backup_provider: string; backup_model: string }
+interface Route { provider: string; model: string; backup_provider: string; backup_model: string; more?: { provider: string; model: string }[] }
 interface Settings { providers: Record<Provider, ProviderInfo>; tasks: { id: string; label: string }[]; routes: Record<string, Route>; assistant_enabled: boolean }
 interface Model { id: string; name: string; context: number }
 
@@ -96,7 +96,7 @@ export default function AiSettings() {
   useEffect(() => {
     if (!s) return;
     const used = new Set<Provider>();
-    Object.values(routes).forEach(r => { if (usable(r.provider)) used.add(r.provider as Provider); if (usable(r.backup_provider)) used.add(r.backup_provider as Provider); });
+    Object.values(routes).forEach(r => { if (usable(r.provider)) used.add(r.provider as Provider); if (usable(r.backup_provider)) used.add(r.backup_provider as Provider); r.more?.forEach(m => { if (usable(m.provider)) used.add(m.provider as Provider); }); });
     used.forEach(p => loadModels(p));
   }, [s]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -198,6 +198,20 @@ export default function AiSettings() {
                 {providerPick({ label: 'Backup', allowNone: true, value: r.backup_provider, onChange: v => { setRoute(t.id, { backup_provider: v, backup_model: '' }); if (usable(v)) loadModels(v as Provider); } })}
                 {r.backup_provider ? modelPick({ p: r.backup_provider, label: 'Backup model', value: r.backup_model, onChange: v => setRoute(t.id, { backup_model: v }) }) : <span />}
               </div>
+              {(r.more || []).map((m, i) => {
+                const put = (patch: Partial<typeof m>) => setRoute(t.id, { more: r.more!.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+                return (
+                  <div key={i} className="grid sm:grid-cols-[230px_minmax(0,1fr)_auto] gap-2">
+                    {providerPick({ label: `Then, ${i + 3}`, value: m.provider, onChange: v => { put({ provider: v, model: '' }); if (usable(v)) loadModels(v as Provider); } })}
+                    {modelPick({ p: m.provider, label: `Model ${i + 3}`, value: m.model, onChange: v => put({ model: v }) })}
+                    <button type="button" aria-label={`Remove model ${i + 3}`} onClick={() => setRoute(t.id, { more: r.more!.filter((_, j) => j !== i) })} className="no-min h-10 self-start sm:mt-5 px-2 text-xs underline underline-offset-2 justify-self-start" style={{ color: 'var(--ink-3)' }}>Remove</button>
+                  </div>);
+              })}
+              {!!r.backup_provider && (r.more?.length || 0) < 4 && (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <button type="button" onClick={() => setRoute(t.id, { more: [...(r.more || []), { provider: '', model: '' }] })} className="no-min h-8 px-3 rounded-lg text-xs font-medium" style={{ border: '1px solid var(--line)' }}>Add another model</button>
+                  {!r.more?.length && <span className="text-xs" style={{ color: 'var(--ink-3)' }}>Each model has its own daily limit. Put the best one first.</span>}
+                </div>)}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <button type="button" disabled={!r.provider || !r.model} onClick={() => test(t.id, 'main')} className="no-min h-8 px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-40" style={{ border: '1px solid var(--line)' }}><Zap size={12} />Test main</button>
                 {testResult({ k: `${t.id}:main` })}
