@@ -8,7 +8,7 @@ import { PageHeader, Segmented } from '../ui/Page';
 
 type Pack = Record<string, string | number>;
 type Data = Record<string, string | Pack>;
-interface Spec { name: string; label: string; group: string; kind: 'choice' | 'whole' | 'number' | 'text' | 'long' | 'words' | 'package'; options: [string, string][] }
+interface Spec { name: string; label: string; group: string; kind: 'choice' | 'whole' | 'number' | 'text' | 'long' | 'package'; options: [string, string][] }
 interface Account { id: number; name: string; data: Data }
 
 const input = 'w-full min-w-0 h-11 px-3 rounded-xl text-sm focus-visible:outline-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 disabled:opacity-60';
@@ -17,7 +17,6 @@ const PACK = [['length', 'Length cm'], ['breadth', 'Breadth cm'], ['height', 'He
 const HINT: Record<string, string> = {
   Selling: 'You can still change any of these on a single listing.',
   Tax: 'Used until a category has its own. The HSN and tax code you approve for a category are kept for it.',
-  Meesho: 'Meesho asks for these separately, and requires all of them for some categories such as nail polish.',
 };
 const names = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
 const word = (f: Spec, code: string, text: string) => { if (f.name !== 'country_of_origin') return text; try { return names?.of(code) || text; } catch { return text; } };
@@ -73,7 +72,6 @@ export default function ListingDefaults() {
           {groups.map(([group, fields]) => (
             <section key={group} className="rounded-[20px] p-4 sm:p-5 grid sm:grid-cols-2 gap-4 items-start" style={{ background: 'var(--card)', border: '1px solid var(--line)' }}>
               <div className="sm:col-span-2 grid gap-0.5"><h2 className="text-[15px] font-medium">{group}</h2>{HINT[group] && <p className="text-[13px]" style={{ color: 'var(--ink-3)' }}>{HINT[group]}</p>}</div>
-              {group === 'Meesho' && ['name', 'address', 'pincode'].some(k => data[`maker_${k}`]) && <button type="button" onClick={() => put({ ...data, ...Object.fromEntries(['packer', 'importer'].flatMap(w => ['name', 'address', 'pincode'].map(k => [`${w}_${k}`, data[`maker_${k}`] ?? '']))) })} className="sm:col-span-2 justify-self-start h-10 px-3 rounded-xl text-[13px]" style={box}>Use manufacturer for packer and importer</button>}
               {fields.map(f => {
                 const v = data[f.name];
                 if (f.kind === 'package') {
@@ -86,7 +84,7 @@ export default function ListingDefaults() {
                   <label key={f.name} className={`grid gap-1.5 text-[13px] min-w-0 ${f.kind === 'long' ? 'sm:col-span-2' : ''}`} style={{ color: 'var(--ink-2)' }}>{f.label}
                     {f.kind === 'choice' ? <select value={text} onChange={e => set(f.name, e.target.value)} className={input} style={box}><option value="">Not set</option>{f.options.map(([o, l]) => <option key={o} value={o}>{word(f, o, l)}</option>)}</select>
                       : f.kind === 'long' ? <textarea rows={2} value={text} onChange={e => set(f.name, e.target.value)} className="w-full p-3 rounded-xl text-sm focus-visible:outline-[var(--ink)] focus-visible:outline focus-visible:outline-2" style={box} />
-                        : <input value={text} inputMode={f.kind === 'words' ? 'text' : f.kind === 'number' ? 'decimal' : 'numeric'} onChange={e => set(f.name, f.kind === 'words' ? e.target.value : e.target.value.replace(f.kind === 'number' ? /[^\d.]/g : /\D/g, '').slice(0, f.name.endsWith('_pincode') ? 6 : undefined))} className={input} style={box} />}
+                        : <input value={text} inputMode={f.kind === 'number' ? 'decimal' : 'numeric'} onChange={e => set(f.name, e.target.value.replace(f.kind === 'number' ? /[^\d.]/g : /\D/g, ''))} className={input} style={box} />}
                   </label>);
               })}
             </section>))}

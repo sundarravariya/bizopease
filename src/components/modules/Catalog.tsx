@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import ScanButton from '../ui/ScanButton';
 import AiSettings from './AiSettings';
 import { odooCall } from '../../services/odoo';
@@ -35,7 +36,7 @@ export default function Catalog() {
   const [mpTab, setMpTab] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [target, setTarget] = useState('meesho');
+  const [target, setTarget] = useState('myntra');
   const [sugg, setSugg] = useState<any[]>([]);
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [settings, setSettings] = useState<any>(null);
@@ -133,11 +134,12 @@ export default function Catalog() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[13px]" style={{ color: 'var(--ink-2)' }}>Selling on Flipkart, not yet on</span>
             <div role="group" className="flex rounded-[10px] p-[3px]" style={{ background: 'var(--raised)' }}>
-              {MPS.filter(([k]) => k !== 'flipkart').map(([k, l]) => (
+              {MPS.filter(([k]) => k !== 'flipkart' && k !== 'meesho').map(([k, l]) => (
                 <button key={k} type="button" onClick={() => setTarget(k)} className="h-8 px-3 rounded-lg text-xs font-medium"
                   style={target === k ? { background: 'var(--card)', color: 'var(--ink)', boxShadow: '0 1px 2px rgba(0,0,0,.08)' } : { color: 'var(--ink-2)' }}>{l}</button>
               ))}
             </div>
+            <Link to="sync" className="h-9 px-3 rounded-lg text-[13px] inline-flex items-center" style={box}>Meesho is under Marketplace sync</Link>
             <span className="flex-1" />
             <button type="button" disabled={!picked.size || busy} onClick={() => act(() => odooCall('mp.catalog', 'create_drafts', [[...picked], [target]], {}).then(() => { setPicked(new Set()); setTab('review'); loadRows(); loadOv(); }), `${picked.size} ${MP[target]} drafts created`)}
               className="h-10 px-4 rounded-xl text-[13px] font-medium disabled:opacity-40" style={{ background: 'var(--primary-bg)', color: 'var(--primary-ink)' }}>List {picked.size || ''} on {MP[target]}</button>

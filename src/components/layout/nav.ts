@@ -37,6 +37,7 @@ export const AREAS: NavArea[] = [
       { label: 'Catalog and stock', items: [
         { id: 'catalog', label: 'Catalog and listing', icon: Sparkles, path: '/catalog', module: FK, hint: 'New products, AI drafts, list on other marketplaces' },
         { id: 'new-listing', label: 'New listing', icon: PlusCircle, path: '/catalog/new', module: FK, hint: 'Photos in, Flipkart fields filled by AI for you to check' },
+        { id: 'marketplace-sync', label: 'Marketplace sync', icon: RefreshCcw, path: '/catalog/sync', module: FK, hint: 'List your Flipkart products on Meesho; accounts, prices and rules' },
         { id: 'listing-defaults', label: 'Fixed listing details', icon: Settings2, path: '/catalog/defaults', module: FK, hint: 'Shipping, package, tax and maker details, set once per account' },
         { id: 'keywords', label: 'Keyword research', icon: TrendingUp, path: '/flipkart/keywords', module: FK, hint: 'What shoppers search on Flipkart, week by week' },
         { id: 'listings', label: 'Listings', icon: Layers, path: '/flipkart/listings', module: FK },
