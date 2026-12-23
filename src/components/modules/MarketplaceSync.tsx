@@ -13,7 +13,7 @@ type View = 'missing' | 'review' | 'ready' | 'done' | 'skip' | 'rules';
 interface Row {
   id: number; listing_id?: number; name: string; sku: string; fsn: string; account: string; image: string; url: string; units?: number; price: number; mrp: number;
   flipkart_price?: number; margin: number | null; copies?: string[]; like?: { sku: string; account: string; on_meesho: boolean }[];
-  state?: string; title?: string; description?: string; photos?: number[]; step?: string; note?: string; ask?: string; category?: string; to_check?: string[]; empty?: string[];
+  state?: string; title?: string; description?: string; photos?: number[]; step?: string; note?: string; ask?: string; category?: string; to_check?: string[]; empty?: string[]; problems?: string[];
 }
 interface Board { counts: Record<string, number>; rows: Row[]; total: number; supplier: string; ready: boolean; accounts: [number, string][]; working: number; brands: { brand: string; count: number }[] }
 const PAGE = 60;
@@ -26,6 +26,8 @@ const EMPTY: Record<string, string> = {
   done: 'Nothing marked yet. Open Inventory in Meesho and press “Find my products on this page” in Listing Copilot.', skip: 'You have not left any product out.',
 };
 const call = <T,>(method: string, args: unknown[] = []) => odooCall<T>('mp.meesho', method, args, {});
+// The server takes 200 at a time; a bigger selection goes in parts.
+const each = async (method: string, ids: (number | undefined)[], ...more: unknown[]) => { for (let i = 0; i < ids.length; i += 100) await call(method, [ids.slice(i, i + 100), ...more]); };
 
 function Photo({ src }: { src: string }) {
   const [bad, setBad] = useState(false);
@@ -66,7 +68,7 @@ export default function MarketplaceSync() {
   const [params, setParams] = useSearchParams();
   const view = (params.get('view') || 'missing') as View;
   const [account, setAccount] = useState(0);
-  const [sold, setSold] = useState(true);
+  const [sold, setSold] = useState(false);
   const [q, setQ] = useState('');
   const [size, setSize] = useState(PAGE);
   const [data, setData] = useState<Board | null>(null);
@@ -130,7 +132,7 @@ export default function MarketplaceSync() {
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-2 h-11 px-3 rounded-xl flex-1 basis-[220px] min-w-0" style={card}><Search size={16} strokeWidth={1.6} style={{ color: 'var(--ink-3)' }} /><input value={q} onChange={e => { setQ(e.target.value); setPicked(new Set()); setSize(PAGE); }} placeholder="Name, SKU or FSN" aria-label="Search products" className="flex-1 min-w-0 bg-transparent outline-none text-sm" /></label>
           <select aria-label="Flipkart account" value={account} onChange={e => { reset(); setAccount(Number(e.target.value)); }} className="h-11 px-3 rounded-xl text-[13px]" style={field}><option value={0}>Both accounts</option>{data?.accounts.map(([i, l]) => <option key={i} value={i}>{l}</option>)}<option value={-1}>Account not known</option></select>
-          {view === 'missing' && <select aria-label="Which products" value={sold ? 1 : 0} onChange={e => { reset(); setSold(e.target.value === '1'); }} className="h-11 px-3 rounded-xl text-[13px]" style={field}><option value={1}>Sold in 30 days</option><option value={0}>All products</option></select>}
+          {view === 'missing' && <select aria-label="Which products" value={sold ? 1 : 0} onChange={e => { reset(); setSold(e.target.value === '1'); }} className="h-11 px-3 rounded-xl text-[13px]" style={field}><option value={0}>All, best sellers first</option><option value={1}>Sold in 30 days</option></select>}
         </div>
 
         {view === 'ready' && !!rows.length && <p className="text-sm" style={{ color: 'var(--ink-2)' }}>In Brave, open Add Single Catalog in Meesho and press Fill in Listing Copilot. Each one leaves this list when its draft is saved.</p>}
@@ -150,6 +152,7 @@ export default function MarketplaceSync() {
                   {r.like?.map(l => <span key={l.sku} className="text-xs" style={{ color: 'var(--warn)' }}>May be the same as {l.sku}{l.account && ` (${l.account})`}{l.on_meesho && ', already picked for Meesho'}</span>)}
                   {waiting(r) && <span className="text-xs" style={{ color: 'var(--ink-2)' }}>{r.step === 'working' ? 'Preparing now' : 'Waiting its turn'}</span>}
                   {r.step === 'brand' && <span className="text-xs" style={{ color: 'var(--warn)' }}>Waiting for your answer about {r.ask}</span>}
+                  {!!r.problems?.length && view !== 'missing' && <span className="text-xs" style={{ color: 'var(--warn)' }}>Meesho’s form did not take {r.problems.slice(0, 3).join('; ')}</span>}
                   {r.note && view === 'review' && <span className="text-xs" style={{ color: r.step === 'failed' ? 'var(--bad)' : 'var(--warn)' }}>{r.note}</span>}
                 </div>
                 <div className="grid gap-0.5 text-right shrink-0 tabular-nums">
@@ -167,7 +170,7 @@ export default function MarketplaceSync() {
                 {open === r.id && <Editor key={`${r.id}-${r.photos?.[0]}`} row={r} onSaved={x => setData(d => d && { ...d, rows: d.rows.map(y => (y.id === r.id ? { ...y, ...x, image: x.photos?.length ? `/web/image/${x.photos[0]}/160x160` : y.image, account: y.account } : y)) })} />}</div>}
             </li>))}</ul>
         </section>
-        {fresh && data && data.total > rows.length && <button type="button" onClick={() => setSize(s => Math.min(s + PAGE, 200))} disabled={size >= 200} className={`${btn} justify-self-center`} style={card}>{size >= 200 ? `Showing 200 of ${data.total}. Search to find the rest` : `Show more (${rows.length} of ${data.total})`}</button>}
+        {fresh && data && data.total > rows.length && <button type="button" onClick={() => setSize(s => s + PAGE * 2)} className={`${btn} justify-self-center`} style={card}>{`Show more (${rows.length} of ${data.total})`}</button>}
         {view === 'missing' && c.missing > 0 && <p className="text-xs" style={{ color: 'var(--ink-3)' }}>Margin is an estimate from the Meesho fees in Catalog settings, and needs a cost price. Shopsy copies are counted with their main listing.</p>}
       </>}
 
@@ -175,15 +178,15 @@ export default function MarketplaceSync() {
         <div role="region" aria-label="Selected products" className="fixed inset-x-3 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 z-40 flex flex-wrap items-center gap-2 p-2 pl-4 rounded-2xl shadow-2xl bottom-[calc(env(safe-area-inset-bottom)+84px)] lg:bottom-6" style={{ background: 'var(--ink)', color: 'var(--page)' }}>
           <span className="text-[13px] mr-auto pr-3 py-2.5">{n} selected</span>
           {(view === 'missing' ? [
-            ['Prepare for Meesho', () => call('prepare', [ids]), `${things} sent to be prepared. They appear under To review`],
-            ['Already there', () => call('mark', [ids, 'live']), `${things} marked as on Meesho`],
-            ['Leave out', () => call('mark', [ids, 'inactive']), `${things} left out`]]
+            ['Prepare for Meesho', () => each('prepare', ids), `${things} sent to be prepared. They appear under To review`],
+            ['Already there', () => each('mark', ids, 'live'), `${things} marked as on Meesho`],
+            ['Leave out', () => each('mark', ids, 'inactive'), `${things} left out`]]
             : view === 'review' ? [
-              ...(unready ? [] : [['Approve', () => call('approve', [lids]), `${things} ready for Meesho`]]),
-              ['Prepare again', () => call('prepare', [ids]), `${things} sent to be prepared again`],
-              ['Leave out', () => call('mark', [ids, 'inactive']), `${things} left out`]]
-              : view === 'ready' ? [['Back to review', () => call('reopen', [lids]), `${things} back under To review`], ['Already there', () => call('mark', [ids, 'live']), `${things} marked as on Meesho`]]
-                : [['Put back', () => call('mark', [ids, 'missing']), `${things} back under Missing`]]
+              ...(unready ? [] : [['Approve', () => each('approve', lids), `${things} ready for Meesho`]]),
+              ['Prepare again', () => each('prepare', ids), `${things} sent to be prepared again`],
+              ['Leave out', () => each('mark', ids, 'inactive'), `${things} left out`]]
+              : view === 'ready' ? [['Back to review', () => each('reopen', lids), `${things} back under To review`], ['Already there', () => each('mark', ids, 'live'), `${things} marked as on Meesho`]]
+                : [['Put back', () => each('mark', ids, 'missing'), `${things} back under Missing`]]
           ).map(([label, fn, done], i) => (
             <button key={label as string} type="button" disabled={!!busy} onClick={() => act(label as string, fn as () => Promise<unknown>, done as string)} className={`${btn} inline-flex items-center gap-2`}
               style={i ? { border: '1px solid color-mix(in srgb, var(--page) 35%, transparent)' } : { background: 'var(--page)', color: 'var(--ink)' }}>{busy === label && <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />}{label as string}</button>))}

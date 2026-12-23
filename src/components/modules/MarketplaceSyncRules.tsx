@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { odooCall } from '../../services/odoo';
+import SyncLessons from './MarketplaceSyncLessons';
 
 // Accounts and rules of Marketplace sync: which Flipkart accounts feed Meesho, prices, what happens by itself, and Meesho's fixed details.
 
@@ -81,6 +82,7 @@ export default function SyncRules({ onChange }: { onChange: () => void }) {
         {!!data.own_brands.length && <Section title="Your brands" hint="Photos of these brands may be copied to Meesho.">
           <ul className="flex flex-wrap gap-2">{data.own_brands.map(b => <li key={b} className="h-10 pl-3 pr-1 rounded-xl text-[13px] inline-flex items-center gap-1" style={card}>{b}<button type="button" onClick={() => forget(b)} className="h-8 px-2 rounded-lg" style={{ color: 'var(--ink-3)' }} aria-label={`Remove ${b}`}>Remove</button></li>)}</ul></Section>}
       </fieldset>
+      <SyncLessons />
       {error && <p role="alert" className="text-sm" style={{ color: 'var(--bad)' }}>{error}</p>}
       {(changed || state) && <div role="status" className="fixed inset-x-3 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 z-40 flex items-center gap-3 p-2 pl-4 rounded-2xl shadow-2xl bottom-[calc(env(safe-area-inset-bottom)+84px)] lg:bottom-6" style={{ background: 'var(--ink)', color: 'var(--page)' }}>
         <span className="text-[13px] mr-auto md:min-w-[200px] py-2.5">{state === 'saved' && !changed ? 'Saved' : 'You have changes'}</span>

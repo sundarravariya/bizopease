@@ -31,12 +31,13 @@ export default function MeeshoFields({ listingId, onSaved }: { listingId: number
   const [v, setV] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [spread, setSpread] = useState(0);
   useEffect(() => { let on = true; call<Details>('details', [listingId]).then(r => on && setD(r)).catch(e => on && setError(e?.message || 'Could not load the attributes')); return () => { on = false; }; }, [listingId]);
   if (!d) return <p className="text-sm" role={error ? 'alert' : 'status'} style={{ color: error ? 'var(--bad)' : 'var(--ink-3)' }}>{error || 'Loading attributes'}</p>;
 
   const run = async (fn: () => Promise<any>, moved?: boolean) => {
-    setBusy(true); setError('');
-    try { const row = await fn(); if (!moved) { setD(await call<Details>('details', [listingId])); setV({}); } onSaved(row, moved); } catch (e: any) { setError(e?.message || 'Not saved'); }
+    setBusy(true); setError(''); setSpread(0);
+    try { const row = await fn(); setSpread(row?.spread || 0); if (!moved) { setD(await call<Details>('details', [listingId])); setV({}); } onSaved(row, moved); } catch (e: any) { setError(e?.message || 'Not saved'); }
     setBusy(false);
   };
   const checks = d.fields.filter(f => f.state === 'check' && !(f.id in v));
@@ -54,7 +55,7 @@ export default function MeeshoFields({ listingId, onSaved }: { listingId: number
               : <select aria-label={f.label} value={value} onChange={e => set(e.target.value)} className={input} style={box}><option value="">Not chosen</option>{f.options.map(o => <option key={o}>{o}</option>)}</select>
               : <input aria-label={f.label} value={value} inputMode={f.kind === 'NUMBER' ? 'decimal' : 'text'} onChange={e => set(e.target.value)} className={input} style={box} />}
             {said && f.state === 'check' && <span className="flex items-center gap-2" style={{ color: 'var(--warn)' }}><span className="flex-1">{f.why || 'Please check'}</span><button type="button" onClick={() => set(f.value)} className="h-8 px-2 underline underline-offset-4" style={{ color: 'var(--ink)' }} aria-label={`${f.label} is right`}>Right</button></span>}
-            {said && f.state === 'ai' && <span>Chosen by AI</span>}
+            {said && f.state === 'ai' && <span>{f.why || 'Chosen by AI'}</span>}
             {said && !f.value && f.required && <span style={{ color: 'var(--bad)' }}>Meesho requires this</span>}
           </div>);
       })}</div>}
@@ -62,6 +63,7 @@ export default function MeeshoFields({ listingId, onSaved }: { listingId: number
         <dl className="grid sm:grid-cols-2 gap-x-4 gap-y-2 px-3 pb-3 text-[13px]">{d.source.map(([k, x]) => <div key={k} className="min-w-0"><dt className="text-xs" style={{ color: 'var(--ink-3)' }}>{k}</dt><dd className="break-words">{x}</dd></div>)}</dl></details>}
       {error && <p role="alert" className="text-sm" style={{ color: 'var(--bad)' }}>{error}</p>}
       {!!d.fields.length && <div className="flex flex-wrap items-center gap-3"><button type="button" disabled={busy || !Object.keys(v).length} onClick={() => run(() => call('set_fields', [listingId, v]))} className="h-10 px-4 rounded-xl text-[13px] font-medium disabled:opacity-50" style={box}>{busy ? 'Saving' : 'Save attributes'}</button>
+        {!!spread && <span role="status" className="text-xs" style={{ color: 'var(--good)' }}>Also used for {spread} similar {spread === 1 ? 'product' : 'products'} in review</span>}
         {!!checks.length && <span className="text-xs" style={{ color: 'var(--warn)' }}>{checks.length} to check</span>}</div>}
     </div>);
 }
