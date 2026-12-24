@@ -8,7 +8,7 @@ import SyncRules from './MarketplaceSyncRules';
 import MeeshoFields from './MarketplaceSyncFields';
 
 // Flipkart products (both accounts) that are missing on the one Meesho account:
-// pick them, AI prepares each from its live Flipkart page, you approve, the Listing Copilot extension fills Meesho.
+// pick them, AI prepares each from its live Flipkart page, you approve, Flipkart Sync on the PC saves them as Meesho drafts.
 
 type View = 'missing' | 'review' | 'ready' | 'done' | 'skip' | 'rules';
 interface Row {
@@ -145,7 +145,7 @@ export default function MarketplaceSync() {
           {view === 'missing' && <select aria-label="Which products" value={sold ? 1 : 0} onChange={e => { reset(); setSold(e.target.value === '1'); }} className="h-11 px-3 rounded-xl text-[13px]" style={field}><option value={0}>All, best sellers first</option><option value={1}>Sold in 30 days</option></select>}
         </div>
 
-        {view === 'ready' && !!rows.length && <p className="text-sm" style={{ color: 'var(--ink-2)' }}>In Brave, open Add Single Catalog in Meesho and press Fill in Listing Copilot. Each one leaves this list when its draft is saved.</p>}
+        {view === 'ready' && !!rows.length && <p className="text-sm" style={{ color: 'var(--ink-2)' }}>Flipkart Sync on your PC saves these as Meesho drafts by itself, or press Save drafts now on its Meesho tab. Each one leaves this list when its draft is saved. You submit it in Meesho.</p>}
         <section className="rounded-[20px] overflow-hidden" style={card} aria-busy={!fresh}>
           {!!choices.length && view !== 'done' && <label className="flex items-center gap-3 px-4 h-12 text-[13px] cursor-pointer" style={{ color: 'var(--ink-2)', borderBottom: '1px solid var(--line)' }}>
             <input type="checkbox" className="w-[18px] h-[18px]" checked={all} onChange={() => setPicked(all ? new Set() : new Set(choices.map(r => r.id)))} />Select these {choices.length}</label>}

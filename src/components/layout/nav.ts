@@ -63,7 +63,7 @@ export const AREAS: NavArea[] = [
       { items: [
         { id: 'meesho-missing', label: 'Missing on Meesho', icon: PlusCircle, path: '/meesho/missing', module: FK, hint: 'Flipkart products to list there' },
         { id: 'meesho-review', label: 'To review', icon: ListChecks, path: '/meesho/review', module: FK, hint: 'Written for Meesho, waiting for your check' },
-        { id: 'meesho-ready', label: 'Ready for Meesho', icon: Upload, path: '/meesho/ready', module: FK, hint: 'Approved; Listing Copilot fills these' },
+        { id: 'meesho-ready', label: 'Ready for Meesho', icon: Upload, path: '/meesho/ready', module: FK, hint: 'Approved; Flipkart Sync drafts these' },
         { id: 'meesho-listed', label: 'On Meesho', icon: Store, path: '/meesho/listed', module: FK },
         { id: 'meesho-rules', label: 'Accounts and rules', icon: Settings2, path: '/meesho/rules', module: FK, hint: 'Prices, titles, brands and maker details' },
       ] },
