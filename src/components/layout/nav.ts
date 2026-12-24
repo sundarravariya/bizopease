@@ -3,7 +3,7 @@ import { Flag,
   LayoutDashboard, ScanLine, ShieldCheck, RefreshCcw, Printer, PackageSearch, Layers, AlertTriangle, Activity, TrendingUp,
   TrendingDown, Upload, Settings2, CreditCard, Receipt, PlusCircle, BookOpen, Building2, UserCheck, Truck, BarChart2, DollarSign,
   RotateCcw, ShoppingCart, Package, ClipboardList, FileText, Warehouse, Contact2, Users, ListChecks, CalendarDays,
-  Briefcase, Wrench, Settings, Brain, PieChart, GitPullRequest, Tag, Sparkles, Store,
+  Briefcase, Wrench, Settings, Brain, PieChart, GitPullRequest, Tag, Sparkles, Store, ShoppingBag,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { searchRead } from '../../services/odoo';
@@ -24,6 +24,15 @@ const OS_NATIVE = 'biz_os';
 export const AREAS: NavArea[] = [
   { id: 'home', label: 'Today', icon: LayoutDashboard, path: '/dashboard', sections: [] },
   {
+    id: 'catalog', label: 'Catalog', icon: Package, sections: [
+      { items: [
+        { id: 'catalog', label: 'Products', icon: Layers, path: '/catalog', module: FK, hint: 'Every product, and where it is listed' },
+        { id: 'new-listing', label: 'New listing', icon: PlusCircle, path: '/catalog/new', module: FK, hint: 'From your photos, or from an Amazon or Flipkart link' },
+        { id: 'listing-defaults', label: 'Fixed listing details', icon: Settings2, path: '/catalog/defaults', module: FK, hint: 'Shipping, package, tax and maker details, once per account' },
+      ] },
+    ],
+  },
+  {
     id: 'flipkart', label: 'Flipkart', icon: Store, sections: [
       { label: 'Every day', items: [
         { id: 'scan', label: 'Scan & See', icon: ScanLine, path: '/flipkart/scan', module: FK, hint: 'Scan an AWB to see what to pack' },
@@ -34,11 +43,7 @@ export const AREAS: NavArea[] = [
         { id: 'daily-orders', label: 'Daily orders', icon: ClipboardList, path: '/flipkart/scanner', module: FK },
         { id: 'consignments', label: 'Consignments', icon: PackageSearch, path: '/flipkart/consignments', module: FK },
       ] },
-      { label: 'Catalog and stock', items: [
-        { id: 'catalog', label: 'Catalog and listing', icon: Sparkles, path: '/catalog', module: FK, hint: 'New products, AI drafts, list on other marketplaces' },
-        { id: 'new-listing', label: 'New listing', icon: PlusCircle, path: '/catalog/new', module: FK, hint: 'Photos in, Flipkart fields filled by AI for you to check' },
-        { id: 'marketplace-sync', label: 'Marketplace sync', icon: RefreshCcw, path: '/catalog/sync', module: FK, hint: 'List your Flipkart products on Meesho; accounts, prices and rules' },
-        { id: 'listing-defaults', label: 'Fixed listing details', icon: Settings2, path: '/catalog/defaults', module: FK, hint: 'Shipping, package, tax and maker details, set once per account' },
+      { label: 'Listings and stock', items: [
         { id: 'keywords', label: 'Keyword research', icon: TrendingUp, path: '/flipkart/keywords', module: FK, hint: 'What shoppers search on Flipkart, week by week' },
         { id: 'listings', label: 'Listings', icon: Layers, path: '/flipkart/listings', module: FK },
         { id: 'price-watch', label: 'Price changes', icon: Tag, path: '/flipkart/price-watch', module: FK, hint: 'Prices Flipkart changed and coupons that take your share' },
@@ -50,6 +55,17 @@ export const AREAS: NavArea[] = [
         { id: 'settlement-tracker', label: 'Settlement tracker', icon: TrendingDown, path: '/flipkart/settlement-tracker', module: FK },
         { id: 'upload', label: 'Upload center', icon: Upload, path: '/flipkart/upload', module: FK, hint: 'Manual Excel imports (Flipkart Sync does this daily)' },
         { id: 'fk-setup', label: 'Setup and master data', icon: Settings2, path: '/flipkart/setup', module: FK },
+      ] },
+    ],
+  },
+  {
+    id: 'meesho', label: 'Meesho', icon: ShoppingBag, sections: [
+      { items: [
+        { id: 'meesho-missing', label: 'Missing on Meesho', icon: PlusCircle, path: '/meesho/missing', module: FK, hint: 'Flipkart products to list there' },
+        { id: 'meesho-review', label: 'To review', icon: ListChecks, path: '/meesho/review', module: FK, hint: 'Written for Meesho, waiting for your check' },
+        { id: 'meesho-ready', label: 'Ready for Meesho', icon: Upload, path: '/meesho/ready', module: FK, hint: 'Approved; Listing Copilot fills these' },
+        { id: 'meesho-listed', label: 'On Meesho', icon: Store, path: '/meesho/listed', module: FK },
+        { id: 'meesho-rules', label: 'Accounts and rules', icon: Settings2, path: '/meesho/rules', module: FK, hint: 'Prices, titles, brands and maker details' },
       ] },
     ],
   },
@@ -157,6 +173,11 @@ const EMPLOYEE_AREAS: NavArea[] = [
 ];
 
 let installedCache: { db: string; mods: Set<string> } | null = null;
+
+/** The one item a page belongs to: the longest address that contains it, so /catalog/new does not also light up /catalog. */
+export function hereIn(items: { path: string }[], pathname: string) {
+  return items.map(i => i.path).filter(p => pathname === p || pathname.startsWith(p + '/')).sort((a, b) => b.length - a.length)[0];
+}
 
 /** The navigation for this user and workspace: module-gated, merged, workspace-prefixed paths. */
 export function useNav() {

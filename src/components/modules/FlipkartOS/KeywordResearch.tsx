@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Check, ChevronDown, Copy, Search, X } from 'lucide-
 import { useNav } from '../../layout/nav';
 import { odooCall } from '../../../services/odoo';
 import { PageHeader, Segmented } from '../../ui/Page';
+import TopProducts from './TopProducts';
 
 // What shoppers search on Flipkart (Seller Hub's Search Trends), kept week by week.
 // Flipkart Sync reads it; Odoo stores it; this screen only shows it. "Look up" asks Flipkart about any phrase.
@@ -33,6 +34,17 @@ function Change({ pct }: { pct: number }) {
 }
 
 export default function KeywordResearch() {
+  const [view, setView] = useState<'words' | 'products'>('words');
+  return (
+    <div className="grid gap-5">
+      <PageHeader eyebrow="Flipkart" title="Keyword research" subtitle={view === 'words' ? 'What shoppers searched on Flipkart in the last 7 days, saved every week.' : 'How the best sellers of one kind write their titles and details.'} />
+      <Segmented<'words' | 'products'> label="Research" value={view} onChange={setView} options={[{ value: 'words', label: 'Searches' }, { value: 'products', label: 'Top products' }]} />
+      {view === 'words' ? <Searches /> : <TopProducts />}
+    </div>
+  );
+}
+
+function Searches() {
   const go = useNavigate();
   const { prefix } = useNav();
   const [cats, setCats] = useState<Category[] | null>(null);
@@ -126,7 +138,6 @@ export default function KeywordResearch() {
 
   return (
     <div className={`grid gap-5 ${sel.size ? 'pb-24' : ''}`}>
-      <PageHeader eyebrow="Flipkart" title="Keyword research" subtitle="What shoppers searched on Flipkart in the last 7 days, saved every week." />
       {note && <p className="text-[13px]" role="status" style={{ color: 'var(--warn)' }}>{note}</p>}
 
       <form className="flex gap-2" onSubmit={e => { e.preventDefault(); lookUp(); }}>

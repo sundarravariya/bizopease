@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AlertCircle, Check, CircleHelp, Copy, ImagePlus, Loader2, Sparkles, X } from 'lucide-react';
 import { useNav } from '../layout/nav';
 import { odooCall } from '../../services/odoo';
-import { PageHeader } from '../ui/Page';
+import { PageHeader, Segmented } from '../ui/Page';
 import { syncNote } from './FlipkartOS/KeywordResearch';
 
 // New Flipkart listing from photos. Photos, brand and a short note go in; AI fills every field Flipkart asks for,
@@ -14,17 +14,22 @@ interface Field { name: string; label: string; help: string; section: string; in
 interface Listing {
   id: number; name: string; brand: string; vertical: string; notes: string; title_pattern?: string; account_id?: number | false; account?: string; state: string; photos: number[]; filled: boolean; fields: Field[]; missing: string[]; to_check: string[];
   research: null | { searches: string[]; found: number; errors: string[]; keywords: { query: string; volume: number }[]; top: { title: string; price: number; rating: number; ratings: number; path: string }[] };
+  search_use?: null | Record<'title' | 'text' | 'missed', { query: string; volume: number }[]>;
+  study?: null | { phrase: string; state: string; read: number; total: number; format: string; words: { text: string; share: number }[]; open: { name: string; label: string; share: number }[] };
   settlement: number; margin: number | null; build: { step: string; error: string }; sync_seen: number | false;
+  targets?: string[]; other_brand?: string; meesho_state?: string; source?: null | (Source & { gaps: { label: string; theirs: string }[] });
 }
-interface Options { accounts?: { id: number; name: string; set: boolean }[]; verticals: string[]; brands: string[]; photos_ready: boolean; text_ready: boolean; open: { id: number; name: string }[] }
+interface Source { id: number; url: string; site: string; title: string; same: boolean; brand: string; price: number | ''; mrp: number | ''; rating: number | ''; ratings: number | ''; vertical: string; photos: string[]; facts: number }
+interface Options { meesho?: boolean; accounts?: { id: number; name: string; set: boolean }[]; verticals: string[]; brands: string[]; photos_ready: boolean; text_ready: boolean; open: { id: number; name: string }[] }
 
 const card = { background: 'var(--card)', border: '1px solid var(--line)' } as const;
 const input = 'w-full min-w-0 h-11 px-3 rounded-xl text-sm focus-visible:outline-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 disabled:opacity-60';
 const inputStyle = { background: 'var(--card)', border: '1px solid var(--line)', color: 'var(--ink)' } as const;
 const press = 'active:scale-[0.97] transition-transform duration-100 motion-reduce:transition-none motion-reduce:active:scale-100';
 const primary = { background: 'var(--primary-bg)', color: 'var(--primary-ink)' } as const;
-const STEPS = [['photos', 'Reading your photos'], ['research', 'Checking top listings and keywords'], ['fill', 'Filling Flipkart’s fields']] as const;
-const FROM: Record<string, string> = { photo: 'From photo', notes: 'From your note', writing: 'Written by AI', saved: 'Saved for this brand', account: 'Set for this account', standard: 'Standard', you: 'You' };
+const STEPS = [['copy', 'Copying the photos'], ['photos', 'Reading your photos'], ['research', 'Checking top listings and keywords'], ['fill', 'Filling Flipkart’s fields'], ['meesho', 'Handing over to Meesho']] as const;
+const SITE: Record<string, string> = { amazon: 'Amazon', flipkart: 'Flipkart', text: 'Pasted text' };
+const FROM: Record<string, string> = { photo: 'From photo', notes: 'From your note', source: 'From the other listing', writing: 'Written by AI', saved: 'Saved for this brand', account: 'Set for this account', standard: 'Standard', you: 'You' };
 const LAST = 'new-listing-account';
 const inr = (n: number) => '₹' + Math.round(n || 0).toLocaleString('en-IN');
 const nice = (v: string) => { const s = v.replace(/_/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); };
@@ -63,6 +68,11 @@ function Start() {
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [over, setOver] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const [src, setSrc] = useState<Source | null>(null);
+  const [same, setSame] = useState(false);              // the very same product: its facts hold for ours
+  const [theirs, setTheirs] = useState(false);          // use its photos
+  const [targets, setTargets] = useState<string[] | null>(null);
   const made = useRef(0);                       // kept, so a failed upload can be retried without a second product
   const sent = useRef(new Set<File>());
   const urls = useRef<string[]>([]);
@@ -82,6 +92,19 @@ function Start() {
     const next = pics.slice(0, Math.max(0, room)).map(file => { const url = URL.createObjectURL(file); urls.current.push(url); return { file, url }; });
     setFiles(x => [...x, ...next]);
   };
+  // A listing read by Listing Copilot arrives as ?from=12; one read here is put in the address too, so a reload keeps it.
+  const from = params.get('from');
+  useEffect(() => {
+    if (!from || String(src?.id) === from) return;
+    let on = true;
+    odooCall<Source>('mp.source', 'get', [Number(from)], {}).then(s => on && setSrc(s)).catch(e => on && setError(e?.message || 'Could not open that listing'));
+    return () => { on = false; };
+  }, [from]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (src?.vertical && opt?.verticals.includes(src.vertical)) setF(x => ({ ...x, vertical: x.vertical || src.vertical })); }, [src, opt]);
+  const take = (s: Source | null) => { setSrc(s); setTheirs(false); setSame(false); setError(''); setParams(s ? { from: String(s.id) } : {}, { replace: true }); };
+  const goes = targets || ['flipkart', ...(opt?.meesho ? ['meesho'] : [])];
+  const toggle = (t: string) => setTargets(goes.includes(t) ? goes.filter(x => x !== t) : [...goes, t]);
+  const copy = !!src && same && theirs && !!src.photos.length;
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF(x => ({ ...x, [k]: e.target.value }));
   const start = async () => {
     setError('');
@@ -89,7 +112,7 @@ function Start() {
     try {
       setBusy('Saving');
       try { localStorage.setItem(LAST, f.account); } catch { /* only a convenience */ }
-      made.current = await odooCall<number>('mp.new.listing', 'create_new', [{ ...f, id: made.current || false }], {});   // a retry saves what was edited since
+      made.current = await odooCall<number>('mp.new.listing', 'create_new', [{ ...f, id: made.current || false, targets: goes, source: src?.id || false, same, use_photos: copy }], {});   // a retry saves what was edited since
       for (const [i, x] of files.entries()) {
         if (sent.current.has(x.file)) continue;
         setBusy(`Uploading photo ${i + 1} of ${files.length}`);
@@ -102,12 +125,12 @@ function Start() {
   };
   const accounts = opt?.accounts || [];
   const account = accounts.find(a => String(a.id) === f.account);
-  const ready = (!accounts.length || account) && f.brand.trim() && (files.length || f.notes.trim());
+  const ready = goes.length && (!accounts.length || account || !goes.includes('flipkart')) && f.brand.trim() && (files.length || f.notes.trim() || copy || (src && same));
 
   return (
     <div className="grid gap-5 max-w-[760px] w-full mx-auto">
-      <PageHeader eyebrow="Catalog" title="New listing" subtitle="Add photos and a short note. AI fills Flipkart’s fields for you to check. Nothing is sent to Flipkart." />
-      {opt && !opt.text_ready && <p className="text-[13px]" style={{ color: 'var(--warn)' }}>No AI is set up yet. Add a key in Catalog, Settings.</p>}
+      <PageHeader eyebrow="Catalog" title="New listing" subtitle="Start from your photos or from another listing. AI writes it for your brand and each platform, and you check it. Nothing is sent." />
+      {opt && !opt.text_ready && <p className="text-[13px]" style={{ color: 'var(--warn)' }}>No AI is set up yet. Add a key in Settings, AI keys and models.</p>}
       {opt && !!opt.open.length && (
         <label className="flex flex-wrap items-center gap-2 text-[13px]" style={{ color: 'var(--ink-2)' }}>Continue a saved one
           <select value="" onChange={e => e.target.value && go(prefix(`/catalog/new/${e.target.value}`))} className="h-10 px-3 rounded-xl text-[13px] max-w-full" style={inputStyle}>
@@ -115,9 +138,10 @@ function Start() {
       )}
 
       <fieldset disabled={!!busy} className="grid gap-5 min-w-0">
+        <From src={src} onTake={take} same={same} onSame={v => { setSame(v); if (!v) setTheirs(false); }} theirs={theirs} onTheirs={setTheirs} />
         <section className="rounded-[20px] p-4 sm:p-5 grid gap-4" style={{ ...card, ...(over ? { border: '1px solid var(--ink)' } : {}) }}
           onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={e => { e.preventDefault(); setOver(false); if (!busy) add(e.dataTransfer.files); }}>
-          <div className="grid gap-0.5"><h2 className="text-[15px] font-medium">Photos</h2><p className="text-[13px]" style={{ color: 'var(--ink-3)' }}>Put the main photo first. Include the pack’s label so AI can read size and quantity.</p></div>
+          <div className="grid gap-0.5"><h2 className="text-[15px] font-medium">{copy ? 'More photos' : 'Your photos'}</h2><p className="text-[13px]" style={{ color: 'var(--ink-3)' }}>{copy ? `The ${src!.photos.length} from the link are added too, after these. ` : ''}Put the main photo first. Include the pack’s label so AI can read size and quantity.</p></div>
           <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
             {files.map((x, i) => (
               <div key={x.url} className="relative aspect-square rounded-xl overflow-hidden" style={{ border: '1px solid var(--line)', background: '#fff' }}>
@@ -135,7 +159,14 @@ function Start() {
         </section>
 
         <section className="rounded-[20px] p-4 sm:p-5 grid gap-4" style={card}>
-          <h2 className="text-[15px] font-medium">Product</h2>
+          <h2 className="text-[15px] font-medium">Your product</h2>
+          <div className="grid gap-1.5"><span className="text-[13px]" style={{ color: 'var(--ink-2)' }}>List on</span>
+            <div className="flex flex-wrap gap-2">{([['flipkart', 'Flipkart'], ['meesho', 'Meesho']] as const).map(([k, l]) => {
+              const on = goes.includes(k);
+              return <label key={k} className={`h-11 pl-3 pr-4 rounded-xl inline-flex items-center gap-2.5 text-sm cursor-pointer focus-within:outline focus-within:outline-2 ${press}`} style={{ ...inputStyle, borderColor: on ? 'var(--ink)' : 'var(--line)' }}>
+                <input type="checkbox" checked={on} onChange={() => toggle(k)} className="w-4 h-4 accent-[var(--ink)]" />{l}</label>; })}</div>
+            {!goes.length && <p className="text-xs" style={{ color: 'var(--warn)' }}>Choose at least one.</p>}
+            {goes.length === 2 && <p className="text-xs" style={{ color: 'var(--ink-3)' }}>You check Flipkart first. Then Meesho gets its own title, description and details.</p>}</div>
           {!!accounts.length && (
             <div className="grid gap-1.5">
               <Labelled label="Flipkart account"><select value={f.account} onChange={set('account')} className={input} style={inputStyle}><option value="" disabled>Choose</option>{accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></Labelled>
@@ -162,6 +193,54 @@ function Start() {
         {busy ? <><Loader2 size={17} className="animate-spin motion-reduce:animate-none" />{busy}</> : <><Sparkles size={16} strokeWidth={1.6} />Fill with AI</>}</button>
     </div>
   );
+}
+
+// Another listing as the starting point: a Flipkart link is read here, Amazon through Listing Copilot, anything else as text.
+function From({ src, onTake, same, onSame, theirs, onTheirs }: { src: Source | null; onTake: (s: Source | null) => void; same: boolean; onSame: (v: boolean) => void; theirs: boolean; onTheirs: (v: boolean) => void }) {
+  const [link, setLink] = useState('');
+  const [text, setText] = useState('');
+  const [paste, setPaste] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const amazon = /amazon\.|amzn\./i.test(link);
+  const read = async (method: string, arg: string) => {
+    setBusy(true); setError('');
+    try { onTake(await odooCall<Source>('mp.source', method, [arg], {})); setLink(''); setText(''); } catch (e: any) { setError(e?.message || 'Could not read it'); }
+    setBusy(false);
+  };
+  if (src) return (
+    <section className="rounded-[20px] p-4 sm:p-5 grid gap-4" style={card}>
+      <div className="flex items-start gap-3">
+        {src.photos[0] && <img src={src.photos[0]} alt="" referrerPolicy="no-referrer" className="w-16 h-16 rounded-xl object-contain shrink-0" style={{ background: '#fff', border: '1px solid var(--line)' }} />}
+        <div className="grid gap-0.5 min-w-0 flex-1"><span className="text-xs" style={{ color: 'var(--ink-3)' }}>Starting from {src.site === 'text' ? 'pasted text' : SITE[src.site]}{src.brand && `, brand ${src.brand}`}</span>
+          {src.url ? <a href={src.url} target="_blank" rel="noreferrer" className="text-sm font-medium leading-snug line-clamp-2 hover:underline underline-offset-2">{src.title}</a> : <span className="text-sm font-medium leading-snug line-clamp-2">{src.title}</span>}
+          <span className="text-xs tabular-nums" style={{ color: 'var(--ink-3)' }}>{[src.price && inr(src.price), src.rating && `${src.rating}★${src.ratings ? ` from ${src.ratings.toLocaleString('en-IN')}` : ''}`, `${src.facts} details read`, src.photos.length && `${src.photos.length} photos`].filter(Boolean).join(' · ')}</span></div>
+        <button type="button" aria-label="Start without this listing" onClick={() => onTake(null)} className="no-min w-9 h-9 rounded-lg grid place-items-center shrink-0 -mt-1 -mr-1"><X size={17} strokeWidth={1.6} /></button>
+      </div>
+      <div className="grid gap-1.5"><span className="text-[13px]" style={{ color: 'var(--ink-2)' }}>What you sell is</span>
+        <div className="justify-self-start max-w-full"><Segmented label="What you sell is" value={same ? 'same' : 'like'} onChange={v => onSame(v === 'same')} options={[{ value: 'like', label: 'Something similar' }, { value: 'same', label: 'The same product' }]} /></div>
+        <p className="text-xs" style={{ color: 'var(--ink-3)' }}>{same ? 'Its size, contents and details are used for yours. Its brand and wording are not.' : 'Only your photos and note count as facts. This listing shows what buyers want to know.'}</p></div>
+      {same && !!src.photos.length && <div className="grid gap-2">
+        <span className="text-[13px]" style={{ color: 'var(--ink-2)' }}>Photos</span>
+        <div className="justify-self-start max-w-full"><Segmented label="Photos" value={theirs ? 'theirs' : 'own'} onChange={v => onTheirs(v === 'theirs')} options={[{ value: 'own', label: 'My own photos' }, { value: 'theirs', label: `Use these ${src.photos.length}` }]} /></div>
+        {theirs && <><div className="flex gap-2 overflow-x-auto no-scrollbar">{src.photos.map(p => <img key={p} src={p} alt="" referrerPolicy="no-referrer" loading="lazy" className="w-16 h-16 rounded-xl object-contain shrink-0" style={{ background: '#fff', border: '1px solid var(--line)' }} />)}</div>
+          <p className="text-xs" style={{ color: 'var(--warn)' }}>Only if these photos are yours or you may use them. A seller can get a listing with their photos taken down, and photos showing another brand are refused.</p></>}
+      </div>}
+    </section>);
+  return (
+    <section className="rounded-[20px] p-4 sm:p-5 grid gap-3" style={card}>
+      <div className="grid gap-0.5"><h2 className="text-[15px] font-medium">Start from another listing</h2><p className="text-[13px]" style={{ color: 'var(--ink-3)' }}>Optional. AI writes a better one for your brand.</p></div>
+      {!paste ? <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); if (link.trim() && !amazon) read('read_link', link.trim()); }}>
+        <input value={link} onChange={e => { setLink(e.target.value); setError(''); }} inputMode="url" placeholder="Flipkart or Amazon product link" aria-label="Product link" autoComplete="off" className={`${input} flex-1 basis-[220px]`} style={inputStyle} />
+        {amazon ? <a href={/^https:\/\//i.test(link.trim()) ? link.trim() : `https://${link.trim()}`} target="_blank" rel="noreferrer" className={`h-11 px-4 rounded-xl text-[13px] font-medium inline-flex items-center ${press}`} style={primary}>Open on Amazon</a>
+          : <button type="submit" disabled={!link.trim() || busy} className={`h-11 px-4 rounded-xl text-[13px] font-medium inline-flex items-center gap-2 disabled:opacity-40 ${press}`} style={primary}>{busy && <Loader2 size={15} className="animate-spin motion-reduce:animate-none" />}{busy ? 'Reading' : 'Read it'}</button>}
+      </form> : <div className="grid gap-2">
+        <textarea value={text} onChange={e => { setText(e.target.value); setError(''); }} rows={6} aria-label="Text of the listing" placeholder={'Product name on the first line\nThen its features and details'} className="w-full p-3 rounded-xl text-sm" style={inputStyle} />
+        <button type="button" disabled={text.trim().length < 30 || busy} onClick={() => read('save_text', text)} className={`justify-self-start h-11 px-4 rounded-xl text-[13px] font-medium disabled:opacity-40 ${press}`} style={primary}>{busy ? 'Reading' : 'Use this text'}</button></div>}
+      {amazon && !paste && <p className="text-[13px]" style={{ color: 'var(--ink-2)' }}>Amazon shows its pages only to you, not to bizopease. Open it on the computer, then press “List in my brand” in Listing Copilot. It brings you back here.</p>}
+      {error && <p role="alert" className="text-[13px]" style={{ color: 'var(--bad)' }}>{error}</p>}
+      <button type="button" onClick={() => { setPaste(!paste); setError(''); }} className="no-min justify-self-start text-[13px] underline underline-offset-4 py-1" style={{ color: 'var(--ink-2)' }}>{paste ? 'Use a link instead' : 'Paste the text of a listing instead'}</button>
+    </section>);
 }
 
 function Labelled({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
@@ -238,7 +317,9 @@ function Review({ id }: { id: number }) {
 
   if (!d) return <div className="grid gap-4"><PageHeader eyebrow="Catalog" title="New listing" />{error ? <p role="alert" className="text-sm" style={{ color: 'var(--bad)' }}>{error}</p> : <p className="text-sm" role="status" style={{ color: 'var(--ink-3)' }}>Loading</p>}</div>;
 
-  const at = STEPS.findIndex(([k]) => k === step);
+  const onlyMeesho = !!d.targets?.length && !d.targets.includes('flipkart');
+  const steps = STEPS.filter(([k]) => k === step || (k === 'copy' ? false : k === 'meesho' ? onlyMeesho : k === 'photos' || !onlyMeesho));
+  const at = steps.findIndex(([k]) => k === step);
   const approved = d.state === 'queued';
   const left = open.size;
   const val = (n: string) => d.fields.find(f => f.name === n)?.value ?? '';
@@ -264,7 +345,7 @@ function Review({ id }: { id: number }) {
 
       {step && (
         <section role="status" aria-live="polite" className="rounded-[20px] p-5 grid gap-3" style={card}>
-          <ol className="grid gap-2.5">{STEPS.map(([k, l], i) => (
+          <ol className="grid gap-2.5">{steps.map(([k, l], i) => (
             <li key={k} className="flex items-center gap-3 text-sm" style={{ color: i === at ? 'var(--ink)' : 'var(--ink-3)' }}>
               {i < at ? <Check size={17} style={{ color: 'var(--good)' }} /> : i === at ? <Loader2 size={17} className="animate-spin motion-reduce:animate-none" /> : <span className="w-[17px] h-[17px] rounded-full" style={{ border: '1.5px solid var(--line)' }} />}{l}</li>))}</ol>
           <p className="text-[13px]" style={{ color: 'var(--ink-3)' }}>Usually 1 to 3 minutes. You can leave this page; it keeps going.</p>
@@ -274,7 +355,7 @@ function Review({ id }: { id: number }) {
         <button type="button" disabled={busy} onClick={() => fill(false)} className={`h-10 px-4 rounded-xl text-[13px] font-medium ${press}`} style={primary}>Try again</button></div>}
       {error && <p role="alert" className="text-sm" style={{ color: 'var(--bad)' }}>{error}</p>}
       {note && <p role="status" className="text-sm" style={{ color: 'var(--good)' }}>{note}</p>}
-      {!d.fields.length && syncNote(d.sync_seen) && <p className="text-[13px]" style={{ color: 'var(--warn)' }}>{syncNote(d.sync_seen)}</p>}
+      {!onlyMeesho && !d.fields.length && syncNote(d.sync_seen) && <p className="text-[13px]" style={{ color: 'var(--warn)' }}>{syncNote(d.sync_seen)}</p>}
 
       <div className="grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)] items-start">
         <aside className="grid gap-5 min-w-0 lg:sticky lg:top-20">
@@ -310,12 +391,20 @@ function Review({ id }: { id: number }) {
         </aside>
 
         <div className="grid gap-5 min-w-0">
-          {!d.fields.length && !step && <p className="rounded-[20px] p-8 text-center text-sm" style={{ ...card, color: 'var(--ink-3)' }}>{d.vertical ? 'Flipkart’s fields for this category have not arrived yet. Flipkart Sync brings them when a PC is on.' : 'Choose a category to see Flipkart’s fields.'}</p>}
-          {!!d.fields.length && !working && <div className="flex flex-wrap items-center justify-between gap-3 text-[13px]"><span style={{ color: 'var(--ink-2)' }}>{left ? `${d.missing.length} to fill, ${d.to_check.length} to confirm` : 'Everything needed is filled'}</span>
+          {!!d.other_brand && !step && <p role="alert" className="rounded-[20px] p-4 text-sm" style={{ ...card, color: 'var(--warn)' }}>The photos show the brand {d.other_brand}, not {d.brand}. Replace those photos before you list it, or it can be refused.</p>}
+          {!step && (onlyMeesho || d.targets?.includes('meesho') && approved) && <div className="rounded-[20px] p-4 flex flex-wrap items-center gap-3 text-sm" style={card}><span className="flex-1 basis-[240px]">{d.meesho_state ? 'Meesho has its own title, description and details. Check them there.' : 'The Meesho version is not started yet.'}</span>
+            {d.meesho_state ? <Link to={prefix(d.meesho_state === 'queued' ? '/meesho/ready' : '/meesho/review')} className={`h-10 px-4 rounded-xl text-[13px] font-medium inline-flex items-center ${press}`} style={primary}>Open Meesho</Link>
+              : <button type="button" disabled={busy} onClick={() => fill(false)} className={`h-10 px-4 rounded-xl text-[13px] font-medium ${press}`} style={primary}>Start it</button>}</div>}
+          {!onlyMeesho && !working && !!d.source?.gaps.length && <details className="rounded-[20px] p-4 sm:p-5" style={card}><summary className="text-sm font-medium cursor-pointer">{SITE[d.source.site]} listing says {d.source.gaps.length} {d.source.gaps.length === 1 ? 'thing' : 'things'} yours does not</summary>
+            <dl className="grid gap-2 pt-3 text-[13px]">{d.source.gaps.map(g => <div key={g.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3"><dt style={{ color: 'var(--ink-3)' }}>{g.label}</dt><dd className="break-words">{g.theirs}</dd></div>)}</dl>
+            <p className="text-xs pt-3" style={{ color: 'var(--ink-3)' }}>Add the ones that are true for your product. Buyers compare these.</p></details>}
+          {!onlyMeesho && !working && d.filled && !!d.fields.length && <Found d={d} />}
+          {!onlyMeesho && !d.fields.length && !step && <p className="rounded-[20px] p-8 text-center text-sm" style={{ ...card, color: 'var(--ink-3)' }}>{d.vertical ? 'Flipkart’s fields for this category have not arrived yet. Flipkart Sync brings them when a PC is on.' : 'Choose a category to see Flipkart’s fields.'}</p>}
+          {!onlyMeesho && !!d.fields.length && !working && <div className="flex flex-wrap items-center justify-between gap-3 text-[13px]"><span style={{ color: 'var(--ink-2)' }}>{left ? `${d.missing.length} to fill, ${d.to_check.length} to confirm` : 'Everything needed is filled'}</span>
             {(left > 0 || onlyOpen) && <label className="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={onlyOpen} onChange={e => setOnlyOpen(e.target.checked)} className="w-4 h-4 accent-[var(--ink)]" />Show only these</label>}</div>}
           {onlyOpen && !sections.length && <p className="rounded-[20px] p-8 text-center text-sm" style={{ ...card, color: 'var(--ink-3)' }}>Nothing left to fill or confirm.</p>}
-          {!working && <TitlePreview pattern={d.title_pattern || ''} fields={d.fields} />}
-          {!working && sections.map(([name, fields]) => (
+          {!onlyMeesho && !working && <TitlePreview pattern={d.title_pattern || ''} fields={d.fields} />}
+          {!onlyMeesho && !working && sections.map(([name, fields]) => (
             <section key={name} className="rounded-[20px] p-4 sm:p-5 grid sm:grid-cols-2 gap-5 items-start" style={card}>
               <h2 className="text-[15px] font-medium sm:col-span-2">{name}</h2>
               {fields.map(f => <FieldRow key={f.name} f={f} locked={!!step} save={save} missing={d.missing.includes(f.label)} />)}
@@ -324,7 +413,7 @@ function Review({ id }: { id: number }) {
         </div>
       </div>
 
-      {!!d.fields.length && !step && (
+      {!onlyMeesho && !!d.fields.length && !step && (
         <div className="fixed inset-x-3 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 z-40 flex items-center gap-3 p-2 pl-4 rounded-2xl shadow-2xl bottom-[calc(env(safe-area-inset-bottom)+84px)] lg:bottom-6" style={{ background: 'var(--ink)', color: 'var(--page)' }}>
           <span className="text-[13px] mr-auto md:min-w-[220px]">{approved ? 'Approved. Not sent to Flipkart yet.' : left ? `${left} ${left === 1 ? 'field' : 'fields'} left` : 'Ready to approve'}</span>
           {approved ? <Check size={18} className="mr-3" /> : left ? <button type="button" onClick={nextField} className={`h-10 px-4 rounded-xl text-[13px] font-medium ${press}`} style={{ background: 'var(--page)', color: 'var(--ink)' }}>Next field</button>
@@ -341,6 +430,28 @@ const PACK = [['length', 'Length cm'], ['breadth', 'Breadth cm'], ['height', 'He
 
 // One Flipkart field. Saves by itself when you leave it; "Looks right" confirms what AI was not sure about.
 // The title Flipkart will make: its own pattern for this category, filled with the values below. Parts without a value drop out.
+// Can shoppers find it, and does it say what the best sellers say?
+function Found({ d }: { d: Listing }) {
+  const u = d.search_use, s = d.study;
+  const all = u ? u.title.length + u.text.length + u.missed.length : 0;
+  if (!all && !s) return null;
+  const line = (label: string, list: { query: string; volume: number }[], tone: string) => !!list.length && <div className="grid sm:grid-cols-[140px_minmax(0,1fr)] gap-x-4 gap-y-1"><dt style={{ color: 'var(--ink-3)' }}>{label}</dt>
+    <dd className="flex flex-wrap gap-x-4 gap-y-1">{list.map(k => <span key={k.query} style={{ color: tone }}>{k.query} <span className="tabular-nums" style={{ color: 'var(--ink-3)' }}>{k.volume.toLocaleString('en-IN')}</span></span>)}</dd></div>;
+  const goTo = (n: string) => { const e = document.getElementById(`f-${n}`); e?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); e?.focus({ preventScroll: true }); };
+  return (
+    <section className="rounded-[20px] p-4 sm:p-5 grid gap-4 text-[13px]" style={card}>
+      {!!all && u && <div className="grid gap-3"><h2 className="text-sm font-medium">{u.title.length ? `The title answers ${u.title.length} of ${all} searches` : 'No common search is in the title'}</h2>
+        <dl className="grid gap-2">{line('In the title', u.title, 'var(--ink)')}{line('In the text', u.text, 'var(--ink-2)')}{line('Not used', u.missed, 'var(--ink-3)')}</dl>
+        {!!u.missed.length && <p className="text-xs" style={{ color: 'var(--ink-3)' }}>Numbers are searches a week. Use a search only when it is true for your product.</p>}</div>}
+      {s && <div className="grid gap-2"><h2 className="text-sm font-medium">Top {s.phrase} listings</h2>
+        {s.format && <p style={{ color: 'var(--ink-2)' }}>Usual title order: {s.format}</p>}
+        {s.state !== 'done' && <p role="status" style={{ color: 'var(--ink-3)' }}>{s.read} of {s.total} product pages read. Fill again later to use all of them.</p>}
+        {!!s.open.length && <div className="flex flex-wrap items-center gap-2"><span style={{ color: 'var(--ink-2)' }}>They fill these, yours are empty</span>
+          {s.open.map(o => <button key={o.name} type="button" onClick={() => goTo(o.name)} className={`h-9 px-3 rounded-lg ${press}`} style={{ border: '1px solid var(--line)' }}>{o.label} <span className="tabular-nums" style={{ color: 'var(--ink-3)' }}>{o.share}%</span></button>)}</div>}</div>}
+    </section>
+  );
+}
+
 function titleFrom(pattern: string, fields: Field[]) {
   const say = (n: string) => { const f = fields.find(x => x.name === n); return f ? asText(f.value).split('\n').join(', ').trim() : ''; };
   return pattern

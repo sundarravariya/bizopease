@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { useNav } from '../layout/nav';
 import { ExternalLink, ImageOff, Loader2, RefreshCcw, Search } from 'lucide-react';
 import { odooCall } from '../../services/odoo';
 import { PageHeader, Segmented } from '../ui/Page';
@@ -16,6 +17,7 @@ interface Row {
   state?: string; title?: string; description?: string; photos?: number[]; step?: string; note?: string; ask?: string; category?: string; to_check?: string[]; empty?: string[]; problems?: string[];
 }
 interface Board { counts: Record<string, number>; rows: Row[]; total: number; supplier: string; ready: boolean; paused?: string; accounts: [number, string][]; working: number; brands: { brand: string; count: number }[] }
+const SLUG: Record<View, string> = { missing: 'missing', review: 'review', ready: 'ready', done: 'listed', skip: 'left-out', rules: 'rules' };
 const PAGE = 60;
 const inr = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');
 const card = { background: 'var(--card)', border: '1px solid var(--line)' } as const;
@@ -65,8 +67,11 @@ function Editor({ row, onSaved }: { row: Row; onSaved: (r: Row) => void }) {
 }
 
 export default function MarketplaceSync() {
-  const [params, setParams] = useSearchParams();
-  const view = (params.get('view') || 'missing') as View;
+  const { view: slug } = useParams();
+  const navigate = useNavigate();
+  const { prefix } = useNav();
+  const known = (Object.keys(SLUG) as View[]).find(k => SLUG[k] === slug);
+  const view: View = known || 'missing';
   const [account, setAccount] = useState(0);
   const [sold, setSold] = useState(false);
   const [q, setQ] = useState('');
@@ -91,13 +96,17 @@ export default function MarketplaceSync() {
   useEffect(() => { if (!working || view === 'rules') return; const t = setInterval(() => { if (!document.hidden) load(); }, 5000); return () => clearInterval(t); }, [working, load, view]);
 
   const reset = () => { setPicked(new Set()); setOpen(null); setSize(PAGE); setFresh(false); };
-  const go = (v: View) => { if (v === view) return; reset(); setMsg(null); setParams(v === 'missing' ? {} : { view: v }, { replace: true }); };
+  const go = (v: View) => { if (v !== view) navigate(prefix(`/meesho/${SLUG[v]}`)); };
+  // The menu and the tabs both change the step: start it clean either way.
+  const was = useRef(view);
+  if (was.current !== view) { was.current = view; reset(); setMsg(null); }
   const act = async (name: string, fn: () => Promise<unknown>, done: string) => {
     setBusy(name); setMsg(null);
     try { await fn(); setPicked(new Set()); setOpen(null); await load(); setMsg({ ok: true, t: done }); } catch (e: any) { setMsg({ ok: false, t: e?.message || 'That did not work' }); }
     setBusy('');
   };
 
+  if (!known) return <Navigate to={prefix('/meesho/missing')} replace />;
   const rows = fresh ? data?.rows || [] : [];
   const waiting = (r: Row) => r.step === 'waiting' || r.step === 'working';
   const can = (r: Row) => !waiting(r);
@@ -111,7 +120,7 @@ export default function MarketplaceSync() {
 
   return (
     <div className="grid gap-5 max-w-[1080px] w-full mx-auto pb-28">
-      <PageHeader eyebrow="Catalog" title="Marketplace sync" subtitle={`Flipkart products, from both accounts, onto one Meesho account${data?.supplier ? `, ${data.supplier}` : ''}`}
+      <PageHeader title="Meesho" subtitle={data?.supplier ? `Seller account: ${data.supplier}` : 'One Meesho account for the products of both Flipkart accounts'}
         actions={[{ label: 'Refresh from Flipkart', hint: 'Bring in listings added since the last daily check', icon: RefreshCcw, disabled: !!busy, onClick: () => act('refresh', () => call('refresh'), 'Flipkart listings are up to date') }]} />
       <Segmented label="Step" value={view} onChange={go} options={[
         { value: 'missing', label: 'Missing on Meesho', count: c.missing }, { value: 'review', label: 'To review', count: c.review }, { value: 'ready', label: 'Ready for Meesho', count: c.ready },
@@ -172,7 +181,7 @@ export default function MarketplaceSync() {
             </li>))}</ul>
         </section>
         {fresh && data && data.total > rows.length && <button type="button" onClick={() => setSize(s => s + PAGE * 2)} className={`${btn} justify-self-center`} style={card}>{`Show more (${rows.length} of ${data.total})`}</button>}
-        {view === 'missing' && c.missing > 0 && <p className="text-xs" style={{ color: 'var(--ink-3)' }}>Margin is an estimate from the Meesho fees in Catalog settings, and needs a cost price. Shopsy copies are counted with their main listing.</p>}
+        {view === 'missing' && c.missing > 0 && <p className="text-xs" style={{ color: 'var(--ink-3)' }}>Margin is an estimate from the Meesho fees in Catalog, Products, Settings, and needs a cost price. Shopsy copies are counted with their main listing.</p>}
       </>}
 
       {!!n && view !== 'rules' && (

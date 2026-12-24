@@ -131,6 +131,13 @@ function HomeSwitch() {
   return fk ? <Overview /> : <Dashboard />;
 }
 
+// Meesho used to live under the catalog; saved links still work.
+function OldSync() {
+  const { workspace } = useParams<{ workspace: string }>();
+  const old = new URLSearchParams(useLocation().search).get('view') || 'missing';
+  return <Navigate to={`/${workspace}/meesho/${({ done: 'listed', skip: 'left-out' } as Record<string, string>)[old] || old}`} replace />;
+}
+
 function PageLoader() {
   return (
     <div className="flex items-center justify-center h-full min-h-[50vh]">
@@ -213,7 +220,9 @@ function InnerApp() {
           {/* ─── Dashboard ─── */}
           <Route path="dashboard" element={<Suspense fallback={<PageLoader />}><HomeSwitch /></Suspense>} />
           <Route path="catalog" element={<Suspense fallback={<PageLoader />}><Catalog /></Suspense>} />
-          <Route path="catalog/sync" element={<Suspense fallback={<PageLoader />}><MarketplaceSync /></Suspense>} />
+          <Route path="catalog/sync" element={<OldSync />} />
+          <Route path="meesho" element={<Navigate to="missing" replace />} />
+          <Route path="meesho/:view" element={<Suspense fallback={<PageLoader />}><MarketplaceSync /></Suspense>} />
           <Route path="catalog/defaults" element={<Suspense fallback={<PageLoader />}><ListingDefaults /></Suspense>} />
           <Route path="catalog/new" element={<Suspense fallback={<PageLoader />}><NewListing /></Suspense>} />
           <Route path="catalog/new/:id" element={<Suspense fallback={<PageLoader />}><NewListing /></Suspense>} />

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ScanButton from '../ui/ScanButton';
 import { odooCall } from '../../services/odoo';
-import { Search, Sparkles, X, Check, ExternalLink, FolderInput } from 'lucide-react';
+import { ChevronRight, Search, Sparkles, X, Check, ExternalLink, FolderInput } from 'lucide-react';
 
 // Catalog: one product, every marketplace. Products come from Flipkart's listing file and from the new-products
 // folder on the listing PC. "List elsewhere" suggests products selling on Flipkart that are missing on another
@@ -30,6 +30,7 @@ export default function Catalog() {
   const [tab, setTab] = useState<'products' | 'review' | 'elsewhere' | 'settings'>('products');
   const [ov, setOv] = useState<any>(null);
   const [rows, setRows] = useState<any[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [total, setTotal] = useState(0);
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<any>(null);
@@ -42,11 +43,15 @@ export default function Catalog() {
   const [settings, setSettings] = useState<any>(null);
   const [ai, setAi] = useState<any>(null);
 
+  // Only the platforms you sell on; the others stay one line away, in Settings.
+  const on = useMemo(() => MPS.filter(([k]) => k === 'flipkart' || ov?.settings?.enabled?.includes(k)), [ov]);
+  const others = on.filter(([k]) => k !== 'flipkart' && k !== 'meesho');
+  const off = MPS.filter(m => !on.includes(m)).map(([, l]) => l);
   const loadOv = useCallback(() => odooCall('mp.catalog', 'overview', [], {}).then((o: any) => { setOv(o); setSettings(o.settings); }).catch(e => setMsg({ ok: false, t: e?.message })), []);
-  const loadRows = useCallback(() => odooCall<any>('mp.catalog', 'products_for_ui', [q, false, 120, 0], {}).then(r => { setRows(r.rows); setTotal(r.total); }), [q]);
+  const loadRows = useCallback(() => odooCall<any>('mp.catalog', 'products_for_ui', [q, false, 120, 0], {}).then(r => { setRows(r.rows); setTotal(r.total); setLoaded(true); }), [q]);
   useEffect(() => { loadOv(); odooCall('mp.catalog', 'ai_status', [], {}).then(setAi).catch(() => {}); }, [loadOv]);
   useEffect(() => { const t = setTimeout(loadRows, 250); return () => clearTimeout(t); }, [loadRows]);
-  useEffect(() => { if (tab === 'elsewhere') { setSugg([]); setPicked(new Set()); odooCall<any[]>('mp.catalog', 'suggestions', [target], {}).then(setSugg).catch(e => setMsg({ ok: false, t: e?.message })); } }, [tab, target]);
+  useEffect(() => { if (tab === 'elsewhere' && others.length && !others.some(([k]) => k === target)) { setTarget(others[0][0]); return; } if (tab === 'elsewhere') { setSugg([]); setPicked(new Set()); odooCall<any[]>('mp.catalog', 'suggestions', [target], {}).then(setSugg).catch(e => setMsg({ ok: false, t: e?.message })); } }, [tab, target, others.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const review = useMemo(() => rows.filter(r => Object.values(r.listings).some((l: any) => ['draft', 'review'].includes(l.state))), [rows]);
   const openProduct = async (id: number, mp = '') => {
@@ -70,31 +75,33 @@ export default function Catalog() {
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="grid gap-1"><h1 className="text-[32px] font-medium tracking-[-0.02em]">Catalog</h1>
+        <div className="grid gap-1"><h1 className="text-[32px] font-medium tracking-[-0.02em]">Products</h1>
           <p className="text-sm" style={{ color: 'var(--ink-2)' }}>{ov ? `${ov.products.toLocaleString('en-IN')} products · ${ov.new_products} new from the folder · ${ov.to_review} drafts to review` : 'Loading'}</p></div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Link to={`/${workspace}/catalog/new`} className="h-10 px-4 rounded-xl inline-flex items-center text-[13px] font-medium" style={{ background: 'var(--primary-bg)', color: 'var(--primary-ink)' }}>New listing</Link>
           <button type="button" onClick={() => act(() => odooCall('mp.catalog', 'import_flipkart', [], {}).then(() => { loadOv(); loadRows(); }), 'Flipkart listings brought in')} disabled={busy}
             className="h-10 px-4 rounded-xl inline-flex items-center gap-2 text-[13px] font-medium" style={{ border: '1px solid var(--line)', background: 'var(--card)' }}><FolderInput size={15} strokeWidth={1.6} />Refresh from Flipkart</button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
-        {MPS.map(([k, l]) => {
-          const b = ov?.by_marketplace?.[k] || {};
-          const on = settings?.enabled?.includes(k);
-          return (
-            <div key={k} className="rounded-2xl p-4 grid gap-1" style={box}>
-              <span className="flex items-center justify-between text-[13px]">{l}<span className="text-[11px]" style={{ color: on ? 'var(--good)' : 'var(--ink-3)' }}>{on ? 'On' : 'Off'}</span></span>
+      <div className="grid gap-2">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {on.map(([k, l]) => {
+            const b = ov?.by_marketplace?.[k] || {}, wait = (b.draft || 0) + (b.review || 0);
+            const to = k === 'flipkart' ? '/flipkart/listings' : k === 'meesho' ? '/meesho/missing' : '';
+            const inside = <><span className="flex items-center justify-between text-[13px]">{l}{to && <ChevronRight size={16} strokeWidth={1.6} style={{ color: 'var(--ink-3)' }} />}</span>
               <span className="text-2xl font-medium tabular-nums">{(b.live || 0).toLocaleString('en-IN')}</span>
-              <span className="text-xs" style={{ color: 'var(--ink-3)' }}>live · {(b.draft || 0) + (b.review || 0)} drafts{b.queued ? ` · ${b.queued} approved` : ''}</span>
-            </div>
-          );
-        })}
+              <span className="text-xs" style={{ color: 'var(--ink-3)' }}>{`live · ${wait} ${wait === 1 ? 'draft' : 'drafts'}`}{b.queued ? ` · ${b.queued} approved` : ''}</span></>;
+            return to ? <Link key={k} to={`/${workspace}${to}`} className="rounded-2xl p-4 grid gap-1 active:scale-[0.98] transition-transform duration-100 motion-reduce:transition-none" style={box}>{inside}</Link>
+              : <div key={k} className="rounded-2xl p-4 grid gap-1" style={box}>{inside}</div>;
+          })}
+        </div>
+        {ov && !!off.length && <p className="text-xs" style={{ color: 'var(--ink-3)' }}>{off.join(', ')} {off.length === 1 ? 'is' : 'are'} off. <button type="button" onClick={() => setTab('settings')} className="no-min underline underline-offset-2">Turn on in Settings</button></p>}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5" role="tablist">
-          {([['products', 'Products'], ['review', `To review${ov?.to_review ? ' ' + ov.to_review : ''}`], ['elsewhere', 'List elsewhere'], ['settings', 'Settings']] as const).map(([k, l]) => (
+          {([['products', 'Products'], ['review', `To review${ov?.to_review ? ' ' + ov.to_review : ''}`], ['elsewhere', 'List elsewhere'], ['settings', 'Settings']] as const).filter(([k]) => k !== 'elsewhere' || others.length).map(([k, l]) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className="h-8 px-3 rounded-lg text-[13px] font-medium"
               style={tab === k ? { background: 'var(--primary-bg)', color: 'var(--primary-ink)' } : { color: 'var(--ink-2)' }}>{l}</button>
           ))}
@@ -110,22 +117,22 @@ export default function Catalog() {
       {(tab === 'products' || tab === 'review') && (
         <div className="rounded-[20px] overflow-hidden" style={box}>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-[13px]">
-              <thead><tr className="text-left text-xs" style={{ color: 'var(--ink-3)' }}><th className="font-normal px-4 py-3">Product</th>{MPS.map(([k, l]) => <th key={k} className="font-normal">{l}</th>)}</tr></thead>
+            <table className="w-full text-[13px]" style={{ minWidth: 320 + on.length * 100 }}>
+              <thead><tr className="text-left text-xs" style={{ color: 'var(--ink-3)' }}><th className="font-normal px-4 py-3">Product</th>{on.map(([k, l]) => <th key={k} className="font-normal pr-4">{l}</th>)}</tr></thead>
               <tbody>
                 {(tab === 'review' ? review : rows).map(r => (
                   <tr key={r.id} onClick={() => openProduct(r.id)} className="cursor-pointer hover:bg-[var(--raised)]" style={{ borderTop: '1px solid var(--line)' }}>
                     <td className="px-4 py-2.5"><span className="flex items-center gap-3 min-w-0">
                       <span className="w-10 h-10 rounded-lg overflow-hidden shrink-0" style={{ background: '#fff', border: '1px solid var(--line)' }}>{r.image && <img src={r.image} alt="" className="w-full h-full object-contain" referrerPolicy="no-referrer" loading="lazy" />}</span>
                       <span className="grid min-w-0"><span className="font-mono text-xs truncate">{r.sku || r.fsn}</span><span className="text-xs truncate max-w-[340px]" style={{ color: 'var(--ink-3)' }}>{r.name}{r.variants ? ` · ${r.variants} variants` : ''}</span></span></span></td>
-                    {MPS.map(([k]) => <td key={k}>{r.listings[k] ? <Pill s={r.listings[k].state} /> : <span style={{ color: 'var(--ink-3)' }}>–</span>}</td>)}
+                    {on.map(([k]) => <td key={k} className="pr-4">{r.listings[k] ? <Pill s={r.listings[k].state} /> : <span style={{ color: 'var(--ink-3)' }}>–</span>}</td>)}
                   </tr>
                 ))}
-                {(tab === 'review' ? review : rows).length === 0 && <tr><td colSpan={7} className="py-10 text-center" style={{ color: 'var(--ink-3)' }}>{tab === 'review' ? 'No drafts waiting. New product folders and List elsewhere create them' : 'No products match'}</td></tr>}
+                {(tab === 'review' ? review : rows).length === 0 && <tr><td colSpan={7} className="py-10 text-center" style={{ color: 'var(--ink-3)' }}>{tab === 'review' ? 'No drafts waiting. New product folders and List elsewhere create them' : loaded ? 'No products match' : 'Loading'}</td></tr>}
               </tbody>
             </table>
           </div>
-          {tab === 'products' && <div className="px-4 py-3 text-xs" style={{ color: 'var(--ink-3)', borderTop: '1px solid var(--line)' }}>{rows.length} of {total.toLocaleString('en-IN')}</div>}
+          {tab === 'products' && loaded && <div className="px-4 py-3 text-xs" style={{ color: 'var(--ink-3)', borderTop: '1px solid var(--line)' }}>{rows.length} of {total.toLocaleString('en-IN')}</div>}
         </div>
       )}
 
@@ -134,12 +141,11 @@ export default function Catalog() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[13px]" style={{ color: 'var(--ink-2)' }}>Selling on Flipkart, not yet on</span>
             <div role="group" className="flex rounded-[10px] p-[3px]" style={{ background: 'var(--raised)' }}>
-              {MPS.filter(([k]) => k !== 'flipkart' && k !== 'meesho').map(([k, l]) => (
+              {others.map(([k, l]) => (
                 <button key={k} type="button" onClick={() => setTarget(k)} className="h-8 px-3 rounded-lg text-xs font-medium"
                   style={target === k ? { background: 'var(--card)', color: 'var(--ink)', boxShadow: '0 1px 2px rgba(0,0,0,.08)' } : { color: 'var(--ink-2)' }}>{l}</button>
               ))}
             </div>
-            <Link to="sync" className="h-9 px-3 rounded-lg text-[13px] inline-flex items-center" style={box}>Meesho is under Marketplace sync</Link>
             <span className="flex-1" />
             <button type="button" disabled={!picked.size || busy} onClick={() => act(() => odooCall('mp.catalog', 'create_drafts', [[...picked], [target]], {}).then(() => { setPicked(new Set()); setTab('review'); loadRows(); loadOv(); }), `${picked.size} ${MP[target]} drafts created`)}
               className="h-10 px-4 rounded-xl text-[13px] font-medium disabled:opacity-40" style={{ background: 'var(--primary-bg)', color: 'var(--primary-ink)' }}>List {picked.size || ''} on {MP[target]}</button>
@@ -214,7 +220,7 @@ export default function Catalog() {
                   <button key={l.id} type="button" onClick={() => setMpTab(l.marketplace)} className="h-9 px-3 rounded-lg text-[13px] inline-flex items-center gap-2"
                     style={mpTab === l.marketplace ? { background: 'var(--primary-bg)', color: 'var(--primary-ink)' } : box}>{MP[l.marketplace]}<Pill s={l.state} /></button>
                 ))}
-                {MPS.filter(([k]) => !open.listings.some((l: any) => l.marketplace === k)).map(([k, l]) => (
+                {on.filter(([k]) => !open.listings.some((l: any) => l.marketplace === k)).map(([k, l]) => (
                   <button key={k} type="button" disabled={busy} onClick={() => addMp(k)} className="h-9 px-3 rounded-lg text-[13px]" style={{ border: '1px dashed var(--line)', color: 'var(--ink-2)' }}>+ {l}</button>
                 ))}
               </div>

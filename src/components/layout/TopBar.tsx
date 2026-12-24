@@ -5,7 +5,7 @@ import { Search, Sun, Moon, LogOut, UserCheck, ChevronDown, X, CornerDownLeft } 
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { companyName } from '../../config/brand';
-import { useNav, type NavArea } from './nav';
+import { useNav, hereIn, type NavArea } from './nav';
 
 // Desktop: logo, workspace, one pill per area (each opens its menu), search, theme, profile.
 // Phone: workspace, search and profile only; the areas live in the bottom bar's "More".
@@ -47,6 +47,7 @@ export default function TopBar() {
   useEffect(() => { if (search) { setQ(''); setSel(0); setTimeout(() => inputRef.current?.focus(), 30); } }, [search]);
 
   const areaActive = (a: NavArea) => a.path ? pathname.startsWith(a.path) : a.sections.some(s => s.items.some(i => pathname.startsWith(i.path)));
+  const here = hereIn(all, pathname);
   const term = q.trim().toLowerCase();
   const looksLikeCode = CODE.test(q.trim());
   const results = [
@@ -68,7 +69,7 @@ export default function TopBar() {
           <nav aria-label="Main" className="hidden lg:flex items-center gap-1 ml-3 relative">
             {areas.map(a => {
               const active = areaActive(a);
-              const cls = `h-9 px-3.5 rounded-[10px] text-[13px] font-medium inline-flex items-center gap-1 transition-colors`;
+              const cls = `h-9 px-2.5 xl:px-3.5 rounded-[10px] text-[13px] font-medium inline-flex items-center gap-1 transition-colors`;
               const style = active ? { background: 'var(--primary-bg)', color: 'var(--primary-ink)' } : { color: 'var(--ink)' };
               if (a.path) return <NavLink key={a.id} to={a.path} className={`${cls} hover:bg-[var(--raised)]`} style={style}>{a.label}</NavLink>;
               return (
@@ -86,7 +87,8 @@ export default function TopBar() {
                           {s.label && <span className="px-2 pb-1 text-xs" style={{ color: 'var(--ink-3)' }}>{s.label}</span>}
                           {s.items.map(it => (
                             <NavLink key={it.id} to={it.path} role="menuitem"
-                              className={({ isActive }) => `flex items-start gap-2.5 px-2 py-2 rounded-lg text-[13px] transition-colors hover:bg-[var(--raised)] ${isActive ? 'bg-[var(--raised)] font-medium' : ''}`}
+                              aria-current={here === it.path ? 'page' : undefined}
+                              className={`flex items-start gap-2.5 px-2 py-2 rounded-lg text-[13px] transition-colors hover:bg-[var(--raised)] ${here === it.path ? 'bg-[var(--raised)] font-medium' : ''}`}
                               style={{ color: 'var(--ink)' }}>
                               <it.icon size={16} strokeWidth={1.6} className="mt-px shrink-0" style={{ color: 'var(--ink-2)' }} />
                               <span className="grid gap-0.5"><span>{it.label}</span>{it.hint && <span className="text-xs leading-snug" style={{ color: 'var(--ink-3)' }}>{it.hint}</span>}</span>
@@ -103,10 +105,10 @@ export default function TopBar() {
 
           <div className="ml-auto flex items-center gap-2">
             <button type="button" onClick={() => setSearch(true)} aria-label="Search"
-              className="h-9 lg:w-64 px-3 rounded-full inline-flex items-center gap-2 text-[13px] whitespace-nowrap transition-colors hover:bg-[var(--raised)]"
+              className="h-9 xl:w-64 px-3 rounded-full inline-flex items-center gap-2 text-[13px] whitespace-nowrap transition-colors hover:bg-[var(--raised)]"
               style={{ border: '1px solid var(--line)', background: 'var(--card)', color: 'var(--ink-3)' }}>
-              <Search size={16} strokeWidth={1.6} /><span className="hidden lg:inline flex-1 text-left">AWB, order or screen</span>
-              <kbd className="hidden lg:inline text-[11px] px-1.5 rounded" style={{ border: '1px solid var(--line)' }}>Ctrl K</kbd>
+              <Search size={16} strokeWidth={1.6} /><span className="hidden xl:inline flex-1 text-left">AWB, order or screen</span>
+              <kbd className="hidden xl:inline text-[11px] px-1.5 rounded" style={{ border: '1px solid var(--line)' }}>Ctrl K</kbd>
             </button>
             <button type="button" onClick={toggleTheme} aria-label={isDark ? 'Light theme' : 'Dark theme'}
               className="w-9 h-9 rounded-full grid place-items-center transition-colors hover:bg-[var(--raised)]" style={{ border: '1px solid var(--line)', background: 'var(--card)', color: 'var(--ink)' }}>
