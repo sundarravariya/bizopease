@@ -56,7 +56,7 @@ function Editor({ row, onSaved }: { row: Row; onSaved: (r: Row) => void }) {
       <label className="grid gap-1 text-xs" style={{ color: 'var(--ink-3)' }}><span className="flex justify-between"><span>Product name</span><span className="tabular-nums">{v.title.length}/100</span></span>
         <input value={v.title} maxLength={100} onChange={e => setV({ ...v, title: e.target.value })} className="h-11 px-3 rounded-xl text-sm" style={field} /></label>
       <label className="grid gap-1 text-xs" style={{ color: 'var(--ink-3)' }}>Description
-        <textarea rows={5} maxLength={1400} value={v.description} onChange={e => setV({ ...v, description: e.target.value })} className="p-3 rounded-xl text-sm leading-relaxed" style={field} /></label>
+        <textarea rows={Math.min(22, Math.max(6, v.description.split('\n').reduce((n, x) => n + 1 + Math.floor(x.length / 95), 0)))} maxLength={1400} value={v.description} onChange={e => setV({ ...v, description: e.target.value })} className="p-3 rounded-xl text-sm leading-relaxed" style={field} /></label>
       <div className="grid grid-cols-2 gap-3 sm:max-w-sm">
         {(['price', 'mrp'] as const).map(k => <label key={k} className="grid gap-1 text-xs" style={{ color: 'var(--ink-3)' }}>{k === 'price' ? 'Meesho price ₹' : 'MRP ₹'}
           <input inputMode="decimal" value={v[k]} onChange={e => setV({ ...v, [k]: e.target.value.replace(/[^\d.]/g, '') })} className="h-11 px-3 rounded-xl text-sm" style={field} /></label>)}
