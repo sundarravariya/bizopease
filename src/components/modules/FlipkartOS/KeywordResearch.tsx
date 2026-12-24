@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, Check, ChevronDown, Copy, Search, X } from 'lucide-
 import { useNav } from '../../layout/nav';
 import { odooCall } from '../../../services/odoo';
 import { PageHeader, Segmented } from '../../ui/Page';
-import TopProducts from './TopProducts';
+import OurListings from './OurListings';
 
 // What shoppers search on Flipkart (Seller Hub's Search Trends), kept week by week.
 // Flipkart Sync reads it; Odoo stores it; this screen only shows it. "Look up" asks Flipkart about any phrase.
@@ -37,9 +37,9 @@ export default function KeywordResearch() {
   const [view, setView] = useState<'words' | 'products'>('words');
   return (
     <div className="grid gap-5">
-      <PageHeader eyebrow="Flipkart" title="Keyword research" subtitle={view === 'words' ? 'What shoppers searched on Flipkart in the last 7 days, saved every week.' : 'How the best sellers of one kind write their titles and details.'} />
-      <Segmented<'words' | 'products'> label="Research" value={view} onChange={setView} options={[{ value: 'words', label: 'Searches' }, { value: 'products', label: 'Top products' }]} />
-      {view === 'words' ? <Searches /> : <TopProducts />}
+      <PageHeader eyebrow="Flipkart" title="Keyword research" subtitle={view === 'words' ? 'What shoppers searched on Flipkart in the last 7 days, saved every week.' : 'How your own listings are written, per category.'} />
+      <Segmented<'words' | 'products'> label="Research" value={view} onChange={setView} options={[{ value: 'words', label: 'Searches' }, { value: 'products', label: 'Our listings' }]} />
+      {view === 'words' ? <Searches /> : <OurListings />}
     </div>
   );
 }

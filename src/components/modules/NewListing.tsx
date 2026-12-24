@@ -430,7 +430,7 @@ const PACK = [['length', 'Length cm'], ['breadth', 'Breadth cm'], ['height', 'He
 
 // One Flipkart field. Saves by itself when you leave it; "Looks right" confirms what AI was not sure about.
 // The title Flipkart will make: its own pattern for this category, filled with the values below. Parts without a value drop out.
-// Can shoppers find it, and does it say what the best sellers say?
+// Can shoppers find it, and does it say what our other listings say?
 function Found({ d }: { d: Listing }) {
   const u = d.search_use, s = d.study;
   const all = u ? u.title.length + u.text.length + u.missed.length : 0;
@@ -443,10 +443,9 @@ function Found({ d }: { d: Listing }) {
       {!!all && u && <div className="grid gap-3"><h2 className="text-sm font-medium">{u.title.length ? `The title answers ${u.title.length} of ${all} searches` : 'No common search is in the title'}</h2>
         <dl className="grid gap-2">{line('In the title', u.title, 'var(--ink)')}{line('In the text', u.text, 'var(--ink-2)')}{line('Not used', u.missed, 'var(--ink-3)')}</dl>
         {!!u.missed.length && <p className="text-xs" style={{ color: 'var(--ink-3)' }}>Numbers are searches a week. Use a search only when it is true for your product.</p>}</div>}
-      {s && <div className="grid gap-2"><h2 className="text-sm font-medium">Top {s.phrase} listings</h2>
-        {s.format && <p style={{ color: 'var(--ink-2)' }}>Usual title order: {s.format}</p>}
-        {s.state !== 'done' && <p role="status" style={{ color: 'var(--ink-3)' }}>{s.read} of {s.total} product pages read. Fill again later to use all of them.</p>}
-        {!!s.open.length && <div className="flex flex-wrap items-center gap-2"><span style={{ color: 'var(--ink-2)' }}>They fill these, yours are empty</span>
+      {s && <div className="grid gap-2"><h2 className="text-sm font-medium">Your {s.phrase} listings</h2>
+        {s.format && <p style={{ color: 'var(--ink-2)' }}>Preferred title order: {s.format}</p>}
+        {!!s.open.length && <div className="flex flex-wrap items-center gap-2"><span style={{ color: 'var(--ink-2)' }}>Your other listings fill these</span>
           {s.open.map(o => <button key={o.name} type="button" onClick={() => goTo(o.name)} className={`h-9 px-3 rounded-lg ${press}`} style={{ border: '1px solid var(--line)' }}>{o.label} <span className="tabular-nums" style={{ color: 'var(--ink-3)' }}>{o.share}%</span></button>)}</div>}</div>}
     </section>
   );
@@ -534,7 +533,7 @@ function FieldRow({ f, locked, save, missing }: { f: Field; locked: boolean; sav
         <input id={id} value={text} disabled={locked} inputMode={/INTEGER|NUMBER|DECIMAL/.test(f.type) ? 'decimal' : undefined} onChange={e => setText(e.target.value)} onBlur={() => commit(text)} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLElement).blur(); }} className={input} style={style} />
       )}
       {!!f.max && f.max <= 200 && !f.many && !f.allowed.length && <span className="text-xs tabular-nums" style={{ color: long ? 'var(--bad)' : 'var(--ink-3)' }}>{long ? `${text.length - f.max} characters too long. Flipkart takes ${f.max}.` : `${text.length} of ${f.max} characters`}</span>}
-      {f.many && !f.allowed.length && <span className="text-xs" style={{ color: 'var(--ink-3)' }}>One per line</span>}
+      {f.many && !f.allowed.length && <span className="text-xs" style={{ color: f.name === 'keywords' && lines.length > 5 ? 'var(--bad)' : 'var(--ink-3)' }}>{f.name === 'keywords' ? `${lines.length} of 5, one per line. Flipkart counts only the first 5.` : 'One per line'}</span>}
       {check && <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px]" style={{ color: 'var(--warn)' }}><span className="inline-flex items-center gap-1.5"><AlertCircle size={14} />{f.why || 'Please confirm. AI could not prove this.'}</span>
         <button type="button" disabled={locked || state === 'saving'} onClick={() => commit(text, true)} className={`h-9 px-3 rounded-lg text-[13px] font-medium ${press}`} style={{ border: '1px solid var(--line)', color: 'var(--ink)' }}>Looks right</button></div>}
       {err && <p role="alert" data-unsaved className="text-[13px]" style={{ color: 'var(--bad)' }}>{err}</p>}

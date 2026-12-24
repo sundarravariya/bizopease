@@ -149,7 +149,7 @@ export default function AiSettings() {
     <section className="rounded-[20px] p-5 grid gap-6 content-start" style={box}>
       <div className="grid gap-1">
         <h2 className="text-[17px] font-medium">AI</h2>
-        <p className="text-xs" style={{ color: 'var(--ink-3)' }}>Save a key for Google AI Studio, Groq or both, then choose which one does each job. A backup takes over when the main one fails or hits its limit.</p>
+        <p className="text-xs" style={{ color: 'var(--ink-3)' }}>Save a key for Google AI Studio, Groq or both, then choose which one does each job. A backup takes over when the main one fails or hits its limit. Without one, a busy Google model hands over to gemini-3.5-flash-lite.</p>
       </div>
 
       {/* Keys */}

@@ -136,7 +136,7 @@ export default function MarketplaceSync() {
             <button type="button" disabled={!!busy} onClick={() => act('brand', () => call('answer_brand', [b.brand, true]), `${b.brand} is remembered as yours`)} className={btn} style={{ background: 'var(--primary-bg)', color: 'var(--primary-ink)' }}>Yes, use its photos</button>
             <button type="button" disabled={!!busy} onClick={() => act('brand', () => call('answer_brand', [b.brand, false]), `${b.brand} products are under Left out`)} className={btn} style={card}>No, leave them out</button>
           </div>))}
-        {!!working && !!data?.paused && <p role="status" className="text-sm" style={{ color: 'var(--ink-2)' }}>The AI limit is used up. {working === 1 ? '1 product continues by itself' : `${working} products continue by themselves`} at {new Date(data.paused.replace(' ', 'T') + 'Z').toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}.</p>}
+        {!!working && !!data?.paused && <p role="status" className="text-sm" style={{ color: 'var(--ink-2)' }}>The AI is busy or its limit is used up. {working === 1 ? '1 product continues by itself' : `${working} products continue by themselves`} at {new Date(data.paused.replace(' ', 'T') + 'Z').toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}.</p>}
         {!!working && !data?.paused && <p role="status" className="text-sm flex items-center gap-2" style={{ color: 'var(--ink-2)' }}><Loader2 size={15} className="animate-spin motion-reduce:animate-none" />Preparing {working} {working === 1 ? 'product' : 'products'}. You can leave this page.</p>}
 
         <div className="flex flex-wrap items-center gap-2">
@@ -160,7 +160,7 @@ export default function MarketplaceSync() {
                   <span className="text-sm font-medium leading-snug line-clamp-2">{(view !== 'missing' && r.title) || r.name}</span>
                   <span className="text-xs break-words" style={{ color: 'var(--ink-3)' }}>{[r.sku || r.fsn, r.account || 'Account not known', r.copies?.length ? `${r.copies.length} more ${r.copies.length === 1 ? 'listing' : 'listings'} of it` : ''].filter(Boolean).join(' · ')}</span>
                   {r.like?.map(l => <span key={l.sku} className="text-xs" style={{ color: 'var(--warn)' }}>May be the same as {l.sku}{l.account && ` (${l.account})`}{l.on_meesho && ', already picked for Meesho'}</span>)}
-                  {waiting(r) && <span className="text-xs" style={{ color: 'var(--ink-2)' }}>{r.step === 'working' ? 'Preparing now' : data?.paused ? 'Waiting for the AI limit' : 'Waiting its turn'}</span>}
+                  {waiting(r) && <span className="text-xs" style={{ color: 'var(--ink-2)' }}>{r.step === 'working' ? 'Preparing now' : data?.paused ? 'Waiting for the AI' : 'Waiting its turn'}</span>}
                   {r.step === 'brand' && <span className="text-xs" style={{ color: 'var(--warn)' }}>Waiting for your answer about {r.ask}</span>}
                   {!!r.problems?.length && view !== 'missing' && <span className="text-xs" style={{ color: 'var(--warn)' }}>Meesho’s form did not take {r.problems.slice(0, 3).join('; ')}</span>}
                   {r.note && view === 'review' && <span className="text-xs" style={{ color: r.step === 'failed' ? 'var(--bad)' : 'var(--warn)' }}>{r.note}</span>}
